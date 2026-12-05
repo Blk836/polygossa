@@ -54,11 +54,17 @@ class WritingPracticeApiTest extends WritingApiBase {
         assertThat(piece.get("kind").asString()).isEqualTo("topic");
         assertThat(piece.get("level").asString()).isEqualTo("A1");
         assertThat(piece.get("prompt").asString()).isEqualTo(situation("A1-01"));
-        assertThat(piece.get("minWords").asInt()).isEqualTo(25);
+        assertThat(piece.get("skill").asString()).isEqualTo("Introduce yourself");
+        assertThat(piece.get("review").asBoolean()).isFalse();
+        assertThat(piece.get("minWords").asInt()).isEqualTo(50);
         JsonNode ladder = ladder(user, "fr");
         assertThat(ladder.get("level").asString()).isEqualTo("A1");
-        assertThat(ladder.get("passed").asInt()).isZero();
-        assertThat(ladder.get("needed").asInt()).isEqualTo(3);
+        assertThat(ladder.get("top").asBoolean()).isFalse();
+        assertThat(ladder.get("skills")).hasSize(8);
+        assertThat(ladder.get("skills").get(0).get("name").asString()).isEqualTo("Introduce yourself");
+        assertThat(ladder.get("skills").get(0).get("passed").asInt()).isZero();
+        assertThat(ladder.get("skills").get(0).get("needed").asInt()).isEqualTo(2);
+        assertThat(ladder.get("revisit")).isEmpty();
     }
 
     @Test
@@ -79,7 +85,7 @@ class WritingPracticeApiTest extends WritingApiBase {
         assertThat(again.get("content").asString()).isEqualTo("Je m'appelle");
         assertThat(again.get("status").asString()).isEqualTo("draft");
         assertThat(start(user, "fr", "free", 201).get("id").asLong()).isEqualTo(free);
-        submit(user, topic, words(30), 200);
+        submit(user, topic, words(60), 200);
     }
 
     @Test
@@ -94,7 +100,7 @@ class WritingPracticeApiTest extends WritingApiBase {
     @Test
     void aTopicNeedsTheLevelsMinimum() throws Exception {
         long id = start(user, "fr", "topic", 201).get("id").asLong();
-        assertThat(submit(user, id, words(24), 400).get("message").asString()).contains("25");
+        assertThat(submit(user, id, words(49), 400).get("message").asString()).contains("50");
         assertThat(AI.requests()).isEmpty();
     }
 
@@ -117,32 +123,49 @@ class WritingPracticeApiTest extends WritingApiBase {
     @Test
     void aTopicIsGradedOnTheTaskWithItsSituationInThePrompt() throws Exception {
         JsonNode t = start(user, "fr", "topic", 201);
-        JsonNode piece = submit(user, t.get("id").asLong(), words(30), 200);
+        JsonNode piece = submit(user, t.get("id").asLong(), words(60), 200);
         assertThat(piece.get("grade").get("rubric")).hasSize(4);
         assertThat(piece.get("points").asInt()).isEqualTo(15);
         assertThat(piece.get("outOf").asInt()).isEqualTo(20);
-        assertThat(piece.get("wordCount").asInt()).isEqualTo(30);
+        assertThat(piece.get("wordCount").asInt()).isEqualTo(60);
         assertThat(AI.requests().getFirst()).contains("French").contains("mot mot")
-                .contains(t.get("prompt").asString().substring(0, 20));
+                .contains(t.get("prompt").asString().substring(0, 20))
+                .contains("Introduce yourself").contains("gives basic personal information")
+                .contains("At A1");
     }
 
     @Test
-    void threeTopicsOfFourteenOrMoreMoveUpALevelAndThirteenDoesNot() throws Exception {
+    void fourteenIsNotAPassAndTwoPassesInEverySkillMoveUpALevel() throws Exception {
         graded(user, "topic", clean(14));
-        graded(user, "topic", clean(13));
-        graded(user, "topic", clean(17));
+        assertThat(ladder(user, "fr").get("skills").get(0).get("passed").asInt()).isZero();
+        for (int i = 0; i < 16; i++) {
+            graded(user, "topic", clean(15));
+        }
         JsonNode ladder = ladder(user, "fr");
-        assertThat(ladder.get("level").asString()).isEqualTo("A1");
-        assertThat(ladder.get("passed").asInt()).isEqualTo(2);
-        assertThat(start(user, "fr", "topic", 201).get("prompt").asString()).isEqualTo(situation("A1-04"));
-
-        AI.reply(clean(18));
-        submit(user, start(user, "fr", "topic", 201).get("id").asLong(), words(30), 200);
-        assertThat(ladder(user, "fr").get("level").asString()).isEqualTo("A2");
+        assertThat(ladder.get("level").asString()).isEqualTo("A2");
+        assertThat(ladder.get("skills").get(0).get("name").asString()).isEqualTo("Tell what happened");
         JsonNode next = start(user, "fr", "topic", 201);
         assertThat(next.get("level").asString()).isEqualTo("A2");
-        assertThat(next.get("prompt").asString()).isEqualTo(situation("A2-01"));
-        assertThat(next.get("minWords").asInt()).isEqualTo(40);
+        assertThat(next.get("skill").asString()).isEqualTo("Tell what happened");
+        assertThat(next.get("minWords").asInt()).isEqualTo(80);
+    }
+
+    @Test
+    void everyFifthTopicAtALevelIsAReviewThatDoesNotCountForIt() throws Exception {
+        for (int i = 0; i < 16; i++) {
+            graded(user, "topic", clean(15));
+        }
+        for (int i = 0; i < 4; i++) {
+            assertThat(start(user, "fr", "topic", 201).get("review").asBoolean()).isFalse();
+            graded(user, "topic", clean(10));
+        }
+        JsonNode review = start(user, "fr", "topic", 201);
+        assertThat(review.get("review").asBoolean()).isTrue();
+        assertThat(review.get("level").asString()).isEqualTo("A1");
+        submit(user, review.get("id").asLong(), words(300), 200);
+        JsonNode ladder = ladder(user, "fr");
+        assertThat(ladder.get("level").asString()).isEqualTo("A2");
+        assertThat(ladder.get("revisit").get(0).get("name").asString()).isEqualTo(review.get("skill").asString());
     }
 
     @Test
@@ -150,7 +173,7 @@ class WritingPracticeApiTest extends WritingApiBase {
         for (int i = 0; i < 3; i++) {
             graded(user, "free", clean(19));
         }
-        assertThat(ladder(user, "fr").get("passed").asInt()).isZero();
+        assertThat(ladder(user, "fr").get("skills")).allSatisfy(skill -> assertThat(skill.get("passed").asInt()).isZero());
         assertThat(api.get(user, "/api/levels?language=fr", 200).get("writing").get("evidence").asInt()).isZero();
         graded(user, "topic", clean(19));
         assertThat(api.get(user, "/api/levels?language=fr", 200).get("writing").get("evidence").asInt()).isEqualTo(1);

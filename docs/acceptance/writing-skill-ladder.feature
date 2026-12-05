@@ -22,7 +22,8 @@ Feature: A writing level is passed by showing every skill it requires, twice
   Scenario: The next topic is from the skill I have passed least
     Given I am at B1 with "Give and justify an opinion" passed twice and "Write a formal request" not yet
     When I ask for a topic
-    Then it is from a B1 skill with the fewest passes, in the order the skills are listed
+    Then it is from a B1 skill with the fewest passes: one never practised first, in the order the skills are
+      listed, else the one practised longest ago, so a failed skill comes back after the others rather than at once
     And within that skill, a topic I haven't done, else the one I did longest ago
 
   Scenario: The topic says which skill it practises
