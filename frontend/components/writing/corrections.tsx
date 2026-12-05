@@ -100,9 +100,10 @@ function Mistake({ number, mistake, fix, language, value, onChange, onEnter, inp
         <p className="mt-2 font-medium text-good" lang={language}>✓ {mistake.corrected ?? fix.rewrite}</p>
       ) : (
         <>
-          {fix.answer ? (
+          {fix.answer && (
             <p className="mt-2 font-medium">The correction is “<span lang={language}>{fix.answer}</span>”. Type it to finish.</p>
-          ) : fix.attempts > 0 && (
+          )}
+          {fix.attempts > 0 && (
             <p className="mt-2 text-bad">Not quite.{fix.hint ? ` ${fix.hint}` : ""}</p>
           )}
           <input

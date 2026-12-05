@@ -49,6 +49,7 @@ test.describe("the skill ladder", () => {
   test("a topic shows its level and skill", async ({ browser }) => {
     const { context, page } = await proLearner(browser);
     await page.goto("/writing");
+    await expect(page.getByRole("progressbar", { name: "Skills done at A1" })).toBeVisible();
     await startTopic(page).click();
     await expect(page.getByText("Topic · A1 · Introduce yourself", { exact: true })).toBeVisible();
     await expect(page.getByText("Write in Spanish, at least 50 words.", { exact: false })).toBeVisible();

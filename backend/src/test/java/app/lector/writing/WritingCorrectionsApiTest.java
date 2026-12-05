@@ -95,6 +95,10 @@ class WritingCorrectionsApiTest extends WritingApiBase {
         JsonNode stillWrong = fixes(user, id, Map.of(0, "j'y suis allée"), 200);
         assertThat(AI.requests()).hasSize(calls);
         assertThat(stillWrong.get("fixes").get(0).get("fixed").asBoolean()).isFalse();
+        assertThat(stillWrong.get("fixes").get(0).get("hint").asString()).isEqualTo("“j'y” should be “je”.");
+        JsonNode typo = fixes(user, id, Map.of(0, "je suis allé"), 200);
+        assertThat(typo.get("fixes").get(0).get("hint").asString()).isEqualTo("“allé” should be “allée”.");
+        assertThat(typo.get("correctionsLeft").asInt()).isEqualTo(1);
         assertThat(fixes(user, id, Map.of(0, "je suis allée"), 200).get("status").asString()).isEqualTo("finished");
     }
 

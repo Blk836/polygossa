@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Bone, PageLoading, SkeletonHeader } from "@/components/skeletons/parts";
+import { PassDots } from "@/components/writing/pass-dots";
 import type { WritingTopicMap, WritingTopicView } from "@/lib/writing-types";
 
 type LevelMap = WritingTopicMap["levels"][number];
@@ -31,11 +32,14 @@ export function TopicMap({ map }: { map: WritingTopicMap }) {
       </div>
       <div id="level-panel" role="tabpanel" aria-label={shown.level} className="mt-6 space-y-6">
         {shown.skills.map((s) => {
-          const title = `${s.name} · ${Math.min(s.passed, s.needed)} of ${s.needed}`;
+          const passed = Math.min(s.passed, s.needed);
           const id = `skill-${shown.level}-${s.key}`;
           return (
             <section key={s.key} aria-labelledby={id} className="rounded-xl border border-line bg-card p-5">
-              <h3 id={id} className={`font-display text-lg font-semibold ${s.passed >= s.needed ? "text-good" : ""}`}>{title}</h3>
+              <h3 id={id} className={`flex items-center gap-3 font-display text-lg font-semibold ${s.passed >= s.needed ? "text-good" : ""}`}>
+                <span>{s.name}<span className="sr-only"> · {passed} of {s.needed}</span></span>
+                <PassDots passed={passed} needed={s.needed} />
+              </h3>
               <ul className="mt-3 divide-y divide-line">
                 {s.topics.map((t) => <Topic key={t.id} topic={t} />)}
               </ul>

@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
-import { Button, FailureNote } from "@/components/ui";
+import { Button, FailureNote, LinkButton } from "@/components/ui";
+import { PassDots } from "@/components/writing/pass-dots";
 import { ApiError, api } from "@/lib/api";
 import { languageName } from "@/lib/languages";
 import type { WritingLadder, WritingPiece } from "@/lib/writing-types";
@@ -29,31 +29,25 @@ export function StartPanel({ language, history, ladder, onStarted }: {
     }
   }
 
+  const freeLabel = busy === "free" ? "Opening…" : draft("free") ? "Continue free writing" : "Start free writing";
+  const topicLabel = busy === "topic" ? "Opening…" : draft("topic") ? "Continue today's topic" : "Get today's topic";
   return (
-    <div data-tour="writing-start">
-      <div className="grid gap-4 sm:grid-cols-2">
-        <section className="flex flex-col rounded-xl border border-line bg-card p-5">
-          <h2 className="font-display text-xl font-semibold">Free writing</h2>
-          <p className="mt-2 flex-1 text-sm text-muted">
-            Write about anything you like in {languageName(language)}, as long or short as you want.
-          </p>
-          <Button className="mt-4 self-start" onClick={() => void start("free")} disabled={busy !== null}>
-            {busy === "free" ? "Opening…" : draft("free") ? "Continue free writing" : "Start free writing"}
-          </Button>
-        </section>
-        <section className="flex flex-col rounded-xl border border-line bg-card p-5">
-          <h2 className="font-display text-xl font-semibold">Today&apos;s topic</h2>
-          <p className="mt-2 flex-1 text-sm text-muted">
-            Each level has its writing skills. Score 15/20 twice in every one to move up.
-          </p>
-          {ladder && <LadderProgress ladder={ladder} />}
-          <Link href="/writing/topics" className="mt-3 text-sm font-medium text-accent-ink hover:underline">See all topics</Link>
-          <Button className="mt-4 self-start" onClick={() => void start("topic")} disabled={busy !== null}>
-            {busy === "topic" ? "Opening…" : draft("topic") ? "Continue today's topic" : "Get today's topic"}
-          </Button>
-        </section>
-      </div>
-      <p className="mt-3 text-sm text-muted">
+    <div data-tour="writing-start" className="space-y-3">
+      <section aria-labelledby="todays-topic" className="rounded-xl border border-line bg-card p-5">
+        <h2 id="todays-topic" className="text-xs font-semibold tracking-wide text-rubric uppercase">Today&apos;s topic</h2>
+        {ladder && <LadderProgress ladder={ladder} />}
+        <p className="mt-3 text-sm text-muted">Each level has its writing skills. Score 15/20 twice in every one to move up.</p>
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <Button onClick={() => void start("topic")} disabled={busy !== null}>{topicLabel}</Button>
+          <LinkButton href="/writing/topics" variant="secondary">See all topics</LinkButton>
+        </div>
+      </section>
+      <section aria-labelledby="free-writing" className="flex flex-col gap-2 rounded-xl border border-line bg-card px-5 py-3 sm:flex-row sm:items-center sm:gap-4">
+        <h2 id="free-writing" className="text-xs font-semibold tracking-wide text-rubric uppercase">Free writing</h2>
+        <p className="min-w-0 flex-1 text-sm text-muted">Write about anything you like in {languageName(language)}.</p>
+        <Button variant="secondary" onClick={() => void start("free")} disabled={busy !== null}>{freeLabel}</Button>
+      </section>
+      <p className="text-sm text-muted">
         After you submit, AI marks your writing and you rewrite every mistake until it&apos;s right.
       </p>
       <FailureNote error={error} />
@@ -62,21 +56,35 @@ export function StartPanel({ language, history, ladder, onStarted }: {
 }
 
 function LadderProgress({ ladder }: { ladder: WritingLadder }) {
+  const done = ladder.skills.filter((s) => s.passed >= s.needed).length;
   return (
-    <div className="mt-3 text-sm">
-      <p className="font-medium">{ladderText(ladder)}</p>
-      <ul aria-label="Skills at this level" className="mt-2 space-y-0.5 text-muted">
+    <div className="mt-2">
+      <div className="flex flex-wrap items-center gap-3">
+        <p className="font-display text-2xl font-semibold">{ladderText(ladder)}</p>
+        <div role="progressbar" aria-label={`Skills done at ${ladder.level}`} aria-valuemin={0}
+          aria-valuemax={ladder.skills.length} aria-valuenow={done} className="flex flex-1 gap-1">
+          {ladder.skills.map((s) => (
+            <span key={s.key} className={`h-2 min-w-4 flex-1 rounded-full ${s.passed >= s.needed ? "bg-good" : "bg-line"}`} />
+          ))}
+        </div>
+      </div>
+      <ul aria-label="Skills at this level" className="mt-3 flex flex-wrap gap-2">
         {ladder.skills.map((s) => (
-          <li key={s.key} className={s.passed >= s.needed ? "text-good" : ""}>{s.name} · {s.passed} of {s.needed}</li>
+          <li key={s.key} className={`flex items-center gap-2 rounded-full border px-3 py-1 text-sm ${s.passed >= s.needed ? "border-good/40 text-good" : "border-line text-ink"}`}>
+            <span>{s.name}</span><span className="sr-only"> · {s.passed} of {s.needed}</span>
+            <PassDots passed={s.passed} needed={s.needed} />
+          </li>
         ))}
       </ul>
       {ladder.revisit.length > 0 && (
-        <>
-          <p className="mt-3 font-medium">To revisit</p>
-          <ul aria-label="To revisit" className="mt-1 space-y-0.5 text-muted">
-            {ladder.revisit.map((r) => <li key={`${r.level}-${r.key}`}>{r.name} · {r.level}</li>)}
+        <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+          <span className="font-medium">To revisit</span>
+          <ul aria-label="To revisit" className="flex flex-wrap gap-2">
+            {ladder.revisit.map((r) => (
+              <li key={`${r.level}-${r.key}`} className="rounded-full border border-warn/40 bg-warn-soft px-3 py-1">{r.name} · {r.level}</li>
+            ))}
           </ul>
-        </>
+        </div>
       )}
     </div>
   );
