@@ -93,8 +93,8 @@ when its test is fixed.
   search": expected "known". Seen 2026-10-25, PR #78 (not-words); passed 24 of 24 alone.
 - `e2e/sentence-view-known.spec.ts` › "audio › Pause after each sentence stops at the sentence's end, and Space
   carries on with the next": still "1 / 30" where "2 / 30" was expected. Seen 2026-10-25, PR #78; passed 3 of 3 alone.
-  Again on 2026-10-28 (PR #79), 2026-10-29 (PR #81, second run), 2026-11-01 (PR #84, second run) and 2026-12-05
-  (PR #92, second run); passed 3 of 3 alone.
+  Again on 2026-10-28 (PR #79), 2026-10-29 (PR #81, second run), 2026-11-01 (PR #84, second run), 2026-12-05
+  (PR #92, second run) and 2026-12-05 (PR #93, second run); passed 3 of 3 alone.
 - `e2e/shelf-gutter.spec.ts` › "on a laptop every shelf's first card lines up with its heading": a shelf never became
   visible. Seen 2026-10-25, PR #78; passed 3 of 3 alone.
 - `e2e/reader-media-resume.spec.ts` › "pressing Play twice while the video is still starting keeps the bar at the
