@@ -48,6 +48,8 @@ export interface WritingPiece {
   grade?: WritingGrade;
   points?: number;
   outOf?: number;
+  passed?: boolean;
+  passReasons?: string[];
   gradeError?: string;
   gradeModel?: string;
   gradePromptVersion?: string;

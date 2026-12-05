@@ -43,6 +43,11 @@ export function Situation({ piece }: { piece: WritingPiece }) {
   );
 }
 
+function passLine(test: WritingPiece) {
+  if (test.passed) return test.review ? "Review passed" : `Pass: counts towards “${test.skill}”`;
+  return `${test.review ? "Review not passed" : "Not a pass yet"}: ${(test.passReasons ?? []).join("; ")}`;
+}
+
 export function ScoreCard({ grade, test }: { grade: WritingGrade; test: WritingPiece }) {
   const points = test.points ?? grade.rubric.reduce((sum, r) => sum + r.score, 0);
   const outOf = test.outOf ?? grade.rubric.length * 5;
@@ -56,6 +61,11 @@ export function ScoreCard({ grade, test }: { grade: WritingGrade; test: WritingP
           <p className="font-display text-2xl font-semibold">{scoreBand(points, outOf)}</p>
           <p className="text-sm text-muted">{scoreBreakdown(grade.rubric)}</p>
           {grade.level && <p className="text-sm text-muted">Your writing reads at about {grade.level}.</p>}
+          {test.passed !== undefined && (
+            <p data-testid="writing-pass" className={`mt-1 text-sm font-medium ${test.passed ? "text-good" : "text-ink"}`}>
+              {passLine(test)}
+            </p>
+          )}
           <p className="mt-2">{grade.summary}</p>
         </div>
       </div>
