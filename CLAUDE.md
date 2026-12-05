@@ -138,8 +138,8 @@ If it can't be reproduced, say so and ask instead of guessing. Pick the browser 
 - Text is split into words only through `TokenizationService`.
 - Backend layering: controllers → services → repositories/entities. Controllers load texts through
   `TextService.loadReadable`/`loadOwned`, never a repository; no package depends on a controller.
-- External services (OpenAI, YouTube, Amazon Translate) only through `AiClient`, `YouTubeClient` and
-  `TranslationClient`, and every feature using one keeps working without it.
+- External services (OpenAI, YouTube, Amazon Translate, Azure Speech) only through `AiClient`, `YouTubeClient`,
+  `TranslationClient` and `SpeechClient`, and every feature using one keeps working without it.
 
 ### AWS, GitHub and production
 **Production is not being worked on (since 2026-10-25).** The local app is the only environment that matters: don't
@@ -227,7 +227,7 @@ enforces that. Internal identifiers (`app.lector`, `lector_*` cookies, `@lector.
 While working, run one test class or file at a time through `node tools/local-checks.mjs --run -- <command>`, e.g.
 `./gradlew :backend:test --tests app.lector.ToursApiTest` or `npx playwright test e2e/feature-tours.spec.ts`;
 `npx vitest run lib/tours.test.ts` and `node --test tools/<file>.test.mjs` are light enough to run directly. Tests
-never hit the network or call OpenAI (stubs: `OpenAiStub`, `YouTubeStub`, `TranslateStub`).
+never hit the network or call OpenAI (stubs: `OpenAiStub`, `YouTubeStub`, `TranslateStub`, `SpeechStub`).
 
 ## Backend conventions and gotchas (Spring Boot 4 / Jackson 3)
 - Jackson 3: `tools.jackson.databind.*` (`JsonNode.asString()`, not `asText()`), exceptions are unchecked.

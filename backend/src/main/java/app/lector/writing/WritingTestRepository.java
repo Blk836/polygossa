@@ -29,6 +29,9 @@ public interface WritingTestRepository extends JpaRepository<WritingTest, Long> 
     @Query("select t.submittedAt from WritingTest t where t.user.id = :userId and t.submittedAt >= :since")
     List<Instant> findSubmittedSince(@Param("userId") Long userId, @Param("since") Instant since);
 
+    @Query("select t.audioJson from WritingTest t where t.user.id = :userId and t.audioJson is not null")
+    List<String> findAudioByUserId(@Param("userId") Long userId);
+
     default WritingTest owned(User user, Long id) {
         return findById(id).filter(t -> t.getUser().getId().equals(user.getId()))
                 .orElseThrow(() -> ApiException.notFound("Writing piece"));

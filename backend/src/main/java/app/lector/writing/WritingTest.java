@@ -72,6 +72,9 @@ public class WritingTest {
 
     private Instant finishedAt;
 
+    @Column(columnDefinition = "text")
+    private String audioJson;
+
     protected WritingTest() {}
 
     private WritingTest(User user, Language language, WritingKind kind, int minimum, Instant startedAt) {
@@ -99,6 +102,7 @@ public class WritingTest {
     public WritingKind getKind() { return kind; }
     public String getFixesJson() { return fixesJson; }
     public Instant getFinishedAt() { return finishedAt; }
+    public String getAudioJson() { return audioJson; }
     public User getUser() { return user; }
     public Language getLanguage() { return language; }
     public String getLevel() { return level; }
@@ -114,6 +118,10 @@ public class WritingTest {
     public String getGradeError() { return gradeError; }
     public String getGradeModel() { return gradeModel; }
     public String getGradePromptVersion() { return gradePromptVersion; }
+
+    public void audio(String audioJson) {
+        this.audioJson = audioJson;
+    }
 
     public void saveDraft(String content) {
         this.content = content;
