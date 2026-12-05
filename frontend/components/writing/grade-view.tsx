@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Polly } from "@/components/polly";
 import { Bone, ButtonBone, CardFrame, SectionLoading } from "@/components/skeletons/parts";
 import { Button, FailureNote } from "@/components/ui";
+import { Listen } from "@/components/writing/listen";
 import { ApiError, api } from "@/lib/api";
 import type { WritingGrade, WritingPiece } from "@/lib/writing-types";
 import { scoreBand, scoreBreakdown } from "@/lib/writing";
@@ -140,7 +141,9 @@ function Grade({ grade, test }: { grade: WritingGrade; test: WritingPiece }) {
       )}
       <div className="grid gap-3 md:grid-cols-2">
         <TextBlock title="What you wrote" text={test.content ?? ""} language={test.language} />
-        <TextBlock title="Corrected" text={grade.correctedText ?? ""} language={test.language} />
+        {test.status === "finished"
+          ? <Listen piece={test} text={grade.correctedText ?? ""} />
+          : <TextBlock title="Corrected" text={grade.correctedText ?? ""} language={test.language} />}
       </div>
     </>
   );
