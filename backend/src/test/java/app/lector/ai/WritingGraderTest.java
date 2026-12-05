@@ -90,4 +90,63 @@ class WritingGraderTest {
         assertThat(WritingGrader.parse(json("{\"level\": \"C2\"}"), "o").level()).isEqualTo("C2");
         assertThat(WritingGrader.parse(json("{\"level\": \"A1\"}"), "o").level()).isEqualTo("A1");
     }
+
+    @Test
+    void freeWritingIsGradedWithoutATaskCriterion() {
+        Grade g = WritingGrader.parse(json("""
+                {"rubric": {"task": {"score": 1}, "grammar": {"score": 5}, "vocabulary": {"score": 5},
+                 "coherence": {"score": 5}}}
+                """), "o", WritingGrader.FREE_CRITERIA);
+        assertThat(g.rubric()).extracting(WritingGrader.RubricScore::criterion)
+                .containsExactly("grammar", "vocabulary", "coherence");
+        assertThat(g.score()).isEqualTo(100);
+    }
+
+    @Test
+    void styleSuggestionsAreReadAsTipsApartFromMistakes() {
+        Grade g = WritingGrader.parse(json("""
+                {"corrections": [{"original": "a", "corrected": "b", "explanation": "x"}],
+                 "tips": [{"original": "c", "better": "d", "explanation": "y"}]}
+                """), "o");
+        assertThat(g.corrections()).extracting(WritingGrader.Correction::original).containsExactly("a");
+        assertThat(g.tips()).containsExactly(new WritingGrader.Tip("c", "d", "y"));
+        assertThat(WritingGrader.parse(json("{}"), "o").tips()).isEmpty();
+    }
+
+    @Test
+    void keepsAtMostFifteenMistakesAndThreeTips() {
+        StringBuilder many = new StringBuilder("{\"corrections\": [");
+        for (int i = 0; i < 20; i++) {
+            many.append(i == 0 ? "" : ",").append("{\"original\": \"o").append(i).append("\", \"corrected\": \"c\"}");
+        }
+        many.append("], \"tips\": [");
+        for (int i = 0; i < 5; i++) {
+            many.append(i == 0 ? "" : ",").append("{\"original\": \"t").append(i).append("\", \"better\": \"b\"}");
+        }
+        Grade g = WritingGrader.parse(json(many.append("]}").toString()), "o");
+        assertThat(g.corrections()).hasSize(15);
+        assertThat(g.corrections().getFirst().original()).isEqualTo("o0");
+        assertThat(g.tips()).hasSize(3);
+    }
+
+    @Test
+    void dropsMistakesWithNothingToCorrect() {
+        Grade g = WritingGrader.parse(json("""
+                {"corrections": [{"original": "same", "corrected": "same"}, {"original": "", "corrected": "x"},
+                                 {"original": "ok", "corrected": ""}, {"original": "bad", "corrected": "good"}]}
+                """), "o");
+        assertThat(g.corrections()).extracting(WritingGrader.Correction::original).containsExactly("bad");
+    }
+
+    @Test
+    void readsTheCheckOfRewritesByIndex() {
+        var verdicts = WritingGrader.parseCheck(json("""
+                {"results": [{"index": 2, "ok": true}, {"index": 0, "ok": false, "hint": "Think about gender"},
+                             {"index": 9, "ok": true}]}
+                """), java.util.List.of(0, 2, 3));
+        assertThat(verdicts).containsEntry(0, new WritingGrader.Verdict(false, "Think about gender"))
+                .containsEntry(2, new WritingGrader.Verdict(true, ""))
+                .containsEntry(3, new WritingGrader.Verdict(false, ""))
+                .doesNotContainKey(9);
+    }
 }

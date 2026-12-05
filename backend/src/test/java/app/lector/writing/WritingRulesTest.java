@@ -4,19 +4,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import app.lector.token.Language;
-import java.time.Duration;
 import java.util.List;
-import java.util.Random;
-import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 class WritingRulesTest {
-
-    @Test
-    void fiveMinutesWithAShortGraceForTheNetwork() {
-        assertThat(WritingRules.TIME_LIMIT).isEqualTo(Duration.ofMinutes(5));
-        assertThat(WritingRules.GRACE).isEqualTo(Duration.ofSeconds(30));
-    }
 
     @Test
     void minimumGrowsWithLevel() {
@@ -58,6 +49,12 @@ class WritingRulesTest {
     }
 
     @Test
+    void freeWritingNeedsAboutASentence() {
+        assertThat(WritingRules.freeMinimum(Language.FR)).isEqualTo(3);
+        assertThat(WritingRules.freeMinimum(Language.JA)).isEqualTo(6);
+    }
+
+    @Test
     void shortWritingCapsTheScoreInProportion() {
         assertThat(WritingRules.capForLength(90, 30, 60)).isEqualTo(50);
         assertThat(WritingRules.capForLength(40, 30, 60)).isEqualTo(40);
@@ -77,20 +74,5 @@ class WritingRulesTest {
         });
     }
 
-    @Test
-    void picksAPromptTheLearnerHasNotHadRecently() {
-        PromptBank bank = PromptBank.load();
-        List<PromptBank.Prompt> b1 = bank.forLevel("B1");
-        Set<String> recent = Set.copyOf(b1.subList(0, b1.size() - 1).stream().map(PromptBank.Prompt::id).toList());
-        for (int seed = 0; seed < 20; seed++) {
-            assertThat(bank.pick("B1", recent, new Random(seed))).isEqualTo(b1.getLast());
-        }
-    }
 
-    @Test
-    void reusesPromptsOnceAllHaveBeenSeen() {
-        PromptBank bank = PromptBank.load();
-        Set<String> all = Set.copyOf(bank.forLevel("A1").stream().map(PromptBank.Prompt::id).toList());
-        assertThat(bank.pick("A1", all, new Random(1)).id()).startsWith("A1-");
-    }
 }
