@@ -46,11 +46,11 @@ test.describe("writing practice", () => {
     await expect(writingBox(page)).toBeVisible();
     const piece = await startPiece(page, "topic");
     await expect(page.getByText(piece.prompt!, { exact: true })).toBeVisible();
-    await expect(page.getByText("Topic · A1")).toBeVisible();
-    await writingBox(page).fill("perro gato ".repeat(12).trim());
+    await expect(page.getByText("Topic · A1 · Introduce yourself", { exact: true })).toBeVisible();
+    await writingBox(page).fill("perro gato ".repeat(24).trim());
     await expect(submitButton(page)).toBeDisabled();
-    await expect(page.getByText("24 / 25 words")).toBeVisible();
-    await writingBox(page).fill("perro gato ".repeat(13).trim());
+    await expect(page.getByText("48 / 50 words")).toBeVisible();
+    await writingBox(page).fill("perro gato ".repeat(25).trim());
     await expect(submitButton(page)).toBeEnabled();
     await context.close();
   });
