@@ -7,7 +7,8 @@ import java.util.Optional;
 
 public final class WritingTopicMap {
 
-    public record Entry(Long pieceId, String promptId, String level, Integer points, Integer outOf, boolean review) {}
+    public record Entry(Long pieceId, String promptId, String level, Integer points, Integer outOf, Boolean pass,
+                        boolean review) {}
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record TopicView(String id, String situation, String status, Integer points, Integer outOf, Long pieceId,
@@ -23,7 +24,7 @@ public final class WritingTopicMap {
 
     public static MapView build(PromptBank bank, List<Entry> oldestFirst) {
         List<WritingLadder.Piece> pieces = oldestFirst.stream()
-                .map(e -> new WritingLadder.Piece(e.promptId(), e.level(), e.points(), e.review())).toList();
+                .map(e -> new WritingLadder.Piece(e.promptId(), e.level(), e.pass(), e.review())).toList();
         WritingLadder.Position position = WritingLadder.position(bank, pieces);
         int current = PromptBank.LEVELS.indexOf(position.level());
         List<LevelView> levels = PromptBank.LEVELS.stream().map(level -> {
@@ -46,11 +47,12 @@ public final class WritingTopicMap {
             return new TopicView(t.id(), t.situation(), "not_tried", null, null, null, null);
         }
         Entry e = best.get();
-        String status = e.points() != null && e.points() >= WritingLadder.PASS_POINTS ? "passed" : "tried";
+        String status = Boolean.TRUE.equals(e.pass()) ? "passed" : "tried";
         return new TopicView(t.id(), t.situation(), status, e.points(), e.outOf(), e.pieceId(), e.review());
     }
 
     private static int score(Entry e) {
-        return e.points() == null ? -1 : e.points();
+        int points = e.points() == null ? -1 : e.points();
+        return Boolean.TRUE.equals(e.pass()) ? 100 + points : points;
     }
 }

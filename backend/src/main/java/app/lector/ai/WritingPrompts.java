@@ -55,7 +55,12 @@ final class WritingPrompts {
 
     private static String skill(WritingGrader.Submission s) {
         return s.skill() == null ? "" : "The topic practises the skill \"" + s.skill() + "\": the writer "
-                + s.skillCheck() + ". The task score must reflect whether that skill is shown. ";
+                + s.skillCheck() + ". The task score must reflect whether that skill is shown. " + structure(s);
+    }
+
+    private static String structure(WritingGrader.Submission s) {
+        return s.structure() == null ? "" : "The writer must use " + s.structure() + ". If the text never uses it, "
+                + "the task score is at most 2 and the summary says to use it. ";
     }
 
     private static String guide(String level) {

@@ -17,7 +17,7 @@ public final class PromptBank {
 
     public record Prompt(String id, String level, String skill, String situation) {}
 
-    public record Skill(String level, String key, String name, String check) {}
+    public record Skill(String level, String key, String name, String check, String structure) {}
 
     private final List<Skill> skills;
     private final Map<String, Prompt> prompts;
@@ -29,12 +29,12 @@ public final class PromptBank {
 
     public static PromptBank load() {
         List<Skill> skills = new ArrayList<>();
-        for (String[] f : rows("writing/skills.txt")) {
-            skills.add(new Skill(f[0], f[1], f[2], f[3]));
+        for (String[] f : rows("writing/skills.txt", 5)) {
+            skills.add(new Skill(f[0], f[1], f[2], f[3], f.length > 4 ? f[4] : null));
         }
         Map<String, Prompt> prompts = new LinkedHashMap<>();
         for (String level : LEVELS) {
-            for (String[] f : rows("writing/topics-" + level.toLowerCase() + ".txt")) {
+            for (String[] f : rows("writing/topics-" + level.toLowerCase() + ".txt", 4)) {
                 prompts.put(f[2], new Prompt(f[2], f[0], f[1], f[3]));
             }
         }
@@ -57,12 +57,12 @@ public final class PromptBank {
         return Optional.ofNullable(id == null ? null : prompts.get(id));
     }
 
-    private static List<String[]> rows(String resource) {
+    private static List<String[]> rows(String resource, int fields) {
         List<String[]> out = new ArrayList<>();
         try (InputStream in = new ClassPathResource(resource).getInputStream()) {
             for (String line : new String(in.readAllBytes(), StandardCharsets.UTF_8).split("\\R")) {
                 if (!line.isBlank() && !line.startsWith("#")) {
-                    out.add(line.split("\\|", 4));
+                    out.add(line.split("\\|", fields));
                 }
             }
         } catch (IOException e) {

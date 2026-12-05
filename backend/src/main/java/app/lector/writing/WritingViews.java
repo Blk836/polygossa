@@ -23,13 +23,14 @@ public class WritingViews {
     public record PieceDto(Long id, String kind, Language language, String level, String prompt, String skill,
                            Boolean review, int minWords,
                            String unit, Instant startedAt, String status, String content, Integer wordCount,
-                           Instant submittedAt, Grade grade, Integer points, Integer outOf, String gradeError,
+                           Instant submittedAt, Grade grade, Integer points, Integer outOf, Boolean passed,
+                           List<String> passReasons, String gradeError,
                            String gradeModel,
                            String gradePromptVersion, List<FixDto> fixes, Integer correctionsLeft, String checkError) {
 
         PieceDto withCheckError(String error) {
             return new PieceDto(id, kind, language, level, prompt, skill, review, minWords, unit, startedAt, status, content,
-                    wordCount, submittedAt, grade, points, outOf, gradeError, gradeModel, gradePromptVersion, fixes,
+                    wordCount, submittedAt, grade, points, outOf, passed, passReasons, gradeError, gradeModel, gradePromptVersion, fixes,
                     correctionsLeft, error);
         }
     }
@@ -89,11 +90,14 @@ public class WritingViews {
         List<Fix> fixes = fixes(t);
         boolean correcting = "correcting".equals(status);
         boolean submitted = t.getSubmittedAt() != null;
+        WritingPass.Result pass = grade == null || t.getKind() != WritingKind.TOPIC ? null
+                : WritingPass.judge(t.getLevel(), grade);
         return new PieceDto(t.getId(), t.getKind().name().toLowerCase(Locale.ROOT), t.getLanguage(), t.getLevel(),
                 t.getSituation(), skillName(t), t.getKind() == WritingKind.TOPIC ? t.isReview() : null, t.getMinimum(), WritingRules.unit(t.getLanguage()), t.getStartedAt(), status,
                 t.getContent(), submitted ? t.getWordCount() : null, t.getSubmittedAt(),
                 correcting ? hidden(grade, fixes) : grade, grade == null ? null : WritingGrader.points(grade),
-                grade == null ? null : WritingGrader.outOf(grade), grade == null ? t.getGradeError() : null,
+                grade == null ? null : WritingGrader.outOf(grade), pass == null ? null : pass.passed(),
+                pass == null ? null : pass.reasons(), grade == null ? t.getGradeError() : null,
                 t.getGradeModel(), t.getGradePromptVersion(), fixes.isEmpty() ? null : views(fixes, grade),
                 grade == null || t.getKind() == WritingKind.TEST ? null : (int) fixes.stream().filter(f -> !f.fixed()).count(),
                 null);
