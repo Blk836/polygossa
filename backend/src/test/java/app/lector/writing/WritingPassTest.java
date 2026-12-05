@@ -44,6 +44,12 @@ class WritingPassTest {
     }
 
     @Test
+    void anALevelTopicTakesAn() {
+        assertThat(WritingPass.judge("A2", grade("A1", 4, 4, 4, 4)).reasons())
+                .containsExactly("this is an A2 topic and your writing reads at about A1");
+    }
+
+    @Test
     void writingThatReadsAboveTheTopicsLevelPasses() {
         assertThat(WritingPass.judge("B1", grade("B2", 4, 4, 4, 4)).passed()).isTrue();
     }

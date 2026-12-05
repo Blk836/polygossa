@@ -25,7 +25,7 @@ public final class WritingPass {
         grade.rubric().stream().filter(r -> r.score() < PART_MINIMUM)
                 .forEach(r -> reasons.add(r.criterion() + " needs at least " + PART_MINIMUM + " / 5"));
         if (below(grade.level(), topicLevel)) {
-            reasons.add("this is a " + topicLevel + " topic and your writing reads at about " + grade.level());
+            reasons.add("this is " + (topicLevel.startsWith("A") ? "an " : "a ") + topicLevel + " topic and your writing reads at about " + grade.level());
         }
         return new Result(reasons.isEmpty(), List.copyOf(reasons));
     }
