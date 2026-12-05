@@ -30,7 +30,7 @@ class WritingTestWithoutAiTest {
         TestApi api = new TestApi(mvc, json);
         JsonNode t = api.post(api.signupPro(), "/api/writing/tests", "{\"language\":\"es\",\"kind\":\"topic\"}", 201);
         assertThat(t.get("status").asString()).isEqualTo("draft");
-        assertThat(PromptBank.load().forLevel("A1"))
+        assertThat(PromptBank.load().topics("A1", "introduce"))
                 .extracting(PromptBank.Prompt::situation).contains(t.get("prompt").asString());
     }
 

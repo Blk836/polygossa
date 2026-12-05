@@ -1,0 +1,81 @@
+# C1 writing topics: "<level>|<skill>|<id>|<situation>".
+C1|essay|C1-02|"Tourism does more harm than good to popular cities." To what extent do you agree? Present a balanced argument and a conclusion.
+C1|essay|C1-essay-02|"Technology has made us more connected but lonelier." Write a structured essay with an introduction, developed arguments and a nuanced conclusion.
+C1|essay|C1-essay-03|Should university education be free for everyone? Discuss the question in a structured essay.
+C1|essay|C1-essay-04|"Success depends more on luck than on hard work." Discuss.
+C1|essay|C1-essay-05|To what extent should governments regulate what people eat and drink?
+C1|essay|C1-essay-06|"Learning a language is the best way to understand another culture." Discuss.
+C1|essay|C1-essay-07|Is economic growth compatible with protecting the environment? Write an essay weighing the evidence.
+C1|essay|C1-essay-08|"Artificial intelligence will create more jobs than it destroys." Discuss.
+C1|essay|C1-essay-09|Should individuals or governments bear the main responsibility for tackling climate change?
+C1|essay|C1-essay-10|"The past was not better, only different." Discuss with reference to everyday life.
+C1|proposal|C1-01|Write a short proposal to your manager suggesting a four-day working week. Outline the benefits, anticipate one objection, and respond to it.
+C1|proposal|C1-proposal-02|Propose a mentoring programme for new employees: its aims, how it would work, the costs, and how to measure success.
+C1|proposal|C1-proposal-03|Propose turning an unused building in your town into a community space: the plan, funding, objections and next steps.
+C1|proposal|C1-proposal-04|Propose a car-free day once a month in your city: benefits, risks, how to manage them, and a pilot.
+C1|proposal|C1-proposal-05|Propose that your school or company replace paper with digital processes: benefits, challenges and a timeline.
+C1|proposal|C1-proposal-06|Propose a language-exchange scheme between your organisation and a partner abroad.
+C1|proposal|C1-proposal-07|Propose measures to reduce food waste in your workplace or school canteen, with costs and expected results.
+C1|proposal|C1-proposal-08|Propose a flexible-hours policy to management: who it would apply to, safeguards, and how to evaluate it.
+C1|proposal|C1-proposal-09|Propose a festival celebrating local culture: purpose, programme, budget, and how to handle residents' concerns.
+C1|proposal|C1-proposal-10|Propose a well-being programme for staff or students, anticipating scepticism about its value.
+C1|report|C1-report-01|Write a report for your town's tourism office on how to attract more young visitors: the current situation, findings, and three concrete recommendations.
+C1|report|C1-report-02|Write a report on how remote work has affected your team: findings on productivity, communication and well-being, and recommendations.
+C1|report|C1-report-03|Write a report on the state of public transport in your area, with findings from users and recommendations.
+C1|report|C1-report-04|Write a report evaluating a training course your organisation ran: what worked, what didn't, and recommendations.
+C1|report|C1-report-05|Write a report on how students or staff use the library or a shared space, and how to improve it.
+C1|report|C1-report-06|Write a report on recycling habits in your building or company, with findings and recommendations.
+C1|report|C1-report-07|Write a report on customer feedback for a café or shop you know, with priorities for improvement.
+C1|report|C1-report-08|Write a report on the sports and leisure facilities in your town for the council.
+C1|report|C1-report-09|Write a report on the results of a (real or imagined) survey about screen time among young people.
+C1|report|C1-report-10|Write a report on an event you organised: objectives, what happened, problems, and lessons for next time.
+C1|compare|C1-compare-01|Compare immersion abroad with structured classes at home for learning a language, weighing their strengths and limits for different kinds of learners.
+C1|compare|C1-compare-02|Compare living in a large city with living in a small town for a young family, weighing the trade-offs.
+C1|compare|C1-compare-03|Compare working for a large company with working for a start-up, considering different career stages.
+C1|compare|C1-compare-04|Compare learning from books with learning from videos and podcasts, and when each works best.
+C1|compare|C1-compare-05|Compare renting and buying a home in today's economy, for different situations.
+C1|compare|C1-compare-06|Compare public and private healthcare systems as you understand them, weighing fairness and efficiency.
+C1|compare|C1-compare-07|Compare travelling slowly (train, bus) and quickly (plane), considering cost, experience and environment.
+C1|compare|C1-compare-08|Compare two approaches to raising children (strict and permissive), weighing their effects.
+C1|compare|C1-compare-09|Compare studying at university with learning a trade, for different personalities and goals.
+C1|compare|C1-compare-10|Compare social media and traditional media as sources of news, weighing reliability and reach.
+C1|diplomatic|C1-03|Write a complaint to a train company about a seriously delayed journey. Describe what happened, its consequences for you, and the compensation you expect.
+C1|diplomatic|C1-diplomatic-02|As a team leader, write to a colleague whose work has been late several times: address the problem firmly but tactfully, and propose a way forward.
+C1|diplomatic|C1-diplomatic-03|Decline a job offer you had seemed enthusiastic about, without damaging the relationship.
+C1|diplomatic|C1-diplomatic-04|Tell a long-standing client that your prices will rise, explaining why and keeping their trust.
+C1|diplomatic|C1-diplomatic-05|Write to a neighbour whose tree is damaging your property, asking for action while staying on good terms.
+C1|diplomatic|C1-diplomatic-06|Respond to a colleague who criticised your work in front of others, setting the record straight with tact.
+C1|diplomatic|C1-diplomatic-07|Write to a friend explaining that you can't lend them money again, without hurting them.
+C1|diplomatic|C1-diplomatic-08|Inform a supplier that you are ending your contract, giving reasons and leaving the door open.
+C1|diplomatic|C1-diplomatic-09|Reply to a customer's angry review publicly, acknowledging the problem and protecting your reputation.
+C1|diplomatic|C1-diplomatic-10|Ask your manager for a pay rise, making your case confidently without sounding demanding.
+C1|reflect|C1-04|Reflect on how learning a foreign language has changed the way you see your own language or culture.
+C1|reflect|C1-reflect-02|Reflect on a failure that taught you more than a success.
+C1|reflect|C1-reflect-03|Reflect on how your idea of "home" has changed over your life.
+C1|reflect|C1-reflect-04|Reflect on a belief you held strongly and later changed, and what made you change it.
+C1|reflect|C1-reflect-05|Reflect on what living or travelling abroad taught you about yourself.
+C1|reflect|C1-reflect-06|Reflect on the role technology plays in your relationships, and whether you are happy with it.
+C1|reflect|C1-reflect-07|Reflect on a person whose values shaped yours, and where you now differ from them.
+C1|reflect|C1-reflect-08|Reflect on what "success" means to you now compared with ten years ago.
+C1|reflect|C1-reflect-09|Reflect on a book, film or piece of art that changed how you think.
+C1|reflect|C1-reflect-10|Reflect on how you learn best, and what that says about you.
+C1|evaluate|C1-06|Describe a technology you think will change everyday life in the next ten years, and assess its risks as well as its benefits.
+C1|evaluate|C1-evaluate-02|Summarise the arguments for and against a universal basic income, then evaluate which you find more convincing and why.
+C1|evaluate|C1-evaluate-03|Summarise the debate about whether homework helps children learn, and give your reasoned judgement.
+C1|evaluate|C1-evaluate-04|Summarise the main positions on nuclear energy, then evaluate them.
+C1|evaluate|C1-evaluate-05|Summarise the arguments about whether social media companies should be responsible for what users post, and evaluate them.
+C1|evaluate|C1-evaluate-06|Summarise the debate about a shorter working week, then judge which side is stronger.
+C1|evaluate|C1-evaluate-07|Summarise the arguments for and against banning cars from city centres, and evaluate them.
+C1|evaluate|C1-evaluate-08|Summarise the debate about the value of a university degree today, and give your judgement.
+C1|evaluate|C1-evaluate-09|Summarise the arguments about whether tourists should pay extra taxes in popular cities, and evaluate them.
+C1|evaluate|C1-evaluate-10|Summarise the debate about using artificial intelligence in schools, and evaluate the strongest points.
+C1|oped|C1-05|Your local library may close because of budget cuts. Write a letter to the council arguing that it should stay open, with specific reasons.
+C1|oped|C1-oped-02|Write a newspaper opinion piece on banning cars from city centres, aiming to persuade readers who disagree with you.
+C1|oped|C1-oped-03|Write an open letter to your city's mayor about affordable housing.
+C1|oped|C1-oped-04|Write an opinion column arguing that everyone should learn a second language as an adult.
+C1|oped|C1-oped-05|Write an opinion piece defending (or criticising) the four-day working week for a business magazine.
+C1|oped|C1-oped-06|Write an open letter to a company asking it to reduce its plastic packaging.
+C1|oped|C1-oped-07|Write an opinion column on whether children spend too much time in organised activities.
+C1|oped|C1-oped-08|Write an opinion piece arguing for (or against) more public money for the arts.
+C1|oped|C1-oped-09|Write a speech for a town meeting persuading residents to support a new park instead of a car park.
+C1|oped|C1-oped-10|Write an opinion column on whether we should be allowed to "disconnect" from work emails after hours.

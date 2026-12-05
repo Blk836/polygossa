@@ -1,0 +1,81 @@
+# B2 writing topics: "<level>|<skill>|<id>|<situation>".
+B2|argue|B2-01|Your city is considering banning cars from the centre. Write a short opinion for a local website: are you for or against it, and why? Give two arguments.
+B2|argue|B2-03|Some people think working from home is better than working in an office. Discuss one advantage and one disadvantage, then give your own view.
+B2|argue|B2-06|Should social media platforms be allowed for children under 13? Give your opinion with at least two reasons.
+B2|argue|B2-argue-04|"Everyone should learn at least two foreign languages at school." Discuss the arguments for and against, then give your view.
+B2|argue|B2-argue-05|Is tourism a benefit or a threat for popular cities? Discuss both sides and reach a conclusion.
+B2|argue|B2-argue-06|Should voting be compulsory? Present the arguments on both sides and say where you stand.
+B2|argue|B2-argue-07|Are exams the best way to assess students? Discuss the advantages and drawbacks, then give your opinion.
+B2|argue|B2-argue-08|Should fast food advertising be banned? Weigh the arguments and conclude.
+B2|argue|B2-argue-09|Is it better to rent or to buy a home? Discuss both options and give your view for someone your age.
+B2|argue|B2-argue-10|Should zoos exist today? Discuss the arguments for and against and reach a reasoned view.
+B2|complaint|B2-complaint-01|Your train was cancelled and you missed an important appointment. Complain: what happened, the consequences, why the company's response was inadequate, and what compensation you expect.
+B2|complaint|B2-complaint-02|A builder left work in your flat unfinished and stopped answering. Write a formal complaint setting out the facts and your demands.
+B2|complaint|B2-complaint-03|Your holiday hotel was nothing like the photos. Complain to the travel agency with specific examples and ask for a partial refund.
+B2|complaint|B2-complaint-04|You were charged twice for a subscription and customer service ignored you. Write a firm complaint and set a deadline.
+B2|complaint|B2-complaint-05|An airline lost your luggage for five days. Complain about the costs you had and the way staff treated you.
+B2|complaint|B2-complaint-06|A noisy bar opened below your flat. Write to the council complaining about the noise and its effect on residents.
+B2|complaint|B2-complaint-07|A course you paid for was badly organised and cancelled sessions without notice. Complain to the school and request compensation.
+B2|complaint|B2-complaint-08|A delivery company damaged your new furniture. Complain with details and explain why their offer is not acceptable.
+B2|complaint|B2-complaint-09|Your landlord is keeping your deposit without a valid reason. Write a formal complaint citing the condition of the flat.
+B2|complaint|B2-complaint-10|A restaurant served you food that made you ill. Complain about the experience and how the manager responded.
+B2|critique|B2-critique-01|Review a series you watched: the plot without spoilers, the acting, what works and what doesn't, and a justified verdict.
+B2|critique|B2-critique-02|Review a novel you read: its style, characters and themes, its weaknesses, and who it is really for.
+B2|critique|B2-critique-03|Review a popular product (phone, laptop, car) after using it for months: strengths, flaws, and value for money.
+B2|critique|B2-critique-04|Review an exhibition or museum critically: the concept, the presentation, and what could be improved.
+B2|critique|B2-critique-05|Review a restaurant that everyone praises but you found disappointing. Be fair and specific.
+B2|critique|B2-critique-06|Review a documentary you watched: its argument, how convincing it is, and what it leaves out.
+B2|critique|B2-critique-07|Review a language-learning app or method you have used: what works, what doesn't, and for whom.
+B2|critique|B2-critique-08|Review a play, concert or festival: the performance, the organisation, and the overall experience.
+B2|critique|B2-critique-09|Review a video game or board game: gameplay, design, replay value, and your verdict.
+B2|critique|B2-critique-10|Review your city's public transport as a user: reliability, comfort, price, and what should change.
+B2|hypothetical|B2-hypothetical-01|If you had been born in another country, how would your life be different? Imagine it in detail.
+B2|hypothetical|B2-hypothetical-02|What would daily life be like without smartphones? Imagine work, relationships and free time.
+B2|hypothetical|B2-hypothetical-03|If you could change one decision in your past, which would it be, and how might your life be different now?
+B2|hypothetical|B2-hypothetical-04|If you were mayor of your town for a year, what would you change and what effects would you expect?
+B2|hypothetical|B2-hypothetical-05|What would happen if everyone worked only four days a week? Consider people, companies and cities.
+B2|hypothetical|B2-hypothetical-06|If you had won a large amount of money last year, what would you have done with it, and would you be happier?
+B2|hypothetical|B2-hypothetical-07|What would the world be like if the internet had never been invented?
+B2|hypothetical|B2-hypothetical-08|If you could live in any period of history, which would you choose and what would your life be like?
+B2|hypothetical|B2-hypothetical-09|If cars were banned in your city tomorrow, how would your life and your neighbourhood change?
+B2|hypothetical|B2-hypothetical-10|If you had studied something different, what would you be doing now? Imagine it and compare with your real path.
+B2|causes|B2-causes-01|Why are more people working from home? Explain the causes and the effects on cities, companies and workers.
+B2|causes|B2-causes-02|Why are young people moving to big cities? Explain the reasons and the consequences for villages and cities.
+B2|causes|B2-causes-03|Why are so many people learning languages online? Explain the causes and the effects on traditional schools.
+B2|causes|B2-causes-04|What are the causes of rising housing prices in many cities, and what are the effects on residents?
+B2|causes|B2-causes-05|Why do so many people feel stressed at work? Explain the main causes and the consequences for health and productivity.
+B2|causes|B2-causes-06|Why has cycling become more popular in many cities? Explain the reasons and the effects.
+B2|causes|B2-causes-07|What causes food waste, and what are its consequences for the environment and the economy?
+B2|causes|B2-causes-08|Why are people reading fewer books? Explain the causes and what this changes.
+B2|causes|B2-causes-09|Why do some small shops close in town centres? Explain the causes and the effects on the community.
+B2|causes|B2-causes-10|What are the causes and consequences of people spending more time alone than in the past?
+B2|persuade|B2-02|Write to a company applying for a summer job. Say which job you want, what relevant experience you have, and why you would be a good fit.
+B2|persuade|B2-persuade-02|Persuade your local council to build more cycle lanes, anticipating one objection and answering it.
+B2|persuade|B2-persuade-03|Persuade your manager to let you work from home two days a week. Anticipate their concerns.
+B2|persuade|B2-persuade-04|Persuade a friend who hates exercise to join you in a sport. Answer their likely excuses.
+B2|persuade|B2-persuade-05|Persuade your neighbours to start a shared garden in your building. Address the costs and the work involved.
+B2|persuade|B2-persuade-06|Persuade your school or company to offer free language classes. Explain the benefits and answer the cost objection.
+B2|persuade|B2-persuade-07|Persuade a friend to visit your country rather than a more famous destination.
+B2|persuade|B2-persuade-08|Persuade readers of a local website to support a new library or sports centre.
+B2|persuade|B2-persuade-09|Write a cover letter persuading a company to give you an internship, even though you have little experience.
+B2|persuade|B2-persuade-10|Persuade your family to spend less time on screens in the evenings. Answer their objections.
+B2|narrative|B2-04|Describe a decision that changed your life. Explain the situation, what you decided, and what you learned from it.
+B2|narrative|B2-narrative-02|Tell the story of a decision that changed your life: the situation before, what led you to decide, what happened next, and how you see it today.
+B2|narrative|B2-narrative-03|Tell the story of a journey that didn't go as planned, including what had happened before you left.
+B2|narrative|B2-narrative-04|Tell the story of how a friendship began, grew and changed over the years.
+B2|narrative|B2-narrative-05|Write a short story that starts with: "I had never seen her so angry."
+B2|narrative|B2-narrative-06|Tell the story of a family event (a wedding, a reunion, a move) from the preparations to what happened after.
+B2|narrative|B2-narrative-07|Write a short story that ends with: "...and that's when I realised I had been wrong all along."
+B2|narrative|B2-narrative-08|Tell the story of the most difficult week of your life and how you got through it.
+B2|narrative|B2-narrative-09|Tell the story of a place that matters to you: what happened there over time.
+B2|narrative|B2-narrative-10|Tell the story of a time you had to start again from zero (a new country, job or school).
+B2|register|B2-register-01|You must cancel a meeting. Write one message to your manager (formal) and one to a close colleague (informal), explaining why and proposing a new time.
+B2|register|B2-register-02|You got a new job. Announce it in a formal email to your current manager and in a casual message to a friend.
+B2|register|B2-register-03|You will be late with a piece of work. Explain this to a client (formal) and to a team mate (informal).
+B2|register|B2-register-04|You want to complain about noise. Write a formal letter to the building manager and a friendly note to the neighbour.
+B2|register|B2-register-05|You are organising an event. Write the formal invitation for guests and a relaxed message to your friends about it.
+B2|register|B2-register-06|You need a reference. Ask a former teacher (formal) and a former colleague you were close to (informal).
+B2|register|B2-register-07|You had to leave a party early. Apologise to the host you barely know (formal) and to your best friend (informal).
+B2|register|B2-register-08|You disagree with a decision. Express it diplomatically to your director and frankly to a friend.
+B2|register|B2-register-09|You are moving abroad. Tell your landlord formally and your family informally.
+B2|register|B2-register-10|Describe the same holiday in a formal review for a travel site and in a chatty message to a friend.

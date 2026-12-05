@@ -75,6 +75,8 @@ public class WritingTest {
     @Column(columnDefinition = "text")
     private String audioJson;
 
+    private boolean review;
+
     protected WritingTest() {}
 
     private WritingTest(User user, Language language, WritingKind kind, int minimum, Instant startedAt) {
@@ -91,7 +93,13 @@ public class WritingTest {
 
     public static WritingTest topic(User user, Language language, PromptBank.Prompt prompt, int minimum,
                                     Instant startedAt) {
+        return topic(user, language, prompt, minimum, startedAt, false);
+    }
+
+    public static WritingTest topic(User user, Language language, PromptBank.Prompt prompt, int minimum,
+                                    Instant startedAt, boolean review) {
         WritingTest t = new WritingTest(user, language, WritingKind.TOPIC, minimum, startedAt);
+        t.review = review;
         t.level = prompt.level();
         t.promptId = prompt.id();
         t.situation = prompt.situation();
@@ -103,6 +111,7 @@ public class WritingTest {
     public String getFixesJson() { return fixesJson; }
     public Instant getFinishedAt() { return finishedAt; }
     public String getAudioJson() { return audioJson; }
+    public boolean isReview() { return review; }
     public User getUser() { return user; }
     public Language getLanguage() { return language; }
     public String getLevel() { return level; }

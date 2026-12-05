@@ -148,7 +148,7 @@ class AiAllowanceApiTest {
         useAllowance(user);
         int sent = AI.requests().size();
         JsonNode saved = api.post(user, "/api/writing/tests/" + id + "/submit",
-                "{\"content\":\"" + "palabra ".repeat(30).strip() + "\"}", 200);
+                "{\"content\":\"" + "palabra ".repeat(60).strip() + "\"}", 200);
         assertThat(saved.get("status").asString()).isEqualTo("ungraded");
         assertThat(saved.get("gradeError").asString()).isEqualTo(LIMIT_MESSAGE);
         assertThat(saved.get("content").asString()).startsWith("palabra palabra");

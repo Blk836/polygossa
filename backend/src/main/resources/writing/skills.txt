@@ -1,0 +1,42 @@
+# Writing skill areas: "<level>|<key>|<name shown to the learner>|<what the grader checks for the task score>".
+# Levels and skills are in teaching order; the CEFR writing descriptors for each level are their source.
+A1|introduce|Introduce yourself|gives basic personal information (name, age, origin, home, work or studies, a hobby) in simple sentences
+A1|person|Describe a person|describes what someone looks like and is like with simple adjectives and agreement
+A1|place|Describe a place|describes a place or room, what is in it and where, using there is / there are and simple prepositions
+A1|routine|Talk about your routine|describes habits and a typical day in the present tense with times and frequency words
+A1|likes|Say what you like|expresses likes, dislikes and preferences and gives a simple reason
+A1|messages|Write a short message|writes a short practical note or message that tells, asks and thanks
+A1|ask|Ask for information|asks clear simple questions to get practical information
+A1|plans|Say what you're going to do|describes near-future plans with simple future forms and time expressions
+A2|past|Tell what happened|narrates a sequence of past events in order with past tenses and linking words (first, then, after)
+A2|experience|Describe an experience|describes a past experience with details and says how it was
+A2|plans|Make plans|proposes and arranges plans (time, place, what to bring) with future forms
+A2|invite|Invite, accept or decline|invites, accepts or declines politely and gives a reason or alternative
+A2|compare|Compare things|compares people, places or things with comparatives and superlatives and gives a preference
+A2|directions|Give directions and instructions|gives clear step-by-step directions or instructions using imperatives and sequence words
+A2|request|Make a simple formal request|writes a short polite formal message with a greeting, clear requests and a closing
+A2|then-now|Then and now|contrasts how things used to be with how they are now (habitual past versus present)
+B1|story|Tell a story with feelings|tells a story or experience with background, events, feelings and an ending, using past tenses correctly
+B1|opinion|Give and justify an opinion|states an opinion clearly and supports it with reasons and examples
+B1|formal|Write a formal letter|writes a structured formal letter or email requesting information or action with appropriate register
+B1|problem|Explain a problem|explains a problem, its consequences and proposes or asks for a solution
+B1|advice|Give advice|gives practical advice and recommendations and explains why they would help
+B1|hopes|Hopes and plans with reasons|describes hopes, ambitions and plans and gives reasons and conditions
+B1|review|Write a short review|reviews a film, book, place or product with positives, negatives and a recommendation
+B1|reported|Report what someone said|reports what someone said, asked or felt using reported speech and tense changes
+B2|argue|Argue for and against|discusses both sides of an issue with developed arguments and reaches a reasoned view
+B2|complaint|Write a formal complaint|complains formally with facts, consequences, why the response was inadequate and a clear demand
+B2|critique|Write a critical review|evaluates strengths and weaknesses in detail and gives a justified verdict
+B2|hypothetical|Imagine what would happen|explores hypothetical situations with conditional structures, present and past
+B2|causes|Explain causes and effects|explains causes and consequences of a trend or event with clear logical connectors
+B2|persuade|Persuade a reader|persuades a specific reader, anticipates an objection and answers it
+B2|narrative|Tell a complex story|tells a story with background, sequence and earlier events using the full range of past tenses
+B2|register|Switch register|writes the same content for a formal and an informal reader, adapting tone, vocabulary and structures
+C1|essay|Write a structured essay|writes a well-organised essay with a thesis, developed arguments, counter-arguments and a nuanced conclusion
+C1|proposal|Write a proposal|proposes a course of action with benefits, likely objections, responses and practical next steps
+C1|report|Write a report|writes a clear report with headings or sections, findings and concrete recommendations
+C1|compare|Weigh complex options|compares complex options with nuance, weighing advantages and limits for different situations
+C1|diplomatic|Handle a delicate letter|handles a delicate formal situation firmly but tactfully, with precise and diplomatic language
+C1|reflect|Reflect on experience|reflects on an experience or change in thinking with insight, abstraction and examples
+C1|evaluate|Summarise and evaluate|summarises positions fairly and evaluates them with a reasoned judgement
+C1|oped|Write to persuade the public|writes a persuasive public piece (opinion column, open letter) aimed at readers who disagree

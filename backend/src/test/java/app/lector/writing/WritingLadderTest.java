@@ -11,77 +11,185 @@ import org.junit.jupiter.api.Test;
 class WritingLadderTest {
 
     private final PromptBank bank = PromptBank.load();
+    private final List<Piece> done = new ArrayList<>();
 
-    private static Piece passed(String promptId) {
-        return new Piece(promptId.substring(0, 2), promptId, 14);
+    private String topic(String level, String skill, int n) {
+        return bank.topics(level, skill).get(n).id();
     }
 
-    private static Piece failed(String promptId) {
-        return new Piece(promptId.substring(0, 2), promptId, 13);
+    private void write(String level, String skill, int n, Integer points) {
+        done.add(new Piece(topic(level, skill, n), level, points, false));
     }
 
-    private static Piece ungraded(String promptId) {
-        return new Piece(promptId.substring(0, 2), promptId, null);
+    private void review(String level, String skill, Integer points) {
+        done.add(new Piece(topic(level, skill, 0), level, points, true));
     }
 
-    @Test
-    void everyoneStartsAtA1WithNothingPassed() {
-        assertThat(WritingLadder.position(List.of())).isEqualTo(new Position("A1", 0, 3));
-        assertThat(WritingLadder.next(bank, List.of()).id()).isEqualTo("A1-01");
-    }
-
-    @Test
-    void topicsAtALevelComeInOrder() {
-        List<Piece> done = List.of(failed("A1-01"), ungraded("A1-02"));
-        assertThat(WritingLadder.next(bank, done).id()).isEqualTo("A1-03");
-    }
-
-    @Test
-    void threePassesAtALevelMoveUpToTheNextLevelsFirstTopic() {
-        List<Piece> done = List.of(passed("A1-01"), failed("A1-02"), passed("A1-03"), passed("A1-04"));
-        assertThat(WritingLadder.position(done)).isEqualTo(new Position("A2", 0, 3));
-        assertThat(WritingLadder.next(bank, done).id()).isEqualTo("A2-01");
-    }
-
-    @Test
-    void thirteenOutOfTwentyIsNotAPass() {
-        List<Piece> done = List.of(passed("A1-01"), passed("A1-02"), failed("A1-03"));
-        assertThat(WritingLadder.position(done)).isEqualTo(new Position("A1", 2, 3));
-        assertThat(WritingLadder.next(bank, done).id()).isEqualTo("A1-04");
-    }
-
-    @Test
-    void anUngradedPieceIsNotAPassUntilItIsGraded() {
-        List<Piece> done = List.of(passed("A1-01"), passed("A1-02"), ungraded("A1-03"));
-        assertThat(WritingLadder.position(done).passed()).isEqualTo(2);
-    }
-
-    @Test
-    void whenEveryTopicAtTheLevelIsDoneTheOneDoneLongestAgoComesBack() {
-        List<Piece> done = new ArrayList<>();
-        for (String id : List.of("A1-03", "A1-01", "A1-02", "A1-04", "A1-05", "A1-06")) {
-            done.add(failed(id));
+    private void completeLevel(String level) {
+        for (PromptBank.Skill skill : bank.skills(level)) {
+            write(level, skill.key(), 0, 15);
+            write(level, skill.key(), 1, 15);
         }
-        assertThat(WritingLadder.next(bank, done).id()).isEqualTo("A1-03");
-        done.add(failed("A1-03"));
-        assertThat(WritingLadder.next(bank, done).id()).isEqualTo("A1-01");
+    }
+
+    private int passed(Position p, String skill) {
+        return p.skills().stream().filter(s -> s.key().equals(skill)).findFirst().orElseThrow().passed();
     }
 
     @Test
-    void theTopLevelKeepsGivingC2Topics() {
-        List<Piece> done = new ArrayList<>();
-        for (String level : List.of("A1", "A2", "B1", "B2", "C1", "C2")) {
-            for (int i = 1; i <= 3; i++) {
-                done.add(passed(level + "-0" + i));
+    void everyoneStartsAtA1WithEightSkillsToPassTwice() {
+        Position p = WritingLadder.position(bank, done);
+        assertThat(p.level()).isEqualTo("A1");
+        assertThat(p.top()).isFalse();
+        assertThat(p.skills()).hasSize(8).allSatisfy(s -> {
+            assertThat(s.passed()).isZero();
+            assertThat(s.needed()).isEqualTo(2);
+        });
+        assertThat(p.skills().getFirst().name()).isEqualTo("Introduce yourself");
+        WritingLadder.Next next = WritingLadder.next(bank, done);
+        assertThat(next.prompt().id()).isEqualTo("A1-01");
+        assertThat(next.review()).isFalse();
+    }
+
+    @Test
+    void aPassIsFifteenOutOfTwenty() {
+        write("A1", "introduce", 0, 15);
+        write("A1", "person", 0, 14);
+        write("A1", "place", 0, null);
+        Position p = WritingLadder.position(bank, done);
+        assertThat(passed(p, "introduce")).isEqualTo(1);
+        assertThat(passed(p, "person")).isZero();
+        assertThat(passed(p, "place")).isZero();
+    }
+
+    @Test
+    void movingUpNeedsTwoPassesInEverySkill() {
+        completeLevel("A1");
+        done.removeLast();
+        assertThat(WritingLadder.position(bank, done).level()).isEqualTo("A1");
+        assertThat(passed(WritingLadder.position(bank, done), "plans")).isEqualTo(1);
+        write("A1", "plans", 2, 16);
+        Position p = WritingLadder.position(bank, done);
+        assertThat(p.level()).isEqualTo("A2");
+        assertThat(p.skills()).allSatisfy(s -> assertThat(s.passed()).isZero());
+        assertThat(WritingLadder.next(bank, done).prompt().level()).isEqualTo("A2");
+    }
+
+    @Test
+    void passesCountAtMostTwice() {
+        for (int i = 0; i < 4; i++) {
+            write("A1", "introduce", i, 18);
+        }
+        assertThat(passed(WritingLadder.position(bank, done), "introduce")).isEqualTo(2);
+    }
+
+    @Test
+    void theNextTopicIsFromASkillWithFewestPassesNotPractisedRecently() {
+        write("A1", "introduce", 0, 10);
+        assertThat(bank.prompt(WritingLadder.next(bank, done).prompt().id()).orElseThrow().skill()).isEqualTo("person");
+        write("A1", "person", 0, 15);
+        assertThat(bank.prompt(WritingLadder.next(bank, done).prompt().id()).orElseThrow().skill()).isEqualTo("place");
+    }
+
+    @Test
+    void withinASkillTopicsComeInOrderThenTheOneDoneLongestAgo() {
+        for (PromptBank.Skill skill : bank.skills("A1")) {
+            if (!skill.key().equals("likes")) {
+                write("A1", skill.key(), 0, 15);
+                write("A1", skill.key(), 1, 15);
             }
         }
-        assertThat(WritingLadder.position(done)).isEqualTo(new Position("C2", 3, 3));
-        assertThat(WritingLadder.next(bank, done).id()).isEqualTo("C2-04");
+        for (int i = 0; i < 10; i++) {
+            assertThat(WritingLadder.next(bank, done).prompt().id()).isEqualTo(topic("A1", "likes", i));
+            write("A1", "likes", i, 5);
+        }
+        assertThat(WritingLadder.next(bank, done).prompt().id()).isEqualTo(topic("A1", "likes", 0));
     }
 
     @Test
-    void passesAtAnotherLevelDoNotCount() {
-        List<Piece> done = List.of(passed("B1-01"), passed("B1-02"), passed("B1-03"));
-        assertThat(WritingLadder.position(done)).isEqualTo(new Position("A1", 0, 3));
+    void everyFifthTopicAtALevelIsAReviewFromALowerLevel() {
+        completeLevel("A1");
+        for (int i = 0; i < 4; i++) {
+            WritingLadder.Next next = WritingLadder.next(bank, done);
+            assertThat(next.review()).isFalse();
+            done.add(new Piece(next.prompt().id(), "A2", 10, false));
+        }
+        WritingLadder.Next review = WritingLadder.next(bank, done);
+        assertThat(review.review()).isTrue();
+        assertThat(review.prompt().level()).isEqualTo("A1");
+        done.add(new Piece(review.prompt().id(), "A1", 10, true));
+        assertThat(WritingLadder.next(bank, done).review()).isFalse();
+    }
+
+    @Test
+    void aReviewPicksTheLowerSkillPractisedLongestAgo() {
+        completeLevel("A1");
+        for (int i = 0; i < 4; i++) {
+            done.add(new Piece(topic("A2", "past", i), "A2", 10, false));
+        }
+        WritingLadder.Next review = WritingLadder.next(bank, done);
+        assertThat(bank.prompt(review.prompt().id()).orElseThrow().skill()).isEqualTo("introduce");
+    }
+
+    @Test
+    void aReviewDoesNotCountTowardTheCurrentLevel() {
+        completeLevel("A1");
+        review("A1", "introduce", 20);
+        assertThat(WritingLadder.position(bank, done).skills()).allSatisfy(s -> assertThat(s.passed()).isZero());
+    }
+
+    @Test
+    void aFailedReviewMarksTheSkillToRevisitUntilAReviewInItPasses() {
+        completeLevel("A1");
+        review("A1", "likes", 12);
+        Position p = WritingLadder.position(bank, done);
+        assertThat(p.level()).isEqualTo("A2");
+        assertThat(p.revisit()).extracting(WritingLadder.Revisit::name).containsExactly("Say what you like");
+        review("A1", "likes", 17);
+        assertThat(WritingLadder.position(bank, done).revisit()).isEmpty();
+    }
+
+    @Test
+    void aSkillToRevisitIsReviewedFirst() {
+        completeLevel("A1");
+        review("A1", "likes", 9);
+        for (int i = 0; i < 4; i++) {
+            done.add(new Piece(topic("A2", "past", i), "A2", 10, false));
+        }
+        assertThat(bank.prompt(WritingLadder.next(bank, done).prompt().id()).orElseThrow().skill()).isEqualTo("likes");
+    }
+
+    @Test
+    void aOneHasNothingToReview() {
+        for (int i = 0; i < 9; i++) {
+            WritingLadder.Next next = WritingLadder.next(bank, done);
+            assertThat(next.review()).isFalse();
+            assertThat(next.prompt().level()).isEqualTo("A1");
+            done.add(new Piece(next.prompt().id(), "A1", 5, false));
+        }
+    }
+
+    @Test
+    void c1IsTheTopForNow() {
+        for (String level : List.of("A1", "A2", "B1", "B2", "C1")) {
+            completeLevel(level);
+        }
+        Position p = WritingLadder.position(bank, done);
+        assertThat(p.level()).isEqualTo("C1");
+        assertThat(p.top()).isTrue();
+        review("B2", "argue", 18);
+        WritingLadder.Next next = WritingLadder.next(bank, done);
+        assertThat(next.review()).isFalse();
+        assertThat(next.prompt().level()).isEqualTo("C1");
+    }
+
+    @Test
+    void oldTopicsCountForTheSkillTheyNowBelongTo() {
+        done.add(new Piece("A1-05", "A1", 15, false));
+        done.add(new Piece("A1-04", "A1", 15, false));
+        done.add(new Piece("A2-04", "A2", 20, false));
+        Position p = WritingLadder.position(bank, done);
+        assertThat(passed(p, "person")).isEqualTo(1);
+        assertThat(passed(p, "place")).isEqualTo(1);
     }
 }

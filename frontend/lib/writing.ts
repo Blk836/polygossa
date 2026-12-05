@@ -50,8 +50,8 @@ const STATUS: Record<WritingPiece["status"], string> = {
 
 const KIND: Record<WritingPiece["kind"], string> = { free: "Free", topic: "Topic", test: "Test" };
 
-export function historyLabel(piece: Pick<WritingPiece, "kind" | "level" | "startedAt" | "status">): string {
-  const parts = [KIND[piece.kind]];
+export function historyLabel(piece: Pick<WritingPiece, "kind" | "level" | "startedAt" | "status" | "review">): string {
+  const parts = [piece.review ? "Review" : KIND[piece.kind]];
   if (piece.kind !== "free" && piece.level) parts.push(piece.level);
   parts.push(new Date(piece.startedAt).toLocaleDateString());
   if (STATUS[piece.status]) parts.push(STATUS[piece.status]);
@@ -59,6 +59,7 @@ export function historyLabel(piece: Pick<WritingPiece, "kind" | "level" | "start
 }
 
 export function ladderText(ladder: WritingLadder): string {
-  if (ladder.level === "C2" && ladder.passed >= ladder.needed) return "C2 · top level";
-  return `${ladder.level} · ${ladder.passed} of ${ladder.needed} passed`;
+  if (ladder.top) return `${ladder.level} · top level for now`;
+  const done = ladder.skills.filter((s) => s.passed >= s.needed).length;
+  return `${ladder.level} · ${done} of ${ladder.skills.length} skills`;
 }

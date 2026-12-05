@@ -122,7 +122,7 @@ abstract class WritingApiBase {
     long graded(String token, String kind, String grade) throws Exception {
         AI.reply(grade);
         long id = start(token, "fr", kind, 201).get("id").asLong();
-        submit(token, id, words(30), 200);
+        submit(token, id, words(300), 200);
         return id;
     }
 

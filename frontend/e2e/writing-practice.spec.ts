@@ -28,7 +28,7 @@ test.describe("writing practice", () => {
     await page.goto("/writing");
     await expect(page.getByRole("heading", { name: "Free writing" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Today's topic" })).toBeVisible();
-    await expect(page.getByText("A1 · 0 of 3 passed")).toBeVisible();
+    await expect(page.getByText("A1 · 0 of 8 skills", { exact: true })).toBeVisible();
     await expect(page.getByRole("radiogroup", { name: "Level" })).toHaveCount(0);
     await expect(page.getByText(/5-minute|minutes/)).toHaveCount(0);
 
@@ -46,11 +46,11 @@ test.describe("writing practice", () => {
     await expect(writingBox(page)).toBeVisible();
     const piece = await startPiece(page, "topic");
     await expect(page.getByText(piece.prompt!, { exact: true })).toBeVisible();
-    await expect(page.getByText("Topic · A1")).toBeVisible();
-    await writingBox(page).fill("perro gato ".repeat(12).trim());
+    await expect(page.getByText("Topic · A1 · Introduce yourself", { exact: true })).toBeVisible();
+    await writingBox(page).fill("perro gato ".repeat(24).trim());
     await expect(submitButton(page)).toBeDisabled();
-    await expect(page.getByText("24 / 25 words")).toBeVisible();
-    await writingBox(page).fill("perro gato ".repeat(13).trim());
+    await expect(page.getByText("48 / 50 words")).toBeVisible();
+    await writingBox(page).fill("perro gato ".repeat(25).trim());
     await expect(submitButton(page)).toBeEnabled();
     await context.close();
   });

@@ -73,12 +73,14 @@ describe("historyLabel", () => {
     expect(historyLabel({ ...base, kind: "test", level: "B1", status: "expired" })).toBe(`Test · B1 · ${date} · Not handed in`);
     expect(historyLabel({ ...base, kind: "free", status: "ungraded" })).toBe(`Free · ${date} · Not graded yet`);
     expect(historyLabel({ ...base, kind: "free", status: "draft" })).toBe(`Free · ${date} · Draft`);
+    expect(historyLabel({ ...base, kind: "topic", level: "A2", review: true })).toBe(`Review · A2 · ${date}`);
   });
 });
 
 describe("ladderText", () => {
-  it("says the level and how far to the next", () => {
-    expect(ladderText({ level: "A1", passed: 0, needed: 3 })).toBe("A1 · 0 of 3 passed");
-    expect(ladderText({ level: "C2", passed: 3, needed: 3 })).toBe("C2 · top level");
+  it("says the level and how many of its skills are done", () => {
+    const skill = (passed: number) => ({ key: "k", name: "n", passed, needed: 2 });
+    expect(ladderText({ level: "A1", top: false, skills: [skill(0), skill(2), skill(1)], revisit: [] })).toBe("A1 · 1 of 3 skills");
+    expect(ladderText({ level: "C1", top: true, skills: [skill(2)], revisit: [] })).toBe("C1 · top level for now");
   });
 });

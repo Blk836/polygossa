@@ -43,9 +43,9 @@ export function StartPanel({ language, history, ladder, onStarted }: {
         <section className="flex flex-col rounded-xl border border-line bg-card p-5">
           <h2 className="font-display text-xl font-semibold">Today&apos;s topic</h2>
           <p className="mt-2 flex-1 text-sm text-muted">
-            A set topic that gets harder as you improve. Pass 3 at a level to move up.
+            Each level has its writing skills. Score 15/20 twice in every one to move up.
           </p>
-          {ladder && <p className="mt-2 text-sm font-medium">{ladderText(ladder)}</p>}
+          {ladder && <LadderProgress ladder={ladder} />}
           <Button className="mt-4 self-start" onClick={() => void start("topic")} disabled={busy !== null}>
             {busy === "topic" ? "Opening…" : draft("topic") ? "Continue today's topic" : "Get today's topic"}
           </Button>
@@ -55,6 +55,27 @@ export function StartPanel({ language, history, ladder, onStarted }: {
         After you submit, AI marks your writing and you rewrite every mistake until it&apos;s right.
       </p>
       <FailureNote error={error} />
+    </div>
+  );
+}
+
+function LadderProgress({ ladder }: { ladder: WritingLadder }) {
+  return (
+    <div className="mt-3 text-sm">
+      <p className="font-medium">{ladderText(ladder)}</p>
+      <ul aria-label="Skills at this level" className="mt-2 space-y-0.5 text-muted">
+        {ladder.skills.map((s) => (
+          <li key={s.key} className={s.passed >= s.needed ? "text-good" : ""}>{s.name} · {s.passed} of {s.needed}</li>
+        ))}
+      </ul>
+      {ladder.revisit.length > 0 && (
+        <>
+          <p className="mt-3 font-medium">To revisit</p>
+          <ul aria-label="To revisit" className="mt-1 space-y-0.5 text-muted">
+            {ladder.revisit.map((r) => <li key={`${r.level}-${r.key}`}>{r.name} · {r.level}</li>)}
+          </ul>
+        </>
+      )}
     </div>
   );
 }

@@ -33,7 +33,8 @@ export function GradeView({ piece, onChanged, onNew }: {
 const KIND_TITLE = { free: "Free writing", topic: "Topic", test: "Timed test" } as const;
 
 export function Situation({ piece }: { piece: WritingPiece }) {
-  const title = piece.kind === "free" ? KIND_TITLE.free : `${KIND_TITLE[piece.kind]} · ${piece.level}`;
+  const kind = piece.review ? "Review" : KIND_TITLE[piece.kind];
+  const title = piece.kind === "free" ? KIND_TITLE.free : [kind, piece.level, piece.skill].filter(Boolean).join(" · ");
   return (
     <div className="rounded-xl border border-line bg-card p-5">
       <p className="text-xs font-semibold tracking-wide text-rubric uppercase">{title}</p>

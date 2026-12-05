@@ -36,6 +36,8 @@ export interface WritingPiece {
   language: LanguageCode;
   level?: CefrLevel;
   prompt?: string;
+  skill?: string;
+  review?: boolean;
   minWords: number;
   unit: "words" | "characters";
   startedAt: string;
@@ -54,8 +56,16 @@ export interface WritingPiece {
   checkError?: string;
 }
 
-export interface WritingLadder {
-  level: CefrLevel;
+export interface WritingSkillProgress {
+  key: string;
+  name: string;
   passed: number;
   needed: number;
+}
+
+export interface WritingLadder {
+  level: CefrLevel;
+  top: boolean;
+  skills: WritingSkillProgress[];
+  revisit: { level: CefrLevel; key: string; name: string }[];
 }
