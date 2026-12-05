@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { answerBox, answerFor, handIn, proLearner, results, startTest, subTab } from "./writing-helpers";
+import { answerFor, proLearner, results, startPiece, submitButton, subTab, writingBox } from "./writing-helpers";
 
 const topTab = (page: Page, name: RegExp) => page.getByRole("banner").getByRole("navigation", { name: "Main" }).getByRole("link", { name });
 const exploreSearch = (page: Page) => page.getByRole("searchbox", { name: "Search titles" });
@@ -14,16 +14,17 @@ async function searchExplore(page: Page) {
 test.describe("clicking the tab you are on", () => {
   test("Writing results → Write goes back to the Writing start page", async ({ browser }) => {
     const { context, page } = await proLearner(browser);
-    const t = await startTest(page);
+    const t = await startPiece(page, "topic");
     await page.goto("/writing");
-    await answerBox(page).fill(answerFor(t));
-    await handIn(page).click();
+    await page.getByRole("button", { name: "Continue today's topic" }).click();
+    await writingBox(page).fill(answerFor(t));
+    await submitButton(page).click();
     await expect(results(page)).toBeVisible();
 
     await subTab(page, "Write").click();
     await expect(page.locator("[data-tour=writing-start]")).toBeVisible();
     await expect(results(page)).toHaveCount(0);
-    await expect(page.getByText(`Situation · ${t.level}`, { exact: true })).toHaveCount(0);
+    await expect(page.getByText(`Topic · ${t.level}`, { exact: true })).toHaveCount(0);
     await context.close();
   });
 
@@ -79,16 +80,16 @@ test.describe("clicking the tab you are on", () => {
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
   });
 
-  test("a writing test in progress is left alone", async ({ browser }) => {
+  test("a piece of writing in progress is left alone", async ({ browser }) => {
     const { context, page } = await proLearner(browser);
-    await startTest(page);
+    await startPiece(page, "free");
     await page.goto("/writing");
-    await answerBox(page).fill("perro gato casa");
+    await page.getByRole("button", { name: "Continue free writing" }).click();
+    await writingBox(page).fill("perro gato casa");
 
     await subTab(page, "Write").click();
     await page.waitForTimeout(1_000);
-    await expect(answerBox(page)).toHaveValue("perro gato casa");
-    await expect(page.getByRole("timer")).toBeVisible();
+    await expect(writingBox(page)).toHaveValue("perro gato casa");
     await context.close();
   });
 

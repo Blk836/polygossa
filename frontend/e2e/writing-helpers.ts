@@ -1,5 +1,5 @@
 import { expect, test, type Browser, type BrowserContext, type Locator, type Page } from "@playwright/test";
-import type { WritingCorrection, WritingFix, WritingPiece } from "../lib/types";
+import type { WritingCorrection, WritingFix, WritingPiece } from "../lib/writing-types";
 
 export async function proLearner(browser: Browser): Promise<{ context: BrowserContext; page: Page }> {
   const context = await browser.newContext({ baseURL: test.info().project.use.baseURL, viewport: { width: 1280, height: 900 } });

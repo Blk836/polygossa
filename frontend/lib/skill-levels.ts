@@ -39,7 +39,7 @@ export function evidenceText(key: SkillKey, levels: SkillLevels, listened: strin
     if (n > 0) parts.push(`${count(n, "video or audio lesson", "videos or audio lessons")} finished`);
     if (levels.listeningSeconds > 0) parts.push(`${listened} listened`);
   } else if (n > 0) {
-    parts.push(`Based on ${count(n, "graded test", "graded tests")}`);
+    parts.push(`Based on ${count(n, "graded piece", "graded pieces")}`);
   }
   return parts.join(" · ");
 }
@@ -51,7 +51,7 @@ export function emptyHint(key: SkillKey): { text: string; href: string; action: 
     case "listening":
       return { text: "Finish a video or an audio lesson to see your listening level.", href: "/community", action: "Watch a video" };
     default:
-      return { text: "Take a writing test to see your writing level.", href: "/writing", action: "Take a writing test" };
+      return { text: "Write about a topic to see your writing level.", href: "/writing", action: "Write about a topic" };
   }
 }
 

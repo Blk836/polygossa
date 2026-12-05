@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import type { WritingPiece } from "../lib/types";
+import type { WritingPiece } from "../lib/writing-types";
 import {
   MISTAKES, correcting, finished, proLearner, results, startFree, startPiece, startTopic, submitButton, writingBox,
 } from "./writing-helpers";

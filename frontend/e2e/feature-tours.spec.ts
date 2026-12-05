@@ -170,12 +170,12 @@ test.describe("feature tours", () => {
     await context.close();
   });
 
-  test("Write's tour points at where a test starts", async ({ browser }) => {
+  test("Write's tour points at where writing starts", async ({ browser }) => {
     const { context, page } = await newcomer(browser);
     await goPro(page);
     expect((await page.request.patch("/api/me", { data: { targetLanguage: "es" } })).ok()).toBe(true);
     await page.goto("/writing");
-    await expect(page.getByRole("dialog", { name: "Test your writing" })).toBeVisible();
+    await expect(page.getByRole("dialog", { name: "Practise your writing" })).toBeVisible();
     await expectHighlightAround(page, page.locator("[data-tour=writing-start]"));
     await context.close();
   });
@@ -209,7 +209,7 @@ test.describe("feature tours", () => {
     await expect(page.getByText("Spaced-repetition review is part of Pro.")).toBeVisible();
     await expect(tip(page)).toHaveCount(0);
     await page.goto("/writing");
-    await expect(page.getByText("Timed writing tests with AI grading are part of Pro.")).toBeVisible();
+    await expect(page.getByText("Writing practice with AI corrections is part of Pro.")).toBeVisible();
     await expect(tip(page)).toHaveCount(0);
     expect((await me(page)).tours.seen).toEqual([]);
 
@@ -222,7 +222,7 @@ test.describe("feature tours", () => {
 
     expect((await page.request.patch("/api/me", { data: { targetLanguage: "es" } })).ok()).toBe(true);
     await page.goto("/writing");
-    await expect(page.getByRole("dialog", { name: "Test your writing" })).toBeVisible();
+    await expect(page.getByRole("dialog", { name: "Practise your writing" })).toBeVisible();
     await context.close();
   });
 

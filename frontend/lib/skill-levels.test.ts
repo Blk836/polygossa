@@ -60,9 +60,9 @@ describe("evidenceText", () => {
     expect(evidenceText("listening", levels(), "")).toBe("");
   });
 
-  it("bases Writing on graded tests", () => {
-    expect(evidenceText("writing", levels({ writing: skill("B1", "low", 2) }), "")).toBe("Based on 2 graded tests");
-    expect(evidenceText("writing", levels({ writing: skill("B1", "low", 1) }), "")).toBe("Based on 1 graded test");
+  it("bases Writing on graded pieces", () => {
+    expect(evidenceText("writing", levels({ writing: skill("B1", "low", 2) }), "")).toBe("Based on 2 graded pieces");
+    expect(evidenceText("writing", levels({ writing: skill("B1", "low", 1) }), "")).toBe("Based on 1 graded piece");
     expect(evidenceText("writing", levels(), "")).toBe("");
   });
 });
@@ -71,7 +71,7 @@ describe("emptyHint", () => {
   it("says what to do to get a level", () => {
     expect(emptyHint("reading")).toEqual({ text: "Mark words as known while you read to see your reading level.", href: "/community", action: "Start reading" });
     expect(emptyHint("listening")).toEqual({ text: "Finish a video or an audio lesson to see your listening level.", href: "/community", action: "Watch a video" });
-    expect(emptyHint("writing")).toEqual({ text: "Take a writing test to see your writing level.", href: "/writing", action: "Take a writing test" });
+    expect(emptyHint("writing")).toEqual({ text: "Write about a topic to see your writing level.", href: "/writing", action: "Write about a topic" });
   });
 });
 

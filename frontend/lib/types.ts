@@ -243,31 +243,3 @@ export interface RubricScore {
   comment: string;
 }
 
-export interface WritingGrade {
-  score: number;
-  level: CefrLevel | null;
-  rubric: RubricScore[];
-  corrections: { original: string; corrected: string; explanation: string }[];
-  correctedText: string;
-  summary: string;
-}
-
-export interface WritingTest {
-  id: number;
-  language: LanguageCode;
-  level: CefrLevel;
-  prompt: string;
-  minWords: number;
-  unit: "words" | "characters";
-  timeLimitSeconds: number;
-  startedAt: string;
-  deadline: string;
-  status: "in_progress" | "expired" | "ungraded" | "graded";
-  content?: string;
-  wordCount?: number;
-  submittedAt?: string;
-  grade?: WritingGrade;
-  gradeError?: string;
-  gradeModel?: string;
-  gradePromptVersion?: string;
-}
