@@ -112,14 +112,13 @@ class SkillLevelApiTest {
     }
 
     private WritingTest writingTest(User u, Language language, Instant startedAt) {
-        return new WritingTest(u, language, "B1", new PromptBank.Prompt("B1-01", "A situation"), 60, startedAt,
-                startedAt.plus(Duration.ofMinutes(5)));
+        return WritingTest.topic(u, language, new PromptBank.Prompt("B1-01", "A situation"), 60, startedAt);
     }
 
     private void graded(Language language, String level, Instant at) {
         WritingTest t = writingTest(user, language, at.minusSeconds(60));
         t.handIn("texto", 60, at);
-        t.graded(json.writeValueAsString(new Grade(70, level, List.of(), List.of(), "texto", "ok")), "m", "v");
+        t.graded(json.writeValueAsString(new Grade(70, level, List.of(), List.of(), "texto", "ok", List.of())), "m", "v");
         writingTests.save(t);
     }
 

@@ -73,10 +73,14 @@ export function WritingSkeleton() {
   return (
     <PageLoading label="Write" className="mx-auto max-w-3xl">
       <SkeletonHeader title="Writing" />
-      <div data-skeleton="start" className="rounded-xl border border-line bg-card p-5">
-        <Bone className="h-7 w-56" />
-        <div className="mt-3 space-y-2">{[0, 1, 2].map((i) => <Bone key={i} className="h-3.5 w-3/4" />)}</div>
-        <div className="mt-4 flex gap-3"><Bone className="h-9 w-48 rounded-lg" /><ButtonBone className="w-28" /></div>
+      <div data-skeleton="start" className="grid gap-4 sm:grid-cols-2">
+        {[0, 1].map((i) => (
+          <div key={i} className="rounded-xl border border-line bg-card p-5">
+            <Bone className="h-7 w-40" />
+            <div className="mt-3 space-y-2"><Bone className="h-3.5 w-full" /><Bone className="h-3.5 w-3/4" /></div>
+            <ButtonBone className="mt-4 w-44" />
+          </div>
+        ))}
       </div>
       <div className="mt-8">
         <Bone className="mb-3 h-6 w-28" />

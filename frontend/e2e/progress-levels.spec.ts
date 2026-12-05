@@ -85,7 +85,7 @@ test("each skill shows its level, confidence and evidence", async ({ page }) => 
 
   const writing = skill(page, "Writing");
   await expect(writing.getByTestId("skill-level")).toHaveText("A2");
-  await expect(writing).toContainText("Based on 2 graded tests");
+  await expect(writing).toContainText("Based on 2 graded pieces");
 
   await expect(card(page).getByTestId("overall-level")).toHaveText("Overall A2");
 });
@@ -108,7 +108,7 @@ test("a new learner sees no levels and no overall", async ({ page }) => {
   await page.goto("/dashboard");
 
   await expect(card(page).getByTestId("skill-level")).toHaveText(["Not enough data", "Not enough data", "Not enough data"]);
-  await expect(skill(page, "Writing").getByRole("link", { name: "Take a writing test" })).toHaveAttribute("href", "/writing");
+  await expect(skill(page, "Writing").getByRole("link", { name: "Write about a topic" })).toHaveAttribute("href", "/writing");
   await expect(skill(page, "Reading").getByRole("link", { name: "Start reading" })).toHaveAttribute("href", "/community");
   await expect(card(page).getByTestId("overall-level")).toHaveCount(0);
 });

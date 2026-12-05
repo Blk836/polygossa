@@ -1,6 +1,8 @@
 package app.lector.writing;
 
+import app.lector.common.ApiException;
 import app.lector.token.Language;
+import app.lector.user.User;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
@@ -10,16 +12,25 @@ import org.springframework.data.repository.query.Param;
 
 public interface WritingTestRepository extends JpaRepository<WritingTest, Long> {
 
-    Optional<WritingTest> findFirstByUserIdAndLanguageAndSubmittedAtIsNullAndDeadlineAfterOrderByStartedAtDesc(
-            Long userId, Language language, Instant closesAfter);
+    Optional<WritingTest> findFirstByUserIdAndLanguageAndKindAndSubmittedAtIsNullOrderByStartedAtDesc(
+            Long userId, Language language, WritingKind kind);
+
+    boolean existsByUserIdAndLanguageAndKindNotAndGradeJsonIsNotNullAndFinishedAtIsNull(Long userId, Language language,
+                                                                                    WritingKind kind);
+
+    List<WritingTest> findByUserIdAndLanguageAndKindOrderByStartedAtAscIdAsc(Long userId, Language language,
+                                                                            WritingKind kind);
 
     List<WritingTest> findTop20ByUserIdAndLanguageOrderByStartedAtDescIdDesc(Long userId, Language language);
 
-    List<WritingTest> findTop20ByUserIdAndLevelOrderByStartedAtDesc(Long userId, String level);
-
-    List<WritingTest> findTop20ByUserIdAndLanguageAndGradeJsonIsNotNullOrderBySubmittedAtDesc(Long userId,
-                                                                                          Language language);
+    List<WritingTest> findTop20ByUserIdAndLanguageAndKindNotAndGradeJsonIsNotNullOrderBySubmittedAtDesc(
+            Long userId, Language language, WritingKind kind);
 
     @Query("select t.submittedAt from WritingTest t where t.user.id = :userId and t.submittedAt >= :since")
     List<Instant> findSubmittedSince(@Param("userId") Long userId, @Param("since") Instant since);
+
+    default WritingTest owned(User user, Long id) {
+        return findById(id).filter(t -> t.getUser().getId().equals(user.getId()))
+                .orElseThrow(() -> ApiException.notFound("Writing piece"));
+    }
 }

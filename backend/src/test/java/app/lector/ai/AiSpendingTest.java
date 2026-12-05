@@ -144,7 +144,7 @@ class AiSpendingTest {
         ai.completeJson(AiJob.WRITING_FEEDBACK, "system", "x".repeat(300));
         assertThat(lastRequest().path("max_completion_tokens").asInt()).isEqualTo(1200);
         ai.completeJson(AiJob.WRITING_GRADE, "system", "x".repeat(300), 0);
-        assertThat(lastRequest().path("max_completion_tokens").asInt()).isEqualTo(1600);
+        assertThat(lastRequest().path("max_completion_tokens").asInt()).isEqualTo(2100);
     }
 
     @Test

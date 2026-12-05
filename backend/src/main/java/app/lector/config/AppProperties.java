@@ -34,7 +34,8 @@ public record AppProperties(
             @DefaultValue("15s") Duration meaningTimeout,
             @DefaultValue("gpt-4.1-mini") String meaningModel,
             @DefaultValue("500000") long systemDailyTokens,
-            @DefaultValue("gpt-4.1") String notWordsModel) {
+            @DefaultValue("gpt-4.1") String notWordsModel,
+            @DefaultValue("gpt-4.1") String writingModel) {
 
         public boolean enabled() {
             return apiKey != null && !apiKey.isBlank();

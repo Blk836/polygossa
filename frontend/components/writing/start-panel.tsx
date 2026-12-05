@@ -4,63 +4,67 @@ import { useState } from "react";
 import { Button, FailureNote } from "@/components/ui";
 import { ApiError, api } from "@/lib/api";
 import { languageName } from "@/lib/languages";
-import type { CefrLevel, WritingTest } from "@/lib/types";
-import { WRITING_LEVELS } from "@/lib/writing";
+import type { WritingLadder, WritingPiece } from "@/lib/writing-types";
+import { historyLabel, ladderText } from "@/lib/writing";
 
-export function StartPanel({ language, onStarted }: { language: string; onStarted: (t: WritingTest) => void }) {
-  const [level, setLevel] = useState<CefrLevel>("B1");
-  const [busy, setBusy] = useState(false);
+export function StartPanel({ language, history, ladder, onStarted }: {
+  language: string;
+  history: WritingPiece[];
+  ladder: WritingLadder | null;
+  onStarted: (t: WritingPiece) => void;
+}) {
+  const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<ApiError | string | null>(null);
+  const draft = (kind: WritingPiece["kind"]) => history.some((t) => t.kind === kind && t.status === "draft");
 
-  async function start() {
-    setBusy(true);
+  async function start(kind: "free" | "topic") {
+    setBusy(kind);
     setError(null);
     try {
-      onStarted(await api<WritingTest>("writing/tests", { body: { language, level } }));
+      onStarted(await api<WritingPiece>("writing/tests", { body: { language, kind } }));
     } catch (e) {
       setError(e instanceof ApiError ? e : String(e));
-      setBusy(false);
+      setBusy(null);
     }
   }
 
   return (
-    <div data-tour="writing-start" className="rounded-xl border border-line bg-card p-5">
-      <h2 className="font-display text-xl font-semibold">Start a writing test</h2>
-      <ul className="mt-3 space-y-1 text-sm text-muted">
-        <li>• You get one situation to write about in {languageName(language)}. It can&apos;t be swapped.</li>
-        <li>• You have 5 minutes. Pasting is off.</li>
-        <li>• Reach the minimum length to hand in early; at 0:00 your answer is handed in as it is.</li>
-        <li>• It&apos;s graded on task, grammar, vocabulary and coherence, with corrections.</li>
-      </ul>
-      <div className="mt-4 flex flex-wrap items-center gap-3">
-        <div className="flex gap-1 rounded-lg border border-line bg-paper p-1 text-sm" role="radiogroup" aria-label="Level">
-          {WRITING_LEVELS.map((l) => (
-            <button key={l} type="button" role="radio" aria-checked={level === l} onClick={() => setLevel(l)}
-              className={`rounded-md px-3 py-1 ${level === l ? "bg-card font-medium shadow-sm ring-1 ring-line" : "text-muted hover:text-ink"}`}>
-              {l}
-            </button>
-          ))}
-        </div>
-        <Button onClick={() => void start()} disabled={busy}>{busy ? "Starting…" : "Start the 5-minute test"}</Button>
+    <div data-tour="writing-start">
+      <div className="grid gap-4 sm:grid-cols-2">
+        <section className="flex flex-col rounded-xl border border-line bg-card p-5">
+          <h2 className="font-display text-xl font-semibold">Free writing</h2>
+          <p className="mt-2 flex-1 text-sm text-muted">
+            Write about anything you like in {languageName(language)}, as long or short as you want.
+          </p>
+          <Button className="mt-4 self-start" onClick={() => void start("free")} disabled={busy !== null}>
+            {busy === "free" ? "Opening…" : draft("free") ? "Continue free writing" : "Start free writing"}
+          </Button>
+        </section>
+        <section className="flex flex-col rounded-xl border border-line bg-card p-5">
+          <h2 className="font-display text-xl font-semibold">Today&apos;s topic</h2>
+          <p className="mt-2 flex-1 text-sm text-muted">
+            A set topic that gets harder as you improve. Pass 3 at a level to move up.
+          </p>
+          {ladder && <p className="mt-2 text-sm font-medium">{ladderText(ladder)}</p>}
+          <Button className="mt-4 self-start" onClick={() => void start("topic")} disabled={busy !== null}>
+            {busy === "topic" ? "Opening…" : draft("topic") ? "Continue today's topic" : "Get today's topic"}
+          </Button>
+        </section>
       </div>
+      <p className="mt-3 text-sm text-muted">
+        After you submit, AI marks your writing and you rewrite every mistake until it&apos;s right.
+      </p>
       <FailureNote error={error} />
     </div>
   );
 }
 
-const STATUS: Record<WritingTest["status"], string> = {
-  in_progress: "In progress",
-  expired: "Not handed in",
-  ungraded: "Not graded yet",
-  graded: "",
-};
-
-export function WritingHistory({ tests, onOpen }: { tests: WritingTest[]; onOpen: (t: WritingTest) => void }) {
-  const done = tests.filter((t) => t.status === "graded" || t.status === "ungraded" || t.status === "expired");
+export function WritingHistory({ pieces, onOpen }: { pieces: WritingPiece[]; onOpen: (t: WritingPiece) => void }) {
+  const done = pieces.filter((t) => t.status !== "draft");
   if (done.length === 0) return null;
   return (
-    <section className="mt-8">
-      <h2 className="mb-3 font-display text-lg font-semibold">Past tests</h2>
+    <section className="mt-8" aria-labelledby="past-writing">
+      <h2 id="past-writing" className="mb-3 font-display text-lg font-semibold">Past writing</h2>
       <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-card">
         {done.map((t) => (
           <li key={t.id}>
@@ -68,10 +72,8 @@ export function WritingHistory({ tests, onOpen }: { tests: WritingTest[]; onOpen
               className="flex w-full items-center gap-4 px-4 py-3 text-left hover:bg-paper disabled:cursor-default disabled:hover:bg-card">
               <span className="w-12 shrink-0 font-display text-2xl font-semibold tabular-nums">{t.grade ? t.grade.score : "–"}</span>
               <span className="min-w-0 flex-1">
-                <span className="line-clamp-1 text-sm">{t.prompt}</span>
-                <span className="text-xs text-muted">
-                  {t.level} · {new Date(t.startedAt).toLocaleDateString()}{STATUS[t.status] && ` · ${STATUS[t.status]}`}
-                </span>
+                <span className="line-clamp-1 text-sm" lang={t.prompt ? undefined : t.language}>{t.prompt ?? t.content}</span>
+                <span className="text-xs text-muted">{historyLabel(t)}</span>
               </span>
             </button>
           </li>

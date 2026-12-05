@@ -4,12 +4,13 @@ import { useEffect, useState } from "react";
 import { useMe } from "@/components/me-context";
 import { Bone, RowsBone, SectionLoading } from "@/components/skeletons/parts";
 import { Empty, ErrorNote, PageHeader, UpgradeNote } from "@/components/ui";
+import { CorrectionStep } from "@/components/writing/corrections";
 import { GradeView } from "@/components/writing/grade-view";
 import { StartPanel, WritingHistory } from "@/components/writing/start-panel";
-import { TestSession } from "@/components/writing/test-session";
+import { WritingEditor } from "@/components/writing/writing-editor";
 import { api, errorMessage } from "@/lib/api";
 import { languageName } from "@/lib/languages";
-import type { WritingTest } from "@/lib/types";
+import type { WritingLadder, WritingPiece } from "@/lib/writing-types";
 
 export default function WritingPage() {
   const { me, isPro } = useMe();
@@ -17,7 +18,7 @@ export default function WritingPage() {
     return (
       <div className="mx-auto max-w-3xl">
         <PageHeader title="Writing" />
-        <UpgradeNote message="Timed writing tests with AI grading are part of Pro." />
+        <UpgradeNote message="Writing practice with AI corrections is part of Pro." />
       </div>
     );
   }
@@ -32,43 +33,64 @@ export default function WritingPage() {
   return <Writing key={me.targetLanguage} language={me.targetLanguage} />;
 }
 
-type View = { kind: "start" } | { kind: "test"; test: WritingTest } | { kind: "result"; test: WritingTest };
+type View =
+  | { kind: "start" }
+  | { kind: "write"; piece: WritingPiece }
+  | { kind: "correct"; piece: WritingPiece }
+  | { kind: "result"; piece: WritingPiece };
+
+function viewFor(piece: WritingPiece): View {
+  if (piece.status === "draft") return { kind: "write", piece };
+  if (piece.status === "correcting") return { kind: "correct", piece };
+  return { kind: "result", piece };
+}
 
 function Writing({ language }: { language: string }) {
-  const [history, setHistory] = useState<WritingTest[] | null>(null);
+  const [history, setHistory] = useState<WritingPiece[] | null>(null);
+  const [ladder, setLadder] = useState<WritingLadder | null>(null);
   const [view, setView] = useState<View>({ kind: "start" });
   const [error, setError] = useState<string | null>(null);
+  const [round, setRound] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
-    api<WritingTest[]>(`writing/tests?language=${language}`)
+    api<WritingPiece[]>(`writing/tests?language=${language}`)
       .then((list) => {
         if (cancelled) return;
         setHistory(list);
-        if (list[0]?.status === "in_progress") setView({ kind: "test", test: list[0] });
+        const pending = list.find((t) => t.status === "correcting");
+        if (pending) setView({ kind: "correct", piece: pending });
       })
       .catch((e) => !cancelled && setError(errorMessage(e)));
+    api<WritingLadder>(`writing/ladder?language=${language}`)
+      .then((l) => !cancelled && setLadder(l))
+      .catch(() => {});
     return () => {
       cancelled = true;
     };
-  }, [language]);
+  }, [language, round]);
 
-  const record = (t: WritingTest) => setHistory((h) => [t, ...(h ?? []).filter((x) => x.id !== t.id)]);
-  const finished = (t: WritingTest) => {
+  const record = (t: WritingPiece) => setHistory((h) => [t, ...(h ?? []).filter((x) => x.id !== t.id)]);
+  const show = (t: WritingPiece) => {
     record(t);
-    setView({ kind: "result", test: t });
+    setView(viewFor(t));
+  };
+  const backToStart = () => {
+    setView({ kind: "start" });
+    setRound((r) => r + 1);
   };
 
   return (
     <div className="mx-auto max-w-3xl">
-      <PageHeader title="Writing" subtitle={`Five-minute ${languageName(language)} writing tests, graded at the end.`} />
+      <PageHeader title="Writing" subtitle={`Write in ${languageName(language)}. AI marks it, and you fix every mistake.`} />
       <ErrorNote message={error} />
-      {view.kind === "test" && <TestSession test={view.test} onDone={finished} />}
-      {view.kind === "result" && <GradeView test={view.test} onChanged={finished} onNew={() => setView({ kind: "start" })} />}
+      {view.kind === "write" && <WritingEditor key={view.piece.id} piece={view.piece} onDone={show} onBack={backToStart} />}
+      {view.kind === "correct" && <CorrectionStep key={view.piece.id} piece={view.piece} onChanged={show} />}
+      {view.kind === "result" && <GradeView piece={view.piece} onChanged={show} onNew={backToStart} />}
       {view.kind === "start" && (
         <>
-          <StartPanel language={language} onStarted={(t) => { record(t); setView({ kind: "test", test: t }); }} />
-          {history ? <WritingHistory tests={history} onOpen={(t) => setView({ kind: "result", test: t })} /> : !error && <SectionLoading label="past tests" className="mt-8"><Bone className="mb-3 h-6 w-28" /><RowsBone count={3} lead /></SectionLoading>}
+          <StartPanel language={language} history={history ?? []} ladder={ladder} onStarted={show} />
+          {history ? <WritingHistory pieces={history} onOpen={show} /> : !error && <SectionLoading label="past writing" className="mt-8"><Bone className="mb-3 h-6 w-28" /><RowsBone count={3} lead /></SectionLoading>}
         </>
       )}
     </div>

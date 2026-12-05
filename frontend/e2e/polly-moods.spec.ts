@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { cleanUp, createText, createTextWith, openReader, TALL, wordAt, type Created } from "./reader-helpers";
-import { answerBox, answerFor, handIn, holdSubmit, ok, proLearner, results, resultsOutline, startTest } from "./writing-helpers";
+import { answerFor, holdSubmit, ok, proLearner, results, resultsOutline, startPiece, submitButton, writingBox } from "./writing-helpers";
 
 const polly = (scope: Locator | Page, mood: string) => scope.locator(`svg[data-polly="${mood}"]`);
 
@@ -144,12 +144,13 @@ test.describe("thinking", () => {
 
 test("a thinking Polly with a pencil sits above the results' outline while writing is graded", async ({ browser }) => {
   const { context, page } = await proLearner(browser);
-  const t = await startTest(page);
+  const t = await startPiece(page, "topic");
   const answer = answerFor(t);
   const submit = holdSubmit(page, [ok(answer)], t);
   await page.goto("/writing");
-  await answerBox(page).fill(answer);
-  await handIn(page).click();
+  await page.getByRole("button", { name: "Continue today's topic" }).click();
+  await writingBox(page).fill(answer);
+  await submitButton(page).click();
   const grading = page.getByTestId("grading-polly");
   await expect(grading).toContainText("Grading your writing…");
   const p = polly(grading, "thinking");

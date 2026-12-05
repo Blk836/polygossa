@@ -1,0 +1,222 @@
+import { expect, test, type Page } from "@playwright/test";
+import type { WritingPiece } from "../lib/writing-types";
+import {
+  MISTAKES, correcting, finished, proLearner, results, startFree, startPiece, startTopic, submitButton, writingBox,
+} from "./writing-helpers";
+
+const corrections = (page: Page) => page.getByRole("region", { name: "Your corrections" });
+const rewriteBox = (page: Page, i: number) => corrections(page).getByRole("textbox", { name: `Rewrite “${MISTAKES[i].original}”` });
+const check = (page: Page) => page.getByRole("button", { name: "Check" });
+
+async function routeHistory(page: Page, pieces: WritingPiece[]) {
+  await page.route("**/api/writing/tests?language=es", (route) => route.fulfill({ json: pieces }));
+}
+
+async function routeFixes(page: Page, reply: (body: { rewrites: { index: number; text: string }[] }) => WritingPiece) {
+  const sent: { index: number; text: string }[][] = [];
+  await page.route("**/api/writing/tests/*/fixes", async (route) => {
+    const body = route.request().postDataJSON() as { rewrites: { index: number; text: string }[] };
+    sent.push(body.rewrites);
+    await route.fulfill({ json: reply(body) });
+  });
+  return sent;
+}
+
+test.describe("writing practice", () => {
+  test("Writing offers free writing and today's topic, with no clock and no level picker", async ({ browser }) => {
+    const { context, page } = await proLearner(browser);
+    await page.goto("/writing");
+    await expect(page.getByRole("heading", { name: "Free writing" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Today's topic" })).toBeVisible();
+    await expect(page.getByText("A1 · 0 of 3 passed")).toBeVisible();
+    await expect(page.getByRole("radiogroup", { name: "Level" })).toHaveCount(0);
+    await expect(page.getByText(/5-minute|minutes/)).toHaveCount(0);
+
+    await startFree(page).click();
+    await expect(writingBox(page)).toBeVisible();
+    await expect(page.getByRole("timer")).toHaveCount(0);
+    await expect(page.getByText(/Topic ·/)).toHaveCount(0);
+    await context.close();
+  });
+
+  test("a topic shows its situation, and Submit waits for the level's minimum", async ({ browser }) => {
+    const { context, page } = await proLearner(browser);
+    await page.goto("/writing");
+    await startTopic(page).click();
+    await expect(writingBox(page)).toBeVisible();
+    const piece = await startPiece(page, "topic");
+    await expect(page.getByText(piece.prompt!, { exact: true })).toBeVisible();
+    await expect(page.getByText("Topic · A1")).toBeVisible();
+    await writingBox(page).fill("perro gato ".repeat(12).trim());
+    await expect(submitButton(page)).toBeDisabled();
+    await expect(page.getByText("24 / 25 words")).toBeVisible();
+    await writingBox(page).fill("perro gato ".repeat(13).trim());
+    await expect(submitButton(page)).toBeEnabled();
+    await context.close();
+  });
+
+  test("a draft is saved as you type and comes back after a reload", async ({ browser }) => {
+    const { context, page } = await proLearner(browser);
+    await page.goto("/writing");
+    await startFree(page).click();
+    const saved = page.waitForResponse((r) => r.url().includes("/draft") && r.request().method() === "PUT");
+    await writingBox(page).fill("Hoy he comido paella");
+    await saved;
+    await page.reload();
+    await expect(page.getByRole("button", { name: "Continue free writing" })).toBeVisible();
+    await page.getByRole("button", { name: "Continue free writing" }).click();
+    await expect(writingBox(page)).toHaveValue("Hoy he comido paella");
+    await context.close();
+  });
+
+  test("pasting is turned off in the writing box", async ({ browser }) => {
+    const { context, page } = await proLearner(browser);
+    await page.goto("/writing");
+    await startFree(page).click();
+    const blocked = await writingBox(page).evaluate((el) => {
+      const event = new ClipboardEvent("paste", { bubbles: true, cancelable: true, clipboardData: new DataTransfer() });
+      el.dispatchEvent(event);
+      return event.defaultPrevented;
+    });
+    expect(blocked).toBe(true);
+    await expect(page.getByText("Pasting is turned off: write it yourself.")).toBeVisible();
+    await context.close();
+  });
+
+  test("after grading, every mistake waits for a rewrite with the answers hidden", async ({ browser }) => {
+    const { context, page } = await proLearner(browser);
+    const piece = await startPiece(page, "free");
+    const content = "Tengo la perro y yo soy ido al parque.";
+    await page.route("**/api/writing/tests/*/submit", (route) => route.fulfill({ json: correcting(piece, content) }));
+    await page.goto("/writing");
+    await startFree(page).click();
+    await writingBox(page).fill(content);
+    await submitButton(page).click();
+
+    await expect(page.getByText("Corrections to do: 2")).toBeVisible();
+    await expect(page.locator("mark")).toHaveText(["la perro", "yo soy ido"]);
+    for (const i of [0, 1]) {
+      await expect(rewriteBox(page, i)).toHaveValue("");
+      await expect(corrections(page)).toContainText(MISTAKES[i].explanation);
+    }
+    await expect(page.getByText("el perro")).toHaveCount(0);
+    await expect(page.getByText("Corrected", { exact: true })).toHaveCount(0);
+    await expect(page.getByText("buenísimo")).toBeVisible();
+    await expect(results(page)).toHaveCount(0);
+    await context.close();
+  });
+
+  test("Check fixes a right rewrite and says Not quite to a wrong one", async ({ browser }) => {
+    const { context, page } = await proLearner(browser);
+    const piece = await startPiece(page, "free");
+    const content = "Tengo la perro y yo soy ido.";
+    await routeHistory(page, [correcting(piece, content)]);
+    const sent = await routeFixes(page, () => correcting(piece, content, [
+      { fixed: true, attempts: 0, rewrite: "el perro" },
+      { fixed: false, attempts: 1, rewrite: "yo fui ido", hint: "Think about which auxiliary verb." },
+    ]));
+    await page.goto("/writing");
+    await rewriteBox(page, 0).fill("el perro");
+    await rewriteBox(page, 1).fill("yo fui ido");
+    await check(page).click();
+
+    await expect(page.getByText("Corrections to do: 1")).toBeVisible();
+    expect(sent[0]).toEqual([{ index: 0, text: "el perro" }, { index: 1, text: "yo fui ido" }]);
+    await expect(corrections(page).getByText("✓ el perro")).toBeVisible();
+    await expect(rewriteBox(page, 0)).toHaveCount(0);
+    await expect(corrections(page)).toContainText("Not quite. Think about which auxiliary verb.");
+    await expect(rewriteBox(page, 1)).toHaveValue("yo fui ido");
+    await context.close();
+  });
+
+  test("after three wrong tries the answer is shown and must still be typed", async ({ browser }) => {
+    const { context, page } = await proLearner(browser);
+    const piece = await startPiece(page, "free");
+    await routeHistory(page, [correcting(piece, "Tengo la perro y yo soy ido.", [
+      { fixed: true, attempts: 0, rewrite: "el perro" },
+      { fixed: false, attempts: 3, rewrite: "yo fui", hint: "Type the correction shown", answer: "yo he ido" },
+    ])]);
+    await page.goto("/writing");
+    await expect(corrections(page)).toContainText("The correction is “yo he ido”. Type it to finish.");
+    await expect(rewriteBox(page, 1)).toBeVisible();
+    const blocked = await rewriteBox(page, 1).evaluate((el) => {
+      const event = new ClipboardEvent("paste", { bubbles: true, cancelable: true, clipboardData: new DataTransfer() });
+      el.dispatchEvent(event);
+      return event.defaultPrevented;
+    });
+    expect(blocked).toBe(true);
+    await context.close();
+  });
+
+  test("fixing the last mistake shows the corrected text", async ({ browser }) => {
+    const { context, page } = await proLearner(browser);
+    const piece = await startPiece(page, "free");
+    const content = "Tengo la perro y yo soy ido.";
+    await routeHistory(page, [correcting(piece, content, [{ fixed: true, attempts: 0, rewrite: "el perro" }, { fixed: false, attempts: 0 }])]);
+    await routeFixes(page, () => finished(piece, content));
+    await page.goto("/writing");
+    await rewriteBox(page, 1).fill("yo he ido");
+    await check(page).click();
+    await expect(page.getByText("El perro y yo he ido.")).toBeVisible();
+    await expect(page.getByText("Corrected", { exact: true })).toBeVisible();
+    await expect(results(page)).toBeVisible();
+    await context.close();
+  });
+
+  test("a failed check keeps the rewrites and shows the error", async ({ browser }) => {
+    const { context, page } = await proLearner(browser);
+    const piece = await startPiece(page, "free");
+    const content = "Tengo la perro y yo soy ido.";
+    await routeHistory(page, [correcting(piece, content)]);
+    await routeFixes(page, () => ({
+      ...correcting(piece, content, [{ fixed: true, attempts: 0, rewrite: "el perro" }, { fixed: false, attempts: 0, rewrite: "yo fui" }]),
+      checkError: "The AI service is unavailable right now",
+    }));
+    await page.goto("/writing");
+    await rewriteBox(page, 0).fill("el perro");
+    await rewriteBox(page, 1).fill("yo fui");
+    await check(page).click();
+    await expect(page.getByText("The AI service is unavailable right now")).toBeVisible();
+    await expect(rewriteBox(page, 1)).toHaveValue("yo fui");
+    await expect(check(page)).toBeEnabled();
+    await context.close();
+  });
+
+  test("pending corrections reopen on arrival instead of the start page", async ({ browser }) => {
+    const { context, page } = await proLearner(browser);
+    const piece = await startPiece(page, "free");
+    await routeHistory(page, [correcting(piece, "Tengo la perro y yo soy ido.")]);
+    await page.goto("/writing");
+    await expect(page.getByText("Corrections to do: 2")).toBeVisible();
+    await expect(startFree(page)).toHaveCount(0);
+    await expect(startTopic(page)).toHaveCount(0);
+    await context.close();
+  });
+
+  test("history labels free pieces, topics and old timed tests", async ({ browser }) => {
+    const { context, page } = await proLearner(browser);
+    const free = await startPiece(page, "free");
+    const topic = await startPiece(page, "topic");
+    const old: WritingPiece = { ...topic, id: topic.id + 1000, kind: "test", level: "B1", status: "expired", prompt: "An old situation" };
+    await routeHistory(page, [finished(free, "Hola."), { ...finished(topic, "Hola."), status: "finished" }, old]);
+    await page.goto("/writing");
+    const history = page.getByRole("region", { name: "Past writing" });
+    await expect(history.getByText(/^Free ·/)).toBeVisible();
+    await expect(history.getByText(/^Topic · A1 ·/)).toBeVisible();
+    await expect(history.getByText(/^Test · B1 · .* · Not handed in$/)).toBeVisible();
+    await context.close();
+  });
+
+  test("an ungraded piece doesn't block writing another", async ({ browser }) => {
+    const { context, page } = await proLearner(browser);
+    await page.goto("/writing");
+    await startFree(page).click();
+    await writingBox(page).fill("Hoy he comido paella con mis amigos.");
+    await submitButton(page).click();
+    await expect(page.getByText("Your writing is saved but hasn't been graded yet.")).toBeVisible();
+    await results(page).click();
+    await expect(startFree(page)).toBeVisible();
+    await expect(startTopic(page)).toBeVisible();
+    await context.close();
+  });
+});

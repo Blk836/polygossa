@@ -86,7 +86,7 @@ export const TOURS: Tour[] = [
     path: "/writing",
     needs: ["pro", "language"],
     steps: [
-      { target: "writing-start", title: "Test your writing", body: "Write about a short situation against the clock. AI grades it, corrects it and sets your writing level." },
+      { target: "writing-start", title: "Practise your writing", body: "Write freely or take today's topic. AI marks it, and you rewrite every mistake until it's right." },
     ],
   },
   {

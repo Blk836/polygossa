@@ -1,0 +1,62 @@
+package app.lector.ai;
+
+import app.lector.token.Language;
+import java.util.List;
+import java.util.stream.Collectors;
+
+final class WritingPrompts {
+
+    private WritingPrompts() {}
+
+    static String grade(WritingGrader.Submission s, List<String> criteria) {
+        String lang = s.language().displayName();
+        String who = s.free()
+                ? "a " + lang + " learner who wrote freely about a subject of their own choosing"
+                : "a " + lang + " learner answering a writing topic set at CEFR " + s.level();
+        String task = s.free() ? ""
+                : "task (did it address every point of the topic, in " + lang + "?), ";
+        String length = s.free() ? ""
+                : "The minimum length was " + s.minimum() + " " + s.unit() + ". ";
+        String rubric = criteria.stream().map(c -> "\"" + c + "\": {\"score\": 1-5, \"comment\": string}")
+                .collect(Collectors.joining(", "));
+        return "You are a careful, fair " + lang + " teacher marking a piece of writing by " + who + ". Mark only what "
+                + "was written. Score each criterion 1-5: " + task + "grammar, vocabulary (range and accuracy), "
+                + "coherence (organisation and linking). " + length
+                + "List in \"corrections\" every definite error (spelling, accents, grammar, agreement, verb forms, "
+                + "wrong word, wrong preposition), at most " + WritingGrader.MAX_CORRECTIONS + ", in the order they "
+                + "appear. The learner must rewrite each one, so never list anything that is already correct, and "
+                + "never list a mere preference. \"original\" is copied exactly from the text and is the shortest "
+                + "span that shows the error (a few words); \"corrected\" replaces exactly that span. Correct but "
+                + "unnatural phrasing goes in \"tips\" (at most " + WritingGrader.MAX_TIPS + "), never in corrections. "
+                + "Comments and explanations in English, one short sentence each. Reply with JSON: "
+                + "{\"score\": 0-100, \"level\": CEFR level the writing shows, \"rubric\": {" + rubric + "}, "
+                + "\"corrections\": [{\"original\": string, \"corrected\": string, \"explanation\": string}], "
+                + "\"tips\": [{\"original\": string, \"better\": string, \"explanation\": string}], "
+                + "\"correctedText\": the whole text with every correction applied, \"summary\": string "
+                + "(2-3 sentences: main strength, main thing to work on)}.";
+    }
+
+    static String answer(WritingGrader.Submission s) {
+        String topic = s.free() ? "Free writing (no topic)."
+                : "Topic: " + s.situation() + "\nLength: " + s.count() + " " + s.unit() + " (minimum " + s.minimum() + ")";
+        return topic + "\n\nText:\n" + s.content();
+    }
+
+    static String check(Language language) {
+        String lang = language.displayName();
+        return "You check a learner's corrections of the mistakes in their " + lang + " writing. Each item gives the "
+                + "mistaken span, why it was wrong, the teacher's suggested fix and the learner's rewrite of that "
+                + "span. \"ok\" is true when the rewrite fixes the mistake and is itself correct " + lang + " that "
+                + "fits the sentence and keeps its meaning, even if it differs from the suggested fix; spelling and "
+                + "accents count. When it is not ok, \"hint\" is one short English sentence that helps without "
+                + "giving the answer. Reply with JSON: {\"results\": [{\"index\": number, \"ok\": boolean, "
+                + "\"hint\": string}]}.";
+    }
+
+    static String rewrites(String text, List<WritingGrader.Rewrite> rewrites) {
+        String items = rewrites.stream().map(r -> "index " + r.index() + ": mistake \"" + r.mistake().original()
+                + "\" (" + r.mistake().explanation() + "); suggested fix \"" + r.mistake().corrected()
+                + "\"; learner's rewrite \"" + r.text() + "\"").collect(Collectors.joining("\n"));
+        return "Text:\n" + text + "\n\nRewrites to check:\n" + items;
+    }
+}

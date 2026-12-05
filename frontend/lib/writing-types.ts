@@ -1,0 +1,59 @@
+import type { CefrLevel, LanguageCode, RubricScore } from "./types";
+
+export interface WritingCorrection {
+  original: string;
+  corrected?: string | null;
+  explanation: string;
+}
+
+export interface WritingTip {
+  original: string;
+  better: string;
+  explanation: string;
+}
+
+export interface WritingGrade {
+  score: number;
+  level: CefrLevel | null;
+  rubric: RubricScore[];
+  corrections: WritingCorrection[];
+  correctedText?: string | null;
+  summary: string;
+  tips?: WritingTip[] | null;
+}
+
+export interface WritingFix {
+  fixed: boolean;
+  attempts: number;
+  rewrite?: string;
+  hint?: string;
+  answer?: string;
+}
+
+export interface WritingPiece {
+  id: number;
+  kind: "free" | "topic" | "test";
+  language: LanguageCode;
+  level?: CefrLevel;
+  prompt?: string;
+  minWords: number;
+  unit: "words" | "characters";
+  startedAt: string;
+  status: "draft" | "expired" | "ungraded" | "correcting" | "finished";
+  content?: string;
+  wordCount?: number;
+  submittedAt?: string;
+  grade?: WritingGrade;
+  gradeError?: string;
+  gradeModel?: string;
+  gradePromptVersion?: string;
+  fixes?: WritingFix[];
+  correctionsLeft?: number;
+  checkError?: string;
+}
+
+export interface WritingLadder {
+  level: CefrLevel;
+  passed: number;
+  needed: number;
+}
