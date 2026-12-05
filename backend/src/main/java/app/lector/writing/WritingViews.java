@@ -9,6 +9,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.stream.IntStream;
 import org.springframework.stereotype.Component;
 import tools.jackson.core.type.TypeReference;
@@ -90,17 +91,23 @@ public class WritingViews {
         List<Fix> fixes = fixes(t);
         boolean correcting = "correcting".equals(status);
         boolean submitted = t.getSubmittedAt() != null;
-        WritingPass.Result pass = grade == null || t.getKind() != WritingKind.TOPIC ? null
-                : WritingPass.judge(t.getLevel(), grade);
         return new PieceDto(t.getId(), t.getKind().name().toLowerCase(Locale.ROOT), t.getLanguage(), t.getLevel(),
                 t.getSituation(), skillName(t), t.getKind() == WritingKind.TOPIC ? t.isReview() : null, t.getMinimum(), WritingRules.unit(t.getLanguage()), t.getStartedAt(), status,
                 t.getContent(), submitted ? t.getWordCount() : null, t.getSubmittedAt(),
                 correcting ? hidden(grade, fixes) : grade, grade == null ? null : WritingGrader.points(grade),
-                grade == null ? null : WritingGrader.outOf(grade), pass == null ? null : pass.passed(),
-                pass == null ? null : pass.reasons(), grade == null ? t.getGradeError() : null,
+                grade == null ? null : WritingGrader.outOf(grade), pass(t, grade).map(WritingPass.Result::passed).orElse(null),
+                pass(t, grade).map(WritingPass.Result::reasons).orElse(null), grade == null ? t.getGradeError() : null,
                 t.getGradeModel(), t.getGradePromptVersion(), fixes.isEmpty() ? null : views(fixes, grade),
-                grade == null || t.getKind() == WritingKind.TEST ? null : (int) fixes.stream().filter(f -> !f.fixed()).count(),
-                null);
+                correctionsLeft(t, grade, fixes), null);
+    }
+
+    private static Optional<WritingPass.Result> pass(WritingTest t, Grade grade) {
+        return grade == null || t.getKind() != WritingKind.TOPIC ? Optional.empty()
+                : Optional.of(WritingPass.judge(t.getLevel(), grade));
+    }
+
+    private static Integer correctionsLeft(WritingTest t, Grade grade, List<Fix> fixes) {
+        return grade == null || t.getKind() == WritingKind.TEST ? null : (int) fixes.stream().filter(f -> !f.fixed()).count();
     }
 
     private static List<FixDto> views(List<Fix> fixes, Grade grade) {
