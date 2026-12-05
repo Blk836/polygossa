@@ -35,6 +35,8 @@ export function correcting(t: WritingPiece, content: string, fixes: WritingFix[]
     submittedAt: new Date().toISOString(),
     correctionsLeft: fixes.filter((f) => !f.fixed).length,
     fixes,
+    points: 12,
+    outOf: 15,
     grade: {
       score: 58,
       level: "A2",
@@ -55,6 +57,8 @@ export function finished(t: WritingPiece, content: string): WritingPiece {
     wordCount: content.split(" ").length,
     submittedAt: new Date().toISOString(),
     correctionsLeft: 0,
+    points: 12,
+    outOf: 15,
     fixes: MISTAKES.map((m) => ({ fixed: true, attempts: 0, rewrite: m.corrected! })),
     grade: { score: 58, level: "A2", summary: "Watch your genders.", rubric: RUBRIC, corrections: MISTAKES, correctedText: "El perro y yo he ido.", tips: [] },
   };

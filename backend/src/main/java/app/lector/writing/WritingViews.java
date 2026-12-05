@@ -1,5 +1,6 @@
 package app.lector.writing;
 
+import app.lector.ai.WritingGrader;
 import app.lector.ai.WritingGrader.Correction;
 import app.lector.ai.WritingGrader.Grade;
 import app.lector.token.Language;
@@ -21,13 +22,14 @@ public class WritingViews {
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record PieceDto(Long id, String kind, Language language, String level, String prompt, int minWords,
                            String unit, Instant startedAt, String status, String content, Integer wordCount,
-                           Instant submittedAt, Grade grade, String gradeError, String gradeModel,
+                           Instant submittedAt, Grade grade, Integer points, Integer outOf, String gradeError,
+                           String gradeModel,
                            String gradePromptVersion, List<FixDto> fixes, Integer correctionsLeft, String checkError) {
 
         PieceDto withCheckError(String error) {
             return new PieceDto(id, kind, language, level, prompt, minWords, unit, startedAt, status, content,
-                    wordCount, submittedAt, grade, gradeError, gradeModel, gradePromptVersion, fixes, correctionsLeft,
-                    error);
+                    wordCount, submittedAt, grade, points, outOf, gradeError, gradeModel, gradePromptVersion, fixes,
+                    correctionsLeft, error);
         }
     }
 
@@ -83,7 +85,8 @@ public class WritingViews {
         return new PieceDto(t.getId(), t.getKind().name().toLowerCase(Locale.ROOT), t.getLanguage(), t.getLevel(),
                 t.getSituation(), t.getMinimum(), WritingRules.unit(t.getLanguage()), t.getStartedAt(), status,
                 t.getContent(), submitted ? t.getWordCount() : null, t.getSubmittedAt(),
-                correcting ? hidden(grade, fixes) : grade, grade == null ? t.getGradeError() : null,
+                correcting ? hidden(grade, fixes) : grade, grade == null ? null : WritingGrader.points(grade),
+                grade == null ? null : WritingGrader.outOf(grade), grade == null ? t.getGradeError() : null,
                 t.getGradeModel(), t.getGradePromptVersion(), fixes.isEmpty() ? null : views(fixes, grade),
                 grade == null || t.getKind() == WritingKind.TEST ? null : (int) fixes.stream().filter(f -> !f.fixed()).count(),
                 null);

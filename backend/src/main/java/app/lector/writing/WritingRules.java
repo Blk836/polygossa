@@ -45,12 +45,6 @@ public final class WritingRules {
         return n;
     }
 
-    public static int capForLength(int score, int count, int minimum) {
-        if (count >= minimum) {
-            return score;
-        }
-        return Math.min(score, (int) Math.round(100.0 * count / minimum));
-    }
 
     private static boolean countsCharacters(Language language) {
         return language == Language.JA || language == Language.ZH;

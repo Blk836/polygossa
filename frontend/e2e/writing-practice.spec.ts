@@ -94,6 +94,9 @@ test.describe("writing practice", () => {
     await submitButton(page).click();
 
     await expect(page.getByText("Corrections to do: 2")).toBeVisible();
+    await expect(page.getByTestId("writing-score")).toHaveText("12 / 15");
+    await expect(page.getByText("Grammar 4 + Vocabulary 4 + Coherence 4", { exact: true })).toBeVisible();
+    await expect(page.getByText("out of 100")).toHaveCount(0);
     await expect(page.locator("mark")).toHaveText(["la perro", "yo soy ido"]);
     for (const i of [0, 1]) {
       await expect(rewriteBox(page, i)).toHaveValue("");
@@ -202,6 +205,7 @@ test.describe("writing practice", () => {
     await page.goto("/writing");
     const history = page.getByRole("region", { name: "Past writing" });
     await expect(history.getByText(/^Free ·/)).toBeVisible();
+    await expect(history.getByText("12/15")).toHaveCount(2);
     await expect(history.getByText(/^Topic · A1 ·/)).toBeVisible();
     await expect(history.getByText(/^Test · B1 · .* · Not handed in$/)).toBeVisible();
     await context.close();

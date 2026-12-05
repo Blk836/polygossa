@@ -38,12 +38,16 @@ abstract class WritingApiBase {
              "correctedText": "Texte corrigé.", "summary": "Keep going."}
             """;
 
-    static String clean(int score) {
+    static String clean(int points) {
+        int[] c = new int[4];
+        for (int i = 0; i < 4; i++) {
+            c[i] = points / 4 + (i < points % 4 ? 1 : 0);
+        }
         return """
-                {"score": %d, "level": "A1",
-                 "rubric": {"task": {"score": 4}, "grammar": {"score": 4}, "vocabulary": {"score": 4}, "coherence": {"score": 4}},
+                {"score": 99, "level": "A1",
+                 "rubric": {"task": {"score": %d}, "grammar": {"score": %d}, "vocabulary": {"score": %d}, "coherence": {"score": %d}},
                  "corrections": [], "correctedText": "Parfait.", "summary": "Well done."}
-                """.formatted(score);
+                """.formatted(c[0], c[1], c[2], c[3]);
     }
 
     private static OpenAiStub startAi() {

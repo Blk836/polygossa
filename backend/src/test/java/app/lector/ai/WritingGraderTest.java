@@ -24,7 +24,9 @@ class WritingGraderTest {
                  "corrections": [{"original": "je suis allé", "corrected": "je suis allée", "explanation": "Agreement"}],
                  "correctedText": "Fixed.", "summary": "Solid work."}
                 """), "orig");
-        assertThat(g.score()).isEqualTo(72);
+        assertThat(g.score()).isEqualTo(70);
+        assertThat(WritingGrader.points(g)).isEqualTo(14);
+        assertThat(WritingGrader.outOf(g)).isEqualTo(20);
         assertThat(g.level()).isEqualTo("B1");
         assertThat(g.rubric()).extracting(WritingGrader.RubricScore::criterion)
                 .containsExactly("task", "grammar", "vocabulary", "coherence");
@@ -37,14 +39,15 @@ class WritingGraderTest {
     }
 
     @Test
-    void clampsOutOfRangeScores() {
+    void clampsOutOfRangeCriteriaAndIgnoresAnOverallScoreFromTheAi() {
         Grade g = WritingGrader.parse(json("""
                 {"score": 140, "rubric": {"task": {"score": 9}, "grammar": {"score": -2},
                  "vocabulary": {"score": 0}, "coherence": {"score": 5}}}
                 """), "orig");
-        assertThat(g.score()).isEqualTo(100);
         assertThat(g.rubric()).extracting(WritingGrader.RubricScore::score).containsExactly(5, 1, 1, 5);
-        assertThat(WritingGrader.parse(json("{\"score\": -5}"), "o").score()).isZero();
+        assertThat(WritingGrader.points(g)).isEqualTo(12);
+        assertThat(g.score()).isEqualTo(60);
+        assertThat(WritingGrader.parse(json("{\"score\": 95}"), "o").score()).isEqualTo(20);
     }
 
     @Test
@@ -60,21 +63,14 @@ class WritingGraderTest {
     }
 
     @Test
-    void derivesTheOverallScoreFromTheRubricWhenMissing() {
+    void theScoreIsTheSumOfTheCriteria() {
         Grade g = WritingGrader.parse(json("""
                 {"rubric": {"task": {"score": 5}, "grammar": {"score": 4}, "vocabulary": {"score": 4}, "coherence": {"score": 3}}}
                 """), "o");
         assertThat(g.score()).isEqualTo(80);
+        assertThat(WritingGrader.points(g)).isEqualTo(16);
     }
 
-    @Test
-    void cappingKeepsEverythingButTheScore() {
-        Grade g = WritingGrader.parse(json("{\"score\": 90, \"summary\": \"Nice\"}"), "o");
-        Grade capped = g.withScore(45);
-        assertThat(capped.score()).isEqualTo(45);
-        assertThat(capped.summary()).isEqualTo("Nice");
-        assertThat(capped.rubric()).isEqualTo(g.rubric());
-    }
 
     @Test
     void anUnknownLevelIsDroppedRatherThanShown() {
@@ -100,6 +96,8 @@ class WritingGraderTest {
         assertThat(g.rubric()).extracting(WritingGrader.RubricScore::criterion)
                 .containsExactly("grammar", "vocabulary", "coherence");
         assertThat(g.score()).isEqualTo(100);
+        assertThat(WritingGrader.points(g)).isEqualTo(15);
+        assertThat(WritingGrader.outOf(g)).isEqualTo(15);
     }
 
     @Test

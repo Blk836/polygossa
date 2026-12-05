@@ -8,10 +8,10 @@ import java.util.Map;
 
 public final class WritingLadder {
 
-    public static final int PASS_SCORE = 70;
+    public static final int PASS_POINTS = 14;
     public static final int PASSES_TO_MOVE_UP = 3;
 
-    public record Piece(String level, String promptId, Integer score) {}
+    public record Piece(String level, String promptId, Integer points) {}
 
     public record Position(String level, int passed, int needed) {}
 
@@ -22,7 +22,7 @@ public final class WritingLadder {
         int index = 0;
         int passed = 0;
         for (Piece piece : oldestFirst) {
-            if (!levels.get(index).equals(piece.level()) || piece.score() == null || piece.score() < PASS_SCORE) {
+            if (!levels.get(index).equals(piece.level()) || piece.points() == null || piece.points() < PASS_POINTS) {
                 continue;
             }
             passed = Math.min(passed + 1, PASSES_TO_MOVE_UP);

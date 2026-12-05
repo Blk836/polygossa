@@ -13,11 +13,11 @@ class WritingLadderTest {
     private final PromptBank bank = PromptBank.load();
 
     private static Piece passed(String promptId) {
-        return new Piece(promptId.substring(0, 2), promptId, 70);
+        return new Piece(promptId.substring(0, 2), promptId, 14);
     }
 
     private static Piece failed(String promptId) {
-        return new Piece(promptId.substring(0, 2), promptId, 69);
+        return new Piece(promptId.substring(0, 2), promptId, 13);
     }
 
     private static Piece ungraded(String promptId) {
@@ -44,7 +44,7 @@ class WritingLadderTest {
     }
 
     @Test
-    void aScoreBelowSeventyIsNotAPass() {
+    void thirteenOutOfTwentyIsNotAPass() {
         List<Piece> done = List.of(passed("A1-01"), passed("A1-02"), failed("A1-03"));
         assertThat(WritingLadder.position(done)).isEqualTo(new Position("A1", 2, 3));
         assertThat(WritingLadder.next(bank, done).id()).isEqualTo("A1-04");

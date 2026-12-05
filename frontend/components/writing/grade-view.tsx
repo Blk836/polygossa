@@ -6,7 +6,7 @@ import { Bone, ButtonBone, CardFrame, SectionLoading } from "@/components/skelet
 import { Button, FailureNote } from "@/components/ui";
 import { ApiError, api } from "@/lib/api";
 import type { WritingGrade, WritingPiece } from "@/lib/writing-types";
-import { scoreBand } from "@/lib/writing";
+import { scoreBand, scoreBreakdown } from "@/lib/writing";
 
 const CRITERIA: Record<string, string> = {
   task: "Task",
@@ -42,22 +42,18 @@ export function Situation({ piece }: { piece: WritingPiece }) {
 }
 
 export function ScoreCard({ grade, test }: { grade: WritingGrade; test: WritingPiece }) {
-  const short = test.kind === "test" && (test.wordCount ?? 0) < test.minWords;
+  const points = test.points ?? grade.rubric.reduce((sum, r) => sum + r.score, 0);
+  const outOf = test.outOf ?? grade.rubric.length * 5;
   return (
     <>
       <div className="flex flex-wrap items-center gap-6 rounded-xl border border-line bg-card p-5">
         <div className="text-center">
-          <p className="font-display text-6xl font-semibold tabular-nums">{grade.score}</p>
-          <p className="text-sm text-muted">out of 100</p>
+          <p data-testid="writing-score" className="font-display text-5xl font-semibold tabular-nums">{points} / {outOf}</p>
         </div>
         <div className="flex-1">
-          <p className="font-display text-2xl font-semibold">{scoreBand(grade.score)}</p>
+          <p className="font-display text-2xl font-semibold">{scoreBand(points, outOf)}</p>
+          <p className="text-sm text-muted">{scoreBreakdown(grade.rubric)}</p>
           {grade.level && <p className="text-sm text-muted">Your writing reads at about {grade.level}.</p>}
-          {short && (
-            <p className="mt-1 text-sm text-bad">
-              {test.wordCount} of {test.minWords} {test.unit}: the score is capped for being short.
-            </p>
-          )}
           <p className="mt-2">{grade.summary}</p>
         </div>
       </div>
