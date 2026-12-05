@@ -28,7 +28,7 @@ test.describe("writing practice", () => {
     await page.goto("/writing");
     await expect(page.getByRole("heading", { name: "Free writing" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Today's topic" })).toBeVisible();
-    await expect(page.getByText("A1 · 0 of 3 passed")).toBeVisible();
+    await expect(page.getByText("A1 · 0 of 8 skills", { exact: true })).toBeVisible();
     await expect(page.getByRole("radiogroup", { name: "Level" })).toHaveCount(0);
     await expect(page.getByText(/5-minute|minutes/)).toHaveCount(0);
 
