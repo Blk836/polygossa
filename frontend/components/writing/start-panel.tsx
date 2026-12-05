@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { Button, FailureNote } from "@/components/ui";
 import { ApiError, api } from "@/lib/api";
@@ -46,6 +47,7 @@ export function StartPanel({ language, history, ladder, onStarted }: {
             Each level has its writing skills. Score 15/20 twice in every one to move up.
           </p>
           {ladder && <LadderProgress ladder={ladder} />}
+          <Link href="/writing/topics" className="mt-3 text-sm font-medium text-accent-ink hover:underline">See all topics</Link>
           <Button className="mt-4 self-start" onClick={() => void start("topic")} disabled={busy !== null}>
             {busy === "topic" ? "Opening…" : draft("topic") ? "Continue today's topic" : "Get today's topic"}
           </Button>

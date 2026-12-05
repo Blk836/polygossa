@@ -69,3 +69,22 @@ export interface WritingLadder {
   skills: WritingSkillProgress[];
   revisit: { level: CefrLevel; key: string; name: string }[];
 }
+
+export interface WritingTopicView {
+  id: string;
+  situation: string;
+  status: "not_tried" | "tried" | "passed";
+  points?: number;
+  outOf?: number;
+  pieceId?: number;
+  review?: boolean;
+}
+
+export interface WritingTopicMap {
+  level: CefrLevel;
+  levels: {
+    level: CefrLevel;
+    status: "done" | "current" | "locked";
+    skills: (WritingSkillProgress & { topics: WritingTopicView[] })[];
+  }[];
+}

@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
 import { useMe } from "@/components/me-context";
+import { WritingSkeleton } from "@/components/skeletons/pages";
 import { Bone, RowsBone, SectionLoading } from "@/components/skeletons/parts";
 import { Empty, ErrorNote, PageHeader, UpgradeNote } from "@/components/ui";
 import { CorrectionStep } from "@/components/writing/corrections";
@@ -30,7 +32,11 @@ export default function WritingPage() {
       </div>
     );
   }
-  return <Writing key={me.targetLanguage} language={me.targetLanguage} />;
+  return (
+    <Suspense fallback={<WritingSkeleton />}>
+      <Writing key={me.targetLanguage} language={me.targetLanguage} />
+    </Suspense>
+  );
 }
 
 type View =
@@ -51,6 +57,7 @@ function Writing({ language }: { language: string }) {
   const [view, setView] = useState<View>({ kind: "start" });
   const [error, setError] = useState<string | null>(null);
   const [round, setRound] = useState(0);
+  const requested = useSearchParams().get("piece");
 
   useEffect(() => {
     let cancelled = false;
@@ -60,6 +67,9 @@ function Writing({ language }: { language: string }) {
         setHistory(list);
         const pending = list.find((t) => t.status === "correcting");
         if (pending) setView({ kind: "correct", piece: pending });
+        else if (requested && round === 0) {
+          void api<WritingPiece>(`writing/tests/${requested}`).then((t) => !cancelled && setView(viewFor(t))).catch(() => {});
+        }
       })
       .catch((e) => !cancelled && setError(errorMessage(e)));
     api<WritingLadder>(`writing/ladder?language=${language}`)
@@ -68,7 +78,7 @@ function Writing({ language }: { language: string }) {
     return () => {
       cancelled = true;
     };
-  }, [language, round]);
+  }, [language, round, requested]);
 
   const record = (t: WritingPiece) => setHistory((h) => [t, ...(h ?? []).filter((x) => x.id !== t.id)]);
   const show = (t: WritingPiece) => {
