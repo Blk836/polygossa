@@ -1,0 +1,81 @@
+# A2 writing topics: "<level>|<skill>|<id>|<situation>".
+A2|past|A2-02|Describe your last weekend. Say where you went, who you were with, and what you enjoyed most.
+A2|past|A2-past-02|Write to a friend about your last birthday: where you were, who was there, what you did and what you ate.
+A2|past|A2-past-03|Tell what you did yesterday, from the morning until you went to bed.
+A2|past|A2-past-04|Write about the first day at your job or school: how you got there, who you met, what you did, and how the day ended.
+A2|past|A2-past-05|Write about a party or celebration you went to: where it was, who was there, what happened, and when you went home.
+A2|past|A2-past-06|Tell a friend about a day when everything went wrong: what happened in the morning, afternoon and evening.
+A2|past|A2-past-07|Write about the last time you cooked for other people: what you made, who came, and what they said.
+A2|past|A2-past-08|Write about a concert, match or show you saw: when, with whom, what happened, and what you did afterwards.
+A2|past|A2-past-09|Tell what you did on your last day off, step by step.
+A2|past|A2-past-10|Write about how you met your best friend: where, when, what you did together the first time.
+A2|experience|A2-05|Tell a friend about a restaurant you went to recently. Say what you ate, what it cost, and whether you would go back.
+A2|experience|A2-experience-02|Describe a trip you took: where, how you travelled, what you saw, and one problem you had.
+A2|experience|A2-experience-03|Describe the best holiday of your life: where, when, who with, and why it was so good.
+A2|experience|A2-experience-04|Describe a time you tried a new sport or activity: what it was, how it was, and whether you will do it again.
+A2|experience|A2-experience-05|Describe a film you saw at the cinema: what it was about, who you went with, and what you thought.
+A2|experience|A2-experience-06|Describe a time you moved house: where from and to, how you did it, and how you felt.
+A2|experience|A2-experience-07|Describe a museum or place you visited: what you saw, what was interesting, and what was boring.
+A2|experience|A2-experience-08|Describe a time you were ill: what you had, what you did, and how long it lasted.
+A2|experience|A2-experience-09|Describe a present you received that you loved: who gave it, when, and why it was special.
+A2|experience|A2-experience-10|Describe a time you got lost: where you were, what you did, and who helped you.
+A2|plans|A2-plans-01|You and a friend are planning a day out. Propose where to go, how to get there, what time to meet, and what to bring.
+A2|plans|A2-plans-02|Plan a dinner with friends: suggest a restaurant, a day and time, and who will book the table.
+A2|plans|A2-plans-03|Your cousin is visiting for three days. Plan what you will do each day and what you need to prepare.
+A2|plans|A2-plans-04|Plan a weekend trip with a friend: where to go, where to sleep, how much it will cost, and what to pack.
+A2|plans|A2-plans-05|Your class is having a picnic. Organise it: where, when, who brings what, and what to do if it rains.
+A2|plans|A2-plans-06|Plan a surprise party for a friend: when, where, who to invite, and how to keep it secret.
+A2|plans|A2-plans-07|Plan a study group with classmates: which day, where to meet, what to study, and for how long.
+A2|plans|A2-plans-08|Write to a friend to arrange a sports match: when, where, how many players, and what to bring.
+A2|plans|A2-plans-09|Plan your next free Saturday with your family: morning, afternoon and evening, and why.
+A2|plans|A2-plans-10|A colleague is leaving. Plan a goodbye lunch: the place, the day, the present, and who pays.
+A2|invite|A2-01|You are inviting a friend to your birthday party. Say when and where it is, what you will do, and what they should bring.
+A2|invite|A2-invite-02|A colleague invites you to dinner on Friday. Reply: thank them, say you can't come, explain why, and suggest another day.
+A2|invite|A2-invite-03|Invite your neighbours to a small party at your home: the reason, the day and time, and what you will serve.
+A2|invite|A2-invite-04|A friend invites you to go hiking on Sunday. Accept, ask two questions about the plan, and offer to bring something.
+A2|invite|A2-invite-05|Invite a friend to the cinema: which film, when, where to meet, and why you think they will like it.
+A2|invite|A2-invite-06|You are invited to a wedding. Reply: thank them, say you are happy to come, and ask about the dress code and where to stay.
+A2|invite|A2-invite-07|A friend invites you to a concert, but you don't like that music. Decline politely and suggest something else.
+A2|invite|A2-invite-08|Invite your team to a lunch to celebrate a project: the place, the date, and ask them to reply by Wednesday.
+A2|invite|A2-invite-09|A friend invites you to stay at their house for the weekend. Accept, say when you will arrive, and ask what you can bring.
+A2|invite|A2-invite-10|You must cancel a dinner you organised. Write to your guests: apologise, explain why, and propose a new date.
+A2|compare|A2-compare-01|Compare your town with a town you visited: size, transport, food and people. Which do you prefer?
+A2|compare|A2-compare-02|Compare two jobs you know (or have had): hours, pay, colleagues and what you liked most.
+A2|compare|A2-compare-03|Compare summer and winter where you live: weather, activities and food. Which is better for you?
+A2|compare|A2-compare-04|Compare travelling by train and by car: price, speed, comfort and what you prefer.
+A2|compare|A2-compare-05|Compare two members of your family: age, appearance, character and hobbies.
+A2|compare|A2-compare-06|Compare shopping online and in shops: price, choice, time, and which you do more.
+A2|compare|A2-compare-07|Compare your life now with your life five years ago: home, work or school, friends.
+A2|compare|A2-compare-08|Compare two phones, cars or laptops you know: price, size, quality, and which is the best.
+A2|compare|A2-compare-09|Compare cooking at home and eating in restaurants: cost, health, time, and your preference.
+A2|compare|A2-compare-10|Compare two holidays you had: where, the weather, the food, and which was the most fun.
+A2|directions|A2-directions-01|A friend is staying in your flat while you are away. Explain how to get there from the station and three things to know about the flat.
+A2|directions|A2-directions-02|Explain how to cook a simple dish you know, step by step.
+A2|directions|A2-directions-03|Explain to a new colleague how to get from the entrance to your office, and where the kitchen and toilets are.
+A2|directions|A2-directions-04|A friend is coming to a party at your home by car. Explain the way from the motorway and where to park.
+A2|directions|A2-directions-05|Explain how to use your washing machine or coffee machine, step by step.
+A2|directions|A2-directions-06|Explain to a tourist how to go from the train station to the town centre and what to see on the way.
+A2|directions|A2-directions-07|Your neighbour is feeding your cat. Explain what to do each day: food, water, and the cat's habits.
+A2|directions|A2-directions-08|Explain to a friend how to buy a ticket and take the metro or bus in your city.
+A2|directions|A2-directions-09|Explain how to play a simple game or sport you know.
+A2|directions|A2-directions-10|Explain to a visitor how to get to your favourite restaurant from your home and what to order.
+A2|request|A2-03|Write an email to a hotel. Ask if they have a room for two nights next month, the price, and whether breakfast is included.
+A2|request|A2-06|You missed a class. Write a message to your teacher explaining why, and ask what you need to do to catch up.
+A2|request|A2-request-03|Write to a hotel: you booked two nights; ask to arrive late, ask about parking, and ask whether breakfast is included.
+A2|request|A2-request-04|Write to your landlord: the heating doesn't work; describe the problem and ask when someone can come to repair it.
+A2|request|A2-request-05|Write to a doctor's office to change your appointment: give your name, the old date, and propose two new times.
+A2|request|A2-request-06|Write to a school to ask for information about courses for adults: subjects, levels, dates and price.
+A2|request|A2-request-07|Write to a company: you ordered a shirt but received the wrong size; ask to exchange it.
+A2|request|A2-request-08|Write to your manager asking for a day off next week: which day, why, and who will do your work.
+A2|request|A2-request-09|Write to a restaurant to book a table for a group: the date, number of people, and one special request.
+A2|request|A2-request-10|Write to a library: you lost a book; explain what happened and ask what you need to do.
+A2|then-now|A2-then-now-01|Describe your life when you were ten: where you lived, what you did after school, and what is different now.
+A2|then-now|A2-then-now-02|Describe your town in the past and today: what has changed and what you miss.
+A2|then-now|A2-then-now-03|Describe how you used to spend your holidays as a child and how you spend them now.
+A2|then-now|A2-then-now-04|Describe what you used to eat as a child and what you eat now.
+A2|then-now|A2-then-now-05|Describe how your grandparents used to live and how life is different for you.
+A2|then-now|A2-then-now-06|Describe how you used to communicate with friends ten years ago and how you do it now.
+A2|then-now|A2-then-now-07|Describe your old school and your school or workplace today.
+A2|then-now|A2-then-now-08|Describe a hobby you used to have, why you stopped, and what you do instead now.
+A2|then-now|A2-then-now-09|Describe how you used to travel to school and how you travel to work or school now.
+A2|then-now|A2-then-now-10|Describe how your weekends used to be when you were a teenager and how they are now.

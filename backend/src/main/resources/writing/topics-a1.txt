@@ -1,0 +1,81 @@
+# A1 writing topics: "<level>|<skill>|<id>|<situation>". Each names the points to cover so the grader can check them.
+A1|introduce|A1-01|Introduce yourself to a new classmate. Say your name, where you live, and one thing you like to do.
+A1|introduce|A1-introduce-02|You've joined an online language exchange. Introduce yourself: your name, age, where you live, your work or studies, and one hobby.
+A1|introduce|A1-introduce-03|Write a short profile for a sports club website: your name, age, nationality, which sport you play and how often.
+A1|introduce|A1-introduce-04|You are starting a new job. Write a message to your new team: your name, where you are from, your role, and one thing you like.
+A1|introduce|A1-introduce-05|Introduce a friend to your class: their name, age, where they live, their job, and what they like.
+A1|introduce|A1-introduce-06|Write to a new pen pal: say who you are, where you live, who you live with, and ask them two questions about themselves.
+A1|introduce|A1-introduce-07|Fill in a short "About me" text for a language course: your name, your languages, why you are learning this language, and your job.
+A1|introduce|A1-introduce-08|You are staying with a host family. Write a message before you arrive: your name, age, country, what you eat and don't eat.
+A1|introduce|A1-introduce-09|Introduce your favourite singer or actor: their name, nationality, age, what they do, and why you like them.
+A1|introduce|A1-introduce-10|Write a short message to your new neighbour: say who you are, which flat you live in, what you do, and say hello.
+A1|person|A1-05|Describe a member of your family. Say who they are, what they look like, and what they like doing.
+A1|person|A1-person-02|Describe your best friend: what they look like, what they are like, and what you do together.
+A1|person|A1-person-03|Describe your family: who is in it, their ages and jobs, and one thing about each person.
+A1|person|A1-person-04|Describe your favourite teacher from school: what they looked like, what they were like, and what they taught.
+A1|person|A1-person-05|Describe a colleague or classmate: their name, age, appearance, clothes today, and character.
+A1|person|A1-person-06|Describe a famous person you like: their appearance, their job, and two words that describe their character.
+A1|person|A1-person-07|You are meeting someone at the station who has never seen you. Describe yourself: height, hair, eyes, and what you will wear.
+A1|person|A1-person-08|Describe your neighbour: what they look like, what they do, and whether they are friendly.
+A1|person|A1-person-09|Describe a child you know: their age, appearance, what they like to play, and what they are like.
+A1|person|A1-person-10|Describe your partner, a sibling or a close friend: three things about their appearance and three about their character.
+A1|place|A1-03|Describe your room. Say what furniture is in it, what colour the walls are, and what you like about it.
+A1|place|A1-04|Write a postcard from a holiday. Say where you are, what the weather is like, and one thing you saw.
+A1|place|A1-place-03|Describe your street or neighbourhood: the buildings and shops there are, and what you like about it.
+A1|place|A1-place-04|Describe your kitchen: what is in it, where things are, and what you cook there.
+A1|place|A1-place-05|Describe your town or city: is it big or small, what is there to see, and what you can do there.
+A1|place|A1-place-06|Describe your office or classroom: the furniture, how many people, and what is on the walls.
+A1|place|A1-place-07|Describe your favourite café or restaurant: where it is, what it looks like, and what you order.
+A1|place|A1-place-08|Describe a park near you: what is there, who goes there, and what you do there.
+A1|place|A1-place-09|You are renting out your flat for a week. Describe it: how many rooms, what is in each room, and what is near it.
+A1|place|A1-place-10|Describe what is in your bag today, and where you usually put your keys, phone and wallet.
+A1|routine|A1-routine-01|Describe a normal weekday: when you get up, what you eat, how you get to work or school, and what you do in the evening.
+A1|routine|A1-routine-02|Describe your weekend routine: what you do on Saturday morning, Saturday evening and Sunday.
+A1|routine|A1-routine-03|Describe what you eat in a normal day: breakfast, lunch and dinner, and at what time.
+A1|routine|A1-routine-04|Describe your morning, from when you wake up until you leave home, with times.
+A1|routine|A1-routine-05|Say how often you do these things and when: sport, cooking, shopping, calling your family.
+A1|routine|A1-routine-06|Describe a normal working or school day for someone in your family.
+A1|routine|A1-routine-07|Describe what you usually do in the evening after work or school, and when you go to bed.
+A1|routine|A1-routine-08|Describe how you travel each day: from where to where, by what transport, and how long it takes.
+A1|routine|A1-routine-09|Describe your routine on holiday: when you get up, what you do in the day, and what you eat.
+A1|routine|A1-routine-10|Describe what you do every Sunday and who you see.
+A1|likes|A1-likes-01|Write about food you like and don't like. Name three dishes, say which is your favourite, and why.
+A1|likes|A1-likes-02|Write about music: what you like listening to, when you listen to it, and what you don't like.
+A1|likes|A1-likes-03|Write about sports: which you like to play or watch, which you don't like, and why.
+A1|likes|A1-likes-04|Write about your favourite season: what the weather is like, what you do, and why you like it.
+A1|likes|A1-likes-05|Write about films and TV: what you like to watch, your favourite programme, and what you don't like.
+A1|likes|A1-likes-06|Write about animals: which animals you like, which you don't like, and whether you have a pet.
+A1|likes|A1-likes-07|Write about colours and clothes: what you like to wear, your favourite colour, and what you never wear.
+A1|likes|A1-likes-08|Write about drinks: what you drink in the morning, at lunch and in the evening, and what you prefer.
+A1|likes|A1-likes-09|Write about your favourite day of the week and why you like it more than the others.
+A1|likes|A1-likes-10|Write about places for a holiday: do you prefer the beach, the mountains or a city, and why.
+A1|messages|A1-02|Write a short message to a friend about your day today. Say what you ate and what you did after work or school.
+A1|messages|A1-06|Write a shopping list note to a flatmate. Ask them to buy three things and say why you need each one.
+A1|messages|A1-messages-03|Leave a note for your flatmate: you are out until 8, ask them to buy bread and milk, and thank them.
+A1|messages|A1-messages-04|Send a message to a friend: you are late, say where you are, when you will arrive, and say sorry.
+A1|messages|A1-messages-05|Write a thank-you message to a friend for a birthday present: what it is and why you like it.
+A1|messages|A1-messages-06|Leave a note for a colleague: you are not at the office tomorrow, say why, and who they can call.
+A1|messages|A1-messages-07|Write a message to your family from a trip: where you are, what you do, and when you come home.
+A1|messages|A1-messages-08|Write a note for a babysitter: the children's names, what they eat for dinner, and when they go to bed.
+A1|messages|A1-messages-09|Send a message to a friend saying you are ill today: how you feel, and that you can't come to the cinema.
+A1|messages|A1-messages-10|Write a note to your neighbour: you are on holiday next week, and ask them to water your plants.
+A1|ask|A1-ask-01|Write to a language school: ask the price of a course, the days and times, and where it is.
+A1|ask|A1-ask-02|Write to a gym: ask the opening times, the price for one month, and if there is a swimming pool.
+A1|ask|A1-ask-03|Write to a hotel: ask if they have a room for two nights, the price, and if there is wifi.
+A1|ask|A1-ask-04|Write to a friend who lives in another city: ask about the weather, good places to eat, and how to get to their home.
+A1|ask|A1-ask-05|Write to a museum: ask the opening days, the ticket price, and if there is a café.
+A1|ask|A1-ask-06|Write to a new colleague: ask where the meeting room is, what time lunch is, and who your manager is.
+A1|ask|A1-ask-07|Write to a shop: ask if they have a blue jacket in your size, the price, and the opening times on Saturday.
+A1|ask|A1-ask-08|Write to a cooking class: ask what you cook, how long the class is, and what you need to bring.
+A1|ask|A1-ask-09|Write to a friend: ask what they want for their birthday, when the party is, and where.
+A1|ask|A1-ask-10|Write to a tourist office: ask for a map, what there is to see in the town, and the bus times to the beach.
+A1|plans|A1-plans-01|Write to a friend about next weekend: say what you are going to do on Saturday and Sunday, and invite them to join one thing.
+A1|plans|A1-plans-02|Write about your next holiday: where you are going, with whom, and what you are going to do there.
+A1|plans|A1-plans-03|Write about your plans for this evening: what you are going to eat, watch or do, and with whom.
+A1|plans|A1-plans-04|Write about your plans for your next birthday: where, with whom, and what you are going to eat.
+A1|plans|A1-plans-05|Write about what you are going to do tomorrow, from the morning to the evening.
+A1|plans|A1-plans-06|Write about your plans for next year: one new thing you are going to learn and why.
+A1|plans|A1-plans-07|Write to a friend who is visiting your town: what you are going to show them and where you are going to eat.
+A1|plans|A1-plans-08|Write about your plans for the summer: where you are going to be and what you are going to do.
+A1|plans|A1-plans-09|Write about a party you are going to have: when, where, who is coming, and what you are going to eat.
+A1|plans|A1-plans-10|Write about what you are going to buy this week, where, and why you need it.
