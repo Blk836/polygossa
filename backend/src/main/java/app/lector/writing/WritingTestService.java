@@ -74,6 +74,18 @@ public class WritingTestService {
     }
 
     @Transactional(readOnly = true)
+    public WritingTopicMap.MapView topicMap(User user, Language language) {
+        return WritingTopicMap.build(bank, tests
+                .findByUserIdAndLanguageAndKindOrderByStartedAtAscIdAsc(user.getId(), language, WritingKind.TOPIC)
+                .stream().filter(t -> t.getSubmittedAt() != null).map(t -> {
+                    Grade grade = views.grade(t);
+                    return new WritingTopicMap.Entry(t.getId(), t.getPromptId(), t.getLevel(),
+                            grade == null ? null : WritingGrader.points(grade),
+                            grade == null ? null : WritingGrader.outOf(grade), t.isReview());
+                }).toList());
+    }
+
+    @Transactional(readOnly = true)
     public PieceDto get(User user, Long id) {
         return views.dto(tests.owned(user, id));
     }

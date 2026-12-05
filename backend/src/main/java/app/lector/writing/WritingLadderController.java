@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/writing/ladder")
+@RequestMapping("/api/writing")
 public class WritingLadderController {
 
     private final WritingTestService service;
@@ -21,7 +21,12 @@ public class WritingLadderController {
         this.currentUser = currentUser;
     }
 
-    @GetMapping
+    @GetMapping("/topics")
+    public WritingTopicMap.MapView topics(@AuthenticationPrincipal AuthUser principal, @RequestParam Language language) {
+        return service.topicMap(currentUser.load(principal), language);
+    }
+
+    @GetMapping("/ladder")
     public WritingLadder.Position ladder(@AuthenticationPrincipal AuthUser principal, @RequestParam Language language) {
         return service.ladder(currentUser.load(principal), language);
     }

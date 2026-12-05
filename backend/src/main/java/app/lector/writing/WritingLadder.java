@@ -59,7 +59,7 @@ public final class WritingLadder {
         return skills.stream().allMatch(s -> s.passed() >= s.needed());
     }
 
-    private static List<SkillProgress> progress(PromptBank bank, List<Piece> done, String level) {
+    public static List<SkillProgress> progress(PromptBank bank, List<Piece> done, String level) {
         return bank.skills(level).stream().map(s -> new SkillProgress(s.key(), s.name(),
                 Math.min(PASSES_PER_SKILL, passes(bank, done, s)), PASSES_PER_SKILL)).toList();
     }
