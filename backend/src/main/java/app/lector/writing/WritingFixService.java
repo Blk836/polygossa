@@ -21,8 +21,6 @@ public class WritingFixService {
 
     public record Attempt(int index, String text) {}
 
-    private static final String TYPE_THE_ANSWER = "Type the correction shown";
-
     private final WritingTestRepository tests;
     private final WritingGrader grader;
     private final AiAllowance allowance;
@@ -73,7 +71,8 @@ public class WritingFixService {
             return true;
         }
         boolean revealed = f.revealed();
-        fixes.set(r.index(), new Fix(false, f.attempts(), r.text(), revealed ? TYPE_THE_ANSWER : f.hint()));
+        fixes.set(r.index(), new Fix(false, f.attempts(), r.text(),
+                revealed ? WritingDiff.hint(r.text(), r.mistake().corrected()) : f.hint()));
         return revealed;
     }
 
