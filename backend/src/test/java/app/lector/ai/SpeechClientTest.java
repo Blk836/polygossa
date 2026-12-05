@@ -4,7 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import app.lector.common.ApiException;
-import app.lector.config.AppProperties;
+import app.lector.config.SpeechProperties;
 import app.lector.token.Language;
 import java.time.Duration;
 import org.junit.jupiter.api.Test;
@@ -14,7 +14,7 @@ class SpeechClientTest {
 
     @Test
     void withoutAKeyThereIsNoAudioAndNoCall() {
-        SpeechClient client = new SpeechClient(new AppProperties.Speech("", "northeurope", "", Duration.ofSeconds(5)),
+        SpeechClient client = new SpeechClient(new SpeechProperties("", "northeurope", "", Duration.ofSeconds(5)),
                 RestClient.builder());
         assertThat(client.enabled()).isFalse();
         assertThatThrownBy(() -> client.synthesize(Language.FR, "Bonjour"))

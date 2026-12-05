@@ -3,6 +3,7 @@ package app.lector.account;
 import app.lector.billing.BillingService;
 import app.lector.common.ApiException;
 import app.lector.storage.StorageService;
+import app.lector.writing.WritingAudioService;
 import app.lector.text.TextService;
 import app.lector.user.User;
 import app.lector.user.UserRepository;
@@ -28,10 +29,12 @@ public class AccountDeletion {
     private final StorageService storage;
     private final UserRepository users;
     private final BillingService billing;
+    private final WritingAudioService writingAudio;
 
     public AccountDeletion(JdbcTemplate jdbc, EntityManager em, TextService texts, StorageService storage,
-                           UserRepository users, BillingService billing) {
+                           UserRepository users, BillingService billing, WritingAudioService writingAudio) {
         this.billing = billing;
+        this.writingAudio = writingAudio;
         this.jdbc = jdbc;
         this.em = em;
         this.texts = texts;
@@ -50,6 +53,7 @@ public class AccountDeletion {
             texts.delete(user, text);
         }
         em.flush();
+        writingAudio.deleteFiles(user);
         deletePlaylists(id);
         deleteClassesTaught(id);
         deleteForumContent(id);

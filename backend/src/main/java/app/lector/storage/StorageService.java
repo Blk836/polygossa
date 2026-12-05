@@ -64,6 +64,12 @@ public class StorageService {
         return name;
     }
 
+    public String saveGenerated(byte[] bytes, String extension, String contentType) {
+        String name = UUID.randomUUID() + "." + extension;
+        store.save(name, new ByteArrayInputStream(bytes), bytes.length, contentType);
+        return name;
+    }
+
     public FileStore.Opened open(String name, String range, String what) {
         FileStore.Opened opened = SAFE_NAME.matcher(name).matches() ? store.open(name, range) : null;
         if (opened == null) {

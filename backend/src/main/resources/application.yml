@@ -64,6 +64,10 @@ app:
     embedding-model: ${OPENAI_EMBEDDING_MODEL:text-embedding-3-small}
     not-words-model: ${OPENAI_NOT_WORDS_MODEL:gpt-4.1}
     writing-model: ${OPENAI_WRITING_MODEL:gpt-4.1}
+  speech:
+    key: ${AZURE_SPEECH_KEY:}
+    region: ${AZURE_SPEECH_REGION:northeurope}
+    endpoint: ${AZURE_SPEECH_ENDPOINT:}
   lookup-prices:
     ai-input-per-million-tokens: ${PRICE_AI_INPUT_PER_MILLION_TOKENS:0.15}
     ai-output-per-million-tokens: ${PRICE_AI_OUTPUT_PER_MILLION_TOKENS:0.60}
