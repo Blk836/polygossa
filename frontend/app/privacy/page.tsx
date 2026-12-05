@@ -47,6 +47,8 @@ export default function PrivacyPolicyPage() {
           send the text involved to OpenAI: your writing, the word or sentence being explained, and texts being
           imported or shared. Your vocabulary is never sent. The transfer is covered by [the EU Standard Contractual
           Clauses / OpenAI&apos;s data processing addendum].</li>
+        <li><strong>Microsoft Azure (Ireland, EU):</strong> when you listen to a finished piece of writing, its
+          corrected text is sent to Azure&apos;s speech service to be read aloud. Nothing else about you is sent.</li>
         <li><strong>Dictionaries (Free Dictionary API, Wiktionary):</strong> our server sends only the word you look
           up, never anything about you.</li>
         <li><strong>Stripe:</strong> payments, once paid plans launch.</li>
