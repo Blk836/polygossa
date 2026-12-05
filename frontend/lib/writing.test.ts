@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countWriting, highlightParts, historyLabel, ladderText, scoreBand } from "./writing";
+import { countWriting, highlightParts, historyLabel, ladderText, scoreBand, scoreBreakdown } from "./writing";
 
 describe("countWriting (mirrors the server's WritingRules.count)", () => {
   it("counts runs of letters and digits as words", () => {
@@ -20,17 +20,25 @@ describe("countWriting (mirrors the server's WritingRules.count)", () => {
 
 
 describe("scoreBand", () => {
-  it("labels scores in bands", () => {
-    expect(scoreBand(95)).toBe("Excellent");
-    expect(scoreBand(85)).toBe("Excellent");
-    expect(scoreBand(84)).toBe("Strong");
-    expect(scoreBand(70)).toBe("Strong");
-    expect(scoreBand(69)).toBe("Good");
-    expect(scoreBand(55)).toBe("Good");
-    expect(scoreBand(54)).toBe("Developing");
-    expect(scoreBand(40)).toBe("Developing");
-    expect(scoreBand(39)).toBe("Keep practising");
-    expect(scoreBand(0)).toBe("Keep practising");
+  it("labels the share of the criteria's total in bands", () => {
+    expect(scoreBand(17, 20)).toBe("Excellent");
+    expect(scoreBand(14, 20)).toBe("Strong");
+    expect(scoreBand(11, 20)).toBe("Good");
+    expect(scoreBand(8, 20)).toBe("Developing");
+    expect(scoreBand(7, 20)).toBe("Keep practising");
+    expect(scoreBand(13, 15)).toBe("Excellent");
+  });
+});
+
+describe("scoreBreakdown", () => {
+  it("names each criterion's score in the sum", () => {
+    const rubric = [
+      { criterion: "task", score: 4, comment: "" },
+      { criterion: "grammar", score: 3, comment: "" },
+      { criterion: "vocabulary", score: 4, comment: "" },
+      { criterion: "coherence", score: 3, comment: "" },
+    ];
+    expect(scoreBreakdown(rubric)).toBe("Task 4 + Grammar 3 + Vocabulary 4 + Coherence 3");
   });
 });
 

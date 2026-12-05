@@ -54,14 +54,6 @@ class WritingRulesTest {
         assertThat(WritingRules.freeMinimum(Language.JA)).isEqualTo(6);
     }
 
-    @Test
-    void shortWritingCapsTheScoreInProportion() {
-        assertThat(WritingRules.capForLength(90, 30, 60)).isEqualTo(50);
-        assertThat(WritingRules.capForLength(40, 30, 60)).isEqualTo(40);
-        assertThat(WritingRules.capForLength(90, 60, 60)).isEqualTo(90);
-        assertThat(WritingRules.capForLength(90, 200, 60)).isEqualTo(90);
-        assertThat(WritingRules.capForLength(90, 0, 60)).isZero();
-    }
 
     @Test
     void promptBankHasSeveralPromptsForEveryLevel() {

@@ -104,10 +104,12 @@ class WritingPracticeApiTest extends WritingApiBase {
         JsonNode piece = submit(user, id, words(30), 200);
         assertThat(piece.get("grade").get("rubric")).hasSize(3);
         assertThat(piece.get("grade").get("rubric").toString()).doesNotContain("\"task\"");
+        assertThat(piece.get("points").asInt()).isEqualTo(11);
+        assertThat(piece.get("outOf").asInt()).isEqualTo(15);
         JsonNode request = json.readTree(AI.requests().getFirst());
         assertThat(request.get("model").asString()).isEqualTo(MODEL);
         assertThat(request.get("temperature").asDouble()).isZero();
-        assertThat(request.toString()).doesNotContain("five minutes").doesNotContain("timed");
+        assertThat(request.toString()).doesNotContain("five minutes").doesNotContain("timed").doesNotContain("0-100");
         assertThat(piece.get("gradeModel").asString()).isEqualTo(MODEL);
         assertThat(piece.get("gradePromptVersion").asString()).isEqualTo(app.lector.ai.WritingGrader.PROMPT_VERSION);
     }
@@ -117,22 +119,24 @@ class WritingPracticeApiTest extends WritingApiBase {
         JsonNode t = start(user, "fr", "topic", 201);
         JsonNode piece = submit(user, t.get("id").asLong(), words(30), 200);
         assertThat(piece.get("grade").get("rubric")).hasSize(4);
+        assertThat(piece.get("points").asInt()).isEqualTo(15);
+        assertThat(piece.get("outOf").asInt()).isEqualTo(20);
         assertThat(piece.get("wordCount").asInt()).isEqualTo(30);
         assertThat(AI.requests().getFirst()).contains("French").contains("mot mot")
                 .contains(t.get("prompt").asString().substring(0, 20));
     }
 
     @Test
-    void threePassedTopicsMoveUpALevelAndAFailedOneDoesNot() throws Exception {
-        graded(user, "topic", clean(70));
-        graded(user, "topic", clean(69));
-        graded(user, "topic", clean(85));
+    void threeTopicsOfFourteenOrMoreMoveUpALevelAndThirteenDoesNot() throws Exception {
+        graded(user, "topic", clean(14));
+        graded(user, "topic", clean(13));
+        graded(user, "topic", clean(17));
         JsonNode ladder = ladder(user, "fr");
         assertThat(ladder.get("level").asString()).isEqualTo("A1");
         assertThat(ladder.get("passed").asInt()).isEqualTo(2);
         assertThat(start(user, "fr", "topic", 201).get("prompt").asString()).isEqualTo(situation("A1-04"));
 
-        AI.reply(clean(90));
+        AI.reply(clean(18));
         submit(user, start(user, "fr", "topic", 201).get("id").asLong(), words(30), 200);
         assertThat(ladder(user, "fr").get("level").asString()).isEqualTo("A2");
         JsonNode next = start(user, "fr", "topic", 201);
@@ -144,11 +148,11 @@ class WritingPracticeApiTest extends WritingApiBase {
     @Test
     void freeWritingNeitherMovesTheLadderNorCountsTowardTheWritingLevel() throws Exception {
         for (int i = 0; i < 3; i++) {
-            graded(user, "free", clean(95));
+            graded(user, "free", clean(19));
         }
         assertThat(ladder(user, "fr").get("passed").asInt()).isZero();
         assertThat(api.get(user, "/api/levels?language=fr", 200).get("writing").get("evidence").asInt()).isZero();
-        graded(user, "topic", clean(95));
+        graded(user, "topic", clean(19));
         assertThat(api.get(user, "/api/levels?language=fr", 200).get("writing").get("evidence").asInt()).isEqualTo(1);
     }
 
@@ -173,19 +177,22 @@ class WritingPracticeApiTest extends WritingApiBase {
 
     @Test
     void aGradedTimedTestStaysReadableWithItsCorrections() throws Exception {
-        long old = oldTest(json.writeValueAsString(new Grade(70, "B1", List.of(new RubricScore("task", 4, "Good")),
+        long old = oldTest(json.writeValueAsString(new Grade(76, "B1", List.of(new RubricScore("task", 4, "Good"), new RubricScore("grammar", 3, ""),
+                new RubricScore("vocabulary", 4, ""), new RubricScore("coherence", 3, "")),
                 List.of(new Correction("je suis allé", "je suis allée", "Agreement")), "Texte corrigé.", "Good.",
                 null)));
         JsonNode test = api.get(user, "/api/writing/tests/" + old, 200);
         assertThat(test.get("status").asString()).isEqualTo("finished");
         assertThat(test.get("level").asString()).isEqualTo("B1");
+        assertThat(test.get("points").asInt()).isEqualTo(14);
+        assertThat(test.get("outOf").asInt()).isEqualTo(20);
         assertThat(test.get("grade").get("corrections").get(0).get("corrected").asString()).isEqualTo("je suis allée");
         assertThat(test.get("grade").get("correctedText").asString()).isEqualTo("Texte corrigé.");
     }
 
     @Test
     void historyListsBothKindsInTheLanguageNewestFirst() throws Exception {
-        long free = graded(user, "free", clean(80));
+        long free = graded(user, "free", clean(16));
         CLOCK.advance(Duration.ofSeconds(1));
         long topic = start(user, "fr", "topic", 201).get("id").asLong();
         start(user, "es", "free", 201);
@@ -193,7 +200,8 @@ class WritingPracticeApiTest extends WritingApiBase {
         assertThat(list).hasSize(2);
         assertThat(list.get(0).get("id").asLong()).isEqualTo(topic);
         assertThat(list.get(1).get("id").asLong()).isEqualTo(free);
-        assertThat(list.get(1).get("grade").get("score").asInt()).isEqualTo(80);
+        assertThat(list.get(1).get("points").asInt()).isEqualTo(12);
+        assertThat(list.get(1).get("outOf").asInt()).isEqualTo(15);
     }
 
     @Test
@@ -210,8 +218,8 @@ class WritingPracticeApiTest extends WritingApiBase {
                  "vocabulary": {"score": 5}, "coherence": {"score": 5}}}
                 """);
         JsonNode grade = submit(user, start(user, "fr", "free", 201).get("id").asLong(), words(30), 200).get("grade");
-        assertThat(grade.get("score").asInt()).isEqualTo(100);
         assertThat(grade.get("rubric").get(0).get("score").asInt()).isEqualTo(5);
+        assertThat(grade.get("score").asInt()).isEqualTo(100);
         assertThat(grade.path("level").isNull() || grade.path("level").isMissingNode()).isTrue();
     }
 
