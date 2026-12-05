@@ -1,7 +1,7 @@
 # B2 writing topics: "<level>|<skill>|<id>|<situation>".
-B2|argue|B2-01|Your city is considering banning cars from the centre. Write a short opinion for a local website: are you for or against it, and why? Give two arguments.
-B2|argue|B2-03|Some people think working from home is better than working in an office. Discuss one advantage and one disadvantage, then give your own view.
-B2|argue|B2-06|Should social media platforms be allowed for children under 13? Give your opinion with at least two reasons.
+B2|argue|B2-01|Your town wants to close its old swimming pool and build flats on the site. Write for a local website: give the arguments for and against, then say where you stand and why.
+B2|argue|B2-03|Some people stay in one career for life; others change career several times. Discuss the arguments on both sides, with examples, and reach a reasoned view.
+B2|argue|B2-06|Should young people do a year of community service after school? Present the arguments on both sides, with examples, and say where you stand.
 B2|argue|B2-argue-04|"Everyone should learn at least two foreign languages at school." Discuss the arguments for and against, then give your view.
 B2|argue|B2-argue-05|Is tourism a benefit or a threat for popular cities? Discuss both sides and reach a conclusion.
 B2|argue|B2-argue-06|Should voting be compulsory? Present the arguments on both sides and say where you stand.
@@ -17,7 +17,7 @@ B2|complaint|B2-complaint-05|An airline lost your luggage for five days. Complai
 B2|complaint|B2-complaint-06|A noisy bar opened below your flat. Write to the council complaining about the noise and its effect on residents.
 B2|complaint|B2-complaint-07|A course you paid for was badly organised and cancelled sessions without notice. Complain to the school and request compensation.
 B2|complaint|B2-complaint-08|A delivery company damaged your new furniture. Complain with details and explain why their offer is not acceptable.
-B2|complaint|B2-complaint-09|Your landlord is keeping your deposit without a valid reason. Write a formal complaint citing the condition of the flat.
+B2|complaint|B2-complaint-09|Your landlord is keeping your deposit without a valid reason. Write a formal complaint: the condition of the flat when you left, their reason, and what you will do if they don't pay.
 B2|complaint|B2-complaint-10|A restaurant served you food that made you ill. Complain about the experience and how the manager responded.
 B2|critique|B2-critique-01|Review a series you watched: the plot without spoilers, the acting, what works and what doesn't, and a justified verdict.
 B2|critique|B2-critique-02|Review a novel you read: its style, characters and themes, its weaknesses, and who it is really for.
@@ -29,13 +29,13 @@ B2|critique|B2-critique-07|Review a language-learning app or method you have use
 B2|critique|B2-critique-08|Review a play, concert or festival: the performance, the organisation, and the overall experience.
 B2|critique|B2-critique-09|Review a video game or board game: gameplay, design, replay value, and your verdict.
 B2|critique|B2-critique-10|Review your city's public transport as a user: reliability, comfort, price, and what should change.
-B2|hypothetical|B2-hypothetical-01|If you had been born in another country, how would your life be different? Imagine it in detail.
+B2|hypothetical|B2-hypothetical-01|If you had been born in another country, how would your life be different? Imagine your family, your work and your daily life.
 B2|hypothetical|B2-hypothetical-02|What would daily life be like without smartphones? Imagine work, relationships and free time.
 B2|hypothetical|B2-hypothetical-03|If you could change one decision in your past, which would it be, and how might your life be different now?
 B2|hypothetical|B2-hypothetical-04|If you were mayor of your town for a year, what would you change and what effects would you expect?
 B2|hypothetical|B2-hypothetical-05|What would happen if everyone worked only four days a week? Consider people, companies and cities.
 B2|hypothetical|B2-hypothetical-06|If you had won a large amount of money last year, what would you have done with it, and would you be happier?
-B2|hypothetical|B2-hypothetical-07|What would the world be like if the internet had never been invented?
+B2|hypothetical|B2-hypothetical-07|What would the world be like if the internet had never been invented? Imagine work, friendships and how we would get information.
 B2|hypothetical|B2-hypothetical-08|If you could live in any period of history, which would you choose and what would your life be like?
 B2|hypothetical|B2-hypothetical-09|If cars were banned in your city tomorrow, how would your life and your neighbourhood change?
 B2|hypothetical|B2-hypothetical-10|If you had studied something different, what would you be doing now? Imagine it and compare with your real path.
@@ -49,23 +49,23 @@ B2|causes|B2-causes-07|What causes food waste, and what are its consequences for
 B2|causes|B2-causes-08|Why are people reading fewer books? Explain the causes and what this changes.
 B2|causes|B2-causes-09|Why do some small shops close in town centres? Explain the causes and the effects on the community.
 B2|causes|B2-causes-10|What are the causes and consequences of people spending more time alone than in the past?
-B2|persuade|B2-02|Write to a company applying for a summer job. Say which job you want, what relevant experience you have, and why you would be a good fit.
+B2|persuade|B2-02|Persuade your landlord to let you keep a pet in the flat: explain why you would be a responsible tenant, anticipate their main objection, and answer it.
 B2|persuade|B2-persuade-02|Persuade your local council to build more cycle lanes, anticipating one objection and answering it.
-B2|persuade|B2-persuade-03|Persuade your manager to let you work from home two days a week. Anticipate their concerns.
-B2|persuade|B2-persuade-04|Persuade a friend who hates exercise to join you in a sport. Answer their likely excuses.
+B2|persuade|B2-persuade-03|Persuade your manager to let you change your working hours: what you propose, why it would help the team, and how you would answer their concerns.
+B2|persuade|B2-persuade-04|Persuade a friend who hates exercise to join you in a sport: why it would suit them, and an answer to each of their likely excuses.
 B2|persuade|B2-persuade-05|Persuade your neighbours to start a shared garden in your building. Address the costs and the work involved.
 B2|persuade|B2-persuade-06|Persuade your school or company to offer free language classes. Explain the benefits and answer the cost objection.
-B2|persuade|B2-persuade-07|Persuade a friend to visit your country rather than a more famous destination.
-B2|persuade|B2-persuade-08|Persuade readers of a local website to support a new library or sports centre.
+B2|persuade|B2-persuade-07|Persuade a friend to visit your country rather than a more famous destination: what they would gain, what it would cost, and an answer to their main doubt.
+B2|persuade|B2-persuade-08|Persuade readers of a local website to support a new library or sports centre: who it would help, what it would cost, and an answer to those who say it isn't needed.
 B2|persuade|B2-persuade-09|Write a cover letter persuading a company to give you an internship, even though you have little experience.
-B2|persuade|B2-persuade-10|Persuade your family to spend less time on screens in the evenings. Answer their objections.
-B2|narrative|B2-04|Describe a decision that changed your life. Explain the situation, what you decided, and what you learned from it.
+B2|persuade|B2-persuade-10|Persuade your family to spend less time on screens in the evenings: what you propose, why, and an answer to their objections.
+B2|narrative|B2-04|Tell the story of a secret you once kept: what had happened before, how you kept it, and what happened when it came out.
 B2|narrative|B2-narrative-02|Tell the story of a decision that changed your life: the situation before, what led you to decide, what happened next, and how you see it today.
 B2|narrative|B2-narrative-03|Tell the story of a journey that didn't go as planned, including what had happened before you left.
 B2|narrative|B2-narrative-04|Tell the story of how a friendship began, grew and changed over the years.
-B2|narrative|B2-narrative-05|Write a short story that starts with: "I had never seen her so angry."
+B2|narrative|B2-narrative-05|Write a short story that starts with: "I had never seen her so angry." Show what had happened before, what happened next, and how it ended.
 B2|narrative|B2-narrative-06|Tell the story of a family event (a wedding, a reunion, a move) from the preparations to what happened after.
-B2|narrative|B2-narrative-07|Write a short story that ends with: "...and that's when I realised I had been wrong all along."
+B2|narrative|B2-narrative-07|Write a short story that ends with: "...and that's when I realised I had been wrong all along." Show what you had believed, the events that changed it, and the moment you understood.
 B2|narrative|B2-narrative-08|Tell the story of the most difficult week of your life and how you got through it.
 B2|narrative|B2-narrative-09|Tell the story of a place that matters to you: what happened there over time.
 B2|narrative|B2-narrative-10|Tell the story of a time you had to start again from zero (a new country, job or school).

@@ -150,6 +150,32 @@ class WritingPracticeApiTest extends WritingApiBase {
     }
 
     @Test
+    void theResultSaysWhetherATopicPieceCountsAndWhyNot() throws Exception {
+        AI.reply(clean(16));
+        JsonNode pass = submit(user, start(user, "fr", "topic", 201).get("id").asLong(), words(60), 200);
+        assertThat(pass.get("passed").asBoolean()).isTrue();
+        assertThat(pass.get("passReasons")).isEmpty();
+        AI.reply("""
+                {"level": "A1", "rubric": {"task": {"score": 5}, "grammar": {"score": 2}, "vocabulary": {"score": 4},
+                 "coherence": {"score": 5}}, "corrections": [], "correctedText": "x", "summary": "s"}
+                """);
+        JsonNode weak = submit(user, start(user, "fr", "topic", 201).get("id").asLong(), words(60), 200);
+        assertThat(weak.get("points").asInt()).isEqualTo(16);
+        assertThat(weak.get("passed").asBoolean()).isFalse();
+        assertThat(weak.get("passReasons").get(0).asString()).isEqualTo("grammar needs at least 3 / 5");
+        JsonNode skills = ladder(user, "fr").get("skills");
+        assertThat(skills.get(0).get("passed").asInt() + skills.get(1).get("passed").asInt()).isEqualTo(1);
+    }
+
+    @Test
+    void freeWritingHasNoPassLine() throws Exception {
+        AI.reply(clean(15));
+        JsonNode free = submit(user, start(user, "fr", "free", 201).get("id").asLong(), words(30), 200);
+        assertThat(free.has("passed")).isFalse();
+        assertThat(free.has("passReasons")).isFalse();
+    }
+
+    @Test
     void everyFifthTopicAtALevelIsAReviewThatDoesNotCountForIt() throws Exception {
         for (int i = 0; i < 16; i++) {
             graded(user, "topic", clean(15));

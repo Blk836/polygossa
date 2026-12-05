@@ -12,7 +12,7 @@ A1|introduce|A1-introduce-10|Write a short message to your new neighbour: say wh
 A1|person|A1-05|Describe a member of your family. Say who they are, what they look like, and what they like doing.
 A1|person|A1-person-02|Describe your best friend: what they look like, what they are like, and what you do together.
 A1|person|A1-person-03|Describe your family: who is in it, their ages and jobs, and one thing about each person.
-A1|person|A1-person-04|Describe your favourite teacher from school: what they looked like, what they were like, and what they taught.
+A1|person|A1-person-04|Describe your language teacher or your boss: what they look like, what they are like, and what they teach or do.
 A1|person|A1-person-05|Describe a colleague or classmate: their name, age, appearance, clothes today, and character.
 A1|person|A1-person-06|Describe a famous person you like: their appearance, their job, and two words that describe their character.
 A1|person|A1-person-07|You are meeting someone at the station who has never seen you. Describe yourself: height, hair, eyes, and what you will wear.
@@ -20,7 +20,7 @@ A1|person|A1-person-08|Describe your neighbour: what they look like, what they d
 A1|person|A1-person-09|Describe a child you know: their age, appearance, what they like to play, and what they are like.
 A1|person|A1-person-10|Describe your partner, a sibling or a close friend: three things about their appearance and three about their character.
 A1|place|A1-03|Describe your room. Say what furniture is in it, what colour the walls are, and what you like about it.
-A1|place|A1-04|Write a postcard from a holiday. Say where you are, what the weather is like, and one thing you saw.
+A1|place|A1-04|Write a postcard from a holiday. Say where you are, what the weather is like, and what there is to see and do.
 A1|place|A1-place-03|Describe your street or neighbourhood: the buildings and shops there are, and what you like about it.
 A1|place|A1-place-04|Describe your kitchen: what is in it, where things are, and what you cook there.
 A1|place|A1-place-05|Describe your town or city: is it big or small, what is there to see, and what you can do there.
@@ -34,7 +34,7 @@ A1|routine|A1-routine-02|Describe your weekend routine: what you do on Saturday 
 A1|routine|A1-routine-03|Describe what you eat in a normal day: breakfast, lunch and dinner, and at what time.
 A1|routine|A1-routine-04|Describe your morning, from when you wake up until you leave home, with times.
 A1|routine|A1-routine-05|Say how often you do these things and when: sport, cooking, shopping, calling your family.
-A1|routine|A1-routine-06|Describe a normal working or school day for someone in your family.
+A1|routine|A1-routine-06|Describe a normal working or school day for someone in your family: when they get up, what they do, and when they come home.
 A1|routine|A1-routine-07|Describe what you usually do in the evening after work or school, and when you go to bed.
 A1|routine|A1-routine-08|Describe how you travel each day: from where to where, by what transport, and how long it takes.
 A1|routine|A1-routine-09|Describe your routine on holiday: when you get up, what you do in the day, and what you eat.
@@ -49,7 +49,7 @@ A1|likes|A1-likes-07|Write about colours and clothes: what you like to wear, you
 A1|likes|A1-likes-08|Write about drinks: what you drink in the morning, at lunch and in the evening, and what you prefer.
 A1|likes|A1-likes-09|Write about your favourite day of the week and why you like it more than the others.
 A1|likes|A1-likes-10|Write about places for a holiday: do you prefer the beach, the mountains or a city, and why.
-A1|messages|A1-02|Write a short message to a friend about your day today. Say what you ate and what you did after work or school.
+A1|messages|A1-02|Write a short message to a friend about today: where you are now, what you are doing, and what you are going to do this evening.
 A1|messages|A1-06|Write a shopping list note to a flatmate. Ask them to buy three things and say why you need each one.
 A1|messages|A1-messages-03|Leave a note for your flatmate: you are out until 8, ask them to buy bread and milk, and thank them.
 A1|messages|A1-messages-04|Send a message to a friend: you are late, say where you are, when you will arrive, and say sorry.

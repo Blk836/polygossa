@@ -7,14 +7,13 @@ import java.util.Objects;
 
 public final class WritingLadder {
 
-    public static final int PASS_POINTS = 15;
     public static final int PASSES_PER_SKILL = 2;
     public static final int REVIEW_EVERY = 5;
 
-    public record Piece(String promptId, String level, Integer points, boolean review) {
+    public record Piece(String promptId, String level, Boolean pass, boolean review) {
 
         boolean passed() {
-            return points != null && points >= PASS_POINTS;
+            return Boolean.TRUE.equals(pass);
         }
     }
 
@@ -110,7 +109,7 @@ public final class WritingLadder {
     private static boolean needsRevisit(PromptBank bank, List<Piece> done, PromptBank.Skill skill) {
         Piece last = null;
         for (Piece p : done) {
-            if (p.review() && p.points() != null && in(bank, p, skill)) {
+            if (p.review() && p.pass() != null && in(bank, p, skill)) {
                 last = p;
             }
         }

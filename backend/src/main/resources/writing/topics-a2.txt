@@ -57,7 +57,7 @@ A2|directions|A2-directions-05|Explain how to use your washing machine or coffee
 A2|directions|A2-directions-06|Explain to a tourist how to go from the train station to the town centre and what to see on the way.
 A2|directions|A2-directions-07|Your neighbour is feeding your cat. Explain what to do each day: food, water, and the cat's habits.
 A2|directions|A2-directions-08|Explain to a friend how to buy a ticket and take the metro or bus in your city.
-A2|directions|A2-directions-09|Explain how to play a simple game or sport you know.
+A2|directions|A2-directions-09|Explain how to play a simple game or sport you know: what you need, the rules, and how you win.
 A2|directions|A2-directions-10|Explain to a visitor how to get to your favourite restaurant from your home and what to order.
 A2|request|A2-03|Write an email to a hotel. Ask if they have a room for two nights next month, the price, and whether breakfast is included.
 A2|request|A2-06|You missed a class. Write a message to your teacher explaining why, and ask what you need to do to catch up.

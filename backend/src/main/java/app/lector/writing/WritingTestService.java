@@ -69,7 +69,7 @@ public class WritingTestService {
                 .stream().map(t -> {
                     Grade grade = views.grade(t);
                     return new WritingLadder.Piece(t.getPromptId(), t.getLevel(),
-                            grade == null ? null : WritingGrader.points(grade), t.isReview());
+                            grade == null ? null : WritingPass.judge(t.getLevel(), grade).passed(), t.isReview());
                 }).toList();
     }
 
@@ -81,7 +81,8 @@ public class WritingTestService {
                     Grade grade = views.grade(t);
                     return new WritingTopicMap.Entry(t.getId(), t.getPromptId(), t.getLevel(),
                             grade == null ? null : WritingGrader.points(grade),
-                            grade == null ? null : WritingGrader.outOf(grade), t.isReview());
+                            grade == null ? null : WritingGrader.outOf(grade),
+                            grade == null ? null : WritingPass.judge(t.getLevel(), grade).passed(), t.isReview());
                 }).toList());
     }
 
@@ -148,7 +149,8 @@ public class WritingTestService {
             Grade grade = allowance.call(piece.getUser(), () -> grader.grade(new WritingGrader.Submission(
                     piece.getLanguage(), piece.getLevel(), piece.getSituation(), piece.getMinimum(), unit,
                     piece.getWordCount(), piece.getContent(), skill.map(PromptBank.Skill::name).orElse(null),
-                    skill.map(PromptBank.Skill::check).orElse(null))));
+                    skill.map(PromptBank.Skill::check).orElse(null),
+                    skill.map(PromptBank.Skill::structure).orElse(null))));
             piece.graded(views.write(grade), grader.model(), WritingGrader.PROMPT_VERSION);
             if (piece.getKind() != WritingKind.TEST) {
                 int mistakes = grade.corrections().size();

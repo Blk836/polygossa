@@ -36,7 +36,7 @@ export function StartPanel({ language, history, ladder, onStarted }: {
       <section aria-labelledby="todays-topic" className="rounded-xl border border-line bg-card p-5">
         <h2 id="todays-topic" className="text-xs font-semibold tracking-wide text-rubric uppercase">Today&apos;s topic</h2>
         {ladder && <LadderProgress ladder={ladder} />}
-        <p className="mt-3 text-sm text-muted">Each level has its writing skills. Score 15/20 twice in every one to move up.</p>
+        <p className="mt-3 text-sm text-muted">Each level has its writing skills. Score 15/20, with at least 3 in every part and writing at the topic&apos;s level, twice in every skill to move up.</p>
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <Button onClick={() => void start("topic")} disabled={busy !== null}>{topicLabel}</Button>
           <LinkButton href="/writing/topics" variant="secondary">See all topics</LinkButton>

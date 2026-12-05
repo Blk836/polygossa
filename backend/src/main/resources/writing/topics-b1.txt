@@ -13,12 +13,12 @@ B1|opinion|B1-opinion-01|Is it better to live in a city or in the countryside? G
 B1|opinion|B1-opinion-02|Is social media good or bad for friendships? Explain your view with reasons and examples.
 B1|opinion|B1-opinion-03|Should children have a mobile phone before they are twelve? Give your opinion and justify it.
 B1|opinion|B1-opinion-04|Is it better to travel alone or with friends? Explain what you think and why.
-B1|opinion|B1-opinion-05|Should everyone learn to cook at school? Give your opinion with reasons.
-B1|opinion|B1-opinion-06|Are books better than films? Explain your view with examples of a story you know in both forms.
+B1|opinion|B1-opinion-05|Should everyone learn to cook at school? Give your opinion, two reasons and an example.
+B1|opinion|B1-opinion-06|Are books better than films? Explain your view, with examples of a story you know in both forms.
 B1|opinion|B1-opinion-07|Is it important to have a job you love, or is a good salary more important? Justify your opinion.
 B1|opinion|B1-opinion-08|Should shops be open on Sundays? Give your opinion and two reasons.
 B1|opinion|B1-opinion-09|Is it a good idea to take a year off between school and work or university? Explain your view.
-B1|opinion|B1-opinion-10|Do people work too much today? Give your opinion with examples from your life or people you know.
+B1|opinion|B1-opinion-10|Do people work too much today? Give your opinion, your reasons, and examples from your life or people you know.
 B1|formal|B1-formal-01|Write to a course organiser asking about an evening class: content, level, price, schedule, and whether there is a certificate.
 B1|formal|B1-formal-02|Write to a company to ask about a job advertisement: what the job involves, the hours, and how to apply.
 B1|formal|B1-formal-03|Write to your city council asking for information about recycling: what goes where, collection days, and big items.
@@ -42,9 +42,9 @@ B1|problem|B1-problem-10|Your internet connection keeps cutting out. Write to yo
 B1|advice|B1-03|A friend wants to visit your city for a weekend. Recommend two places to visit and one thing to eat, and explain why.
 B1|advice|B1-advice-02|A friend wants to learn a language but has little time. Give practical advice and explain why each tip works.
 B1|advice|B1-advice-03|A friend wants to get fit but hates the gym. Suggest three alternatives and explain why each could work for them.
-B1|advice|B1-advice-04|A younger relative is about to start their first job. Give them advice about the first weeks.
+B1|advice|B1-advice-04|A younger relative is about to start their first job. Give them advice about the first weeks: colleagues, mistakes and asking for help.
 B1|advice|B1-advice-05|A friend can't sleep well. Give them advice about their evening habits and explain why each change helps.
-B1|advice|B1-advice-06|A friend wants to save money. Suggest practical ways to spend less each month.
+B1|advice|B1-advice-06|A friend wants to save money. Suggest practical ways to spend less each month, and explain why each one works.
 B1|advice|B1-advice-07|A colleague is moving to your country. Give them advice about daily life: housing, transport, and making friends.
 B1|advice|B1-advice-08|A friend is nervous about a job interview. Give advice on how to prepare and what to do on the day.
 B1|advice|B1-advice-09|A friend spends too much time on their phone. Suggest ways to use it less and explain the benefits.
@@ -70,11 +70,11 @@ B1|review|B1-review-08|Review a museum or exhibition: what you saw, what was int
 B1|review|B1-review-09|Review a course or class you took: the teacher, the content, the organisation, and what you learned.
 B1|review|B1-review-10|Review a city you visited for a travel blog: what to see, where to eat, and what to avoid.
 B1|reported|B1-reported-01|A friend told you some big news. Write to another friend telling them what your friend said and how they feel about it.
-B1|reported|B1-reported-02|Your manager explained some changes at work. Write to a colleague who was absent telling them what the manager said.
+B1|reported|B1-reported-02|Your manager explained some changes at work. Write to a colleague who was absent: what the manager said, what they asked the team to do, and when.
 B1|reported|B1-reported-03|You had a conversation with your doctor. Tell a family member what the doctor asked you and what they advised.
 B1|reported|B1-reported-04|A neighbour complained to you about something. Tell your flatmate what they said and what they asked you to do.
-B1|reported|B1-reported-05|Your teacher gave the class instructions for a project. Tell a classmate who missed it what the teacher said.
-B1|reported|B1-reported-06|You interviewed a grandparent about their youth. Report what they told you about their life.
+B1|reported|B1-reported-05|Your teacher gave the class instructions for a project. Tell a classmate who missed it what the teacher said, what they asked for, and the deadline.
+B1|reported|B1-reported-06|You interviewed a grandparent about their youth. Report what you asked, what they told you about their life, and what surprised you.
 B1|reported|B1-reported-07|A friend asked you several questions about your new job. Tell another friend what they asked and what you answered.
 B1|reported|B1-reported-08|You heard an interesting interview on the radio. Report what the person said and what you think about it.
 B1|reported|B1-reported-09|Your landlord called about the flat. Tell your flatmate what the landlord said and what they want you to do.
