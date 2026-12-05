@@ -29,7 +29,7 @@ final class WritingPrompts {
                 + "span that shows the error (a few words); \"corrected\" replaces exactly that span. Correct but "
                 + "unnatural phrasing goes in \"tips\" (at most " + WritingGrader.MAX_TIPS + "), never in corrections. "
                 + "Comments and explanations in English, one short sentence each. Reply with JSON: "
-                + "{\"score\": 0-100, \"level\": CEFR level the writing shows, \"rubric\": {" + rubric + "}, "
+                + "{\"level\": CEFR level the writing shows, \"rubric\": {" + rubric + "}, "
                 + "\"corrections\": [{\"original\": string, \"corrected\": string, \"explanation\": string}], "
                 + "\"tips\": [{\"original\": string, \"better\": string, \"explanation\": string}], "
                 + "\"correctedText\": the whole text with every correction applied, \"summary\": string "

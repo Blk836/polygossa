@@ -44,6 +44,8 @@ export interface WritingPiece {
   wordCount?: number;
   submittedAt?: string;
   grade?: WritingGrade;
+  points?: number;
+  outOf?: number;
   gradeError?: string;
   gradeModel?: string;
   gradePromptVersion?: string;

@@ -16,7 +16,7 @@ public class WritingGrader {
     public static final List<String> CRITERIA = List.of("task", "grammar", "vocabulary", "coherence");
     public static final List<String> FREE_CRITERIA = List.of("grammar", "vocabulary", "coherence");
 
-    public static final String PROMPT_VERSION = "2026-12-05";
+    public static final String PROMPT_VERSION = "2026-12-05.2";
 
     static final int MAX_CORRECTIONS = 15;
     static final int MAX_TIPS = 3;
@@ -29,12 +29,7 @@ public class WritingGrader {
     public record Tip(String original, String better, String explanation) {}
 
     public record Grade(int score, String level, List<RubricScore> rubric, List<Correction> corrections,
-                        String correctedText, String summary, List<Tip> tips) {
-
-        public Grade withScore(int newScore) {
-            return new Grade(newScore, level, rubric, corrections, correctedText, summary, tips);
-        }
-    }
+                        String correctedText, String summary, List<Tip> tips) {}
 
     public record Submission(Language language, String level, String situation, int minimum, String unit, int count,
                              String content) {
@@ -72,6 +67,14 @@ public class WritingGrader {
         return parseCheck(r, rewrites.stream().map(Rewrite::index).toList());
     }
 
+    public static int points(Grade grade) {
+        return grade.rubric().stream().mapToInt(RubricScore::score).sum();
+    }
+
+    public static int outOf(Grade grade) {
+        return 5 * grade.rubric().size();
+    }
+
     static Grade parse(JsonNode r, String original) {
         return parse(r, original, CRITERIA);
     }
@@ -85,8 +88,7 @@ public class WritingGrader {
             sum += score;
             rubric.add(new RubricScore(c, score, node.path("comment").asString("")));
         }
-        int fromRubric = Math.round(sum * 100f / (5 * criteria.size()));
-        int score = r.path("score").isNumber() ? clamp(r.path("score").asInt(), 0, 100) : fromRubric;
+        int score = Math.round(sum * 100f / (5 * criteria.size()));
         return new Grade(score, level(r.path("level")), rubric, corrections(r.path("corrections")),
                 r.path("correctedText").asString(original), r.path("summary").asString(""), tips(r.path("tips")));
     }

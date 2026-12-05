@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { countWriting, highlightParts, historyLabel, ladderText, scoreBand, scoreBreakdown } from "./writing";
+import type { RubricScore } from "./types";
 
 describe("countWriting (mirrors the server's WritingRules.count)", () => {
   it("counts runs of letters and digits as words", () => {
@@ -32,7 +33,7 @@ describe("scoreBand", () => {
 
 describe("scoreBreakdown", () => {
   it("names each criterion's score in the sum", () => {
-    const rubric = [
+    const rubric: RubricScore[] = [
       { criterion: "task", score: 4, comment: "" },
       { criterion: "grammar", score: 3, comment: "" },
       { criterion: "vocabulary", score: 4, comment: "" },
