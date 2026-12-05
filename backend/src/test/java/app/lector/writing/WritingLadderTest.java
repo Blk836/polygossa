@@ -177,7 +177,10 @@ class WritingLadderTest {
         Position p = WritingLadder.position(bank, done);
         assertThat(p.level()).isEqualTo("C1");
         assertThat(p.top()).isTrue();
-        assertThat(WritingLadder.next(bank, done).prompt().level()).isEqualTo("C1");
+        review("B2", "argue", 18);
+        WritingLadder.Next next = WritingLadder.next(bank, done);
+        assertThat(next.review()).isFalse();
+        assertThat(next.prompt().level()).isEqualTo("C1");
     }
 
     @Test

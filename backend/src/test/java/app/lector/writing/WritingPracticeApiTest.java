@@ -32,8 +32,7 @@ class WritingPracticeApiTest extends WritingApiBase {
     JdbcTemplate jdbc;
 
     private static String situation(String id) {
-        return PromptBank.load().forLevel(id.substring(0, 2)).stream().filter(p -> p.id().equals(id)).findFirst()
-                .orElseThrow().situation();
+        return PromptBank.load().prompt(id).orElseThrow().situation();
     }
 
     @Test

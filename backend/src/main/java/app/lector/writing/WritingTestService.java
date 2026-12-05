@@ -53,21 +53,23 @@ public class WritingTestService {
         if (kind == WritingKind.FREE) {
             return views.dto(tests.save(WritingTest.free(user, language, WritingRules.freeMinimum(language), now)));
         }
-        PromptBank.Prompt topic = WritingLadder.next(bank, ladderPieces(user, language));
+        WritingLadder.Next next = WritingLadder.next(bank, ladderPieces(user, language));
+        PromptBank.Prompt topic = next.prompt();
         return views.dto(tests.save(WritingTest.topic(user, language, topic,
-                WritingRules.minimum(topic.level(), language), now)));
+                WritingRules.minimum(topic.level(), language), now, next.review())));
     }
 
     @Transactional(readOnly = true)
     public WritingLadder.Position ladder(User user, Language language) {
-        return WritingLadder.position(ladderPieces(user, language));
+        return WritingLadder.position(bank, ladderPieces(user, language));
     }
 
     private List<WritingLadder.Piece> ladderPieces(User user, Language language) {
         return tests.findByUserIdAndLanguageAndKindOrderByStartedAtAscIdAsc(user.getId(), language, WritingKind.TOPIC)
                 .stream().map(t -> {
                     Grade grade = views.grade(t);
-                    return new WritingLadder.Piece(t.getLevel(), t.getPromptId(), grade == null ? null : WritingGrader.points(grade));
+                    return new WritingLadder.Piece(t.getPromptId(), t.getLevel(),
+                            grade == null ? null : WritingGrader.points(grade), t.isReview());
                 }).toList();
     }
 
@@ -129,10 +131,12 @@ public class WritingTestService {
 
     private void tryGrade(WritingTest piece) {
         String unit = WritingRules.unit(piece.getLanguage());
+        var skill = bank.prompt(piece.getPromptId()).flatMap(t -> bank.skill(t.level(), t.skill()));
         try {
             Grade grade = allowance.call(piece.getUser(), () -> grader.grade(new WritingGrader.Submission(
                     piece.getLanguage(), piece.getLevel(), piece.getSituation(), piece.getMinimum(), unit,
-                    piece.getWordCount(), piece.getContent())));
+                    piece.getWordCount(), piece.getContent(), skill.map(PromptBank.Skill::name).orElse(null),
+                    skill.map(PromptBank.Skill::check).orElse(null))));
             piece.graded(views.write(grade), grader.model(), WritingGrader.PROMPT_VERSION);
             if (piece.getKind() != WritingKind.TEST) {
                 int mistakes = grade.corrections().size();

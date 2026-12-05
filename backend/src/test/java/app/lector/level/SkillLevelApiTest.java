@@ -112,7 +112,7 @@ class SkillLevelApiTest {
     }
 
     private WritingTest writingTest(User u, Language language, Instant startedAt) {
-        return WritingTest.topic(u, language, new PromptBank.Prompt("B1-01", "A situation"), 60, startedAt);
+        return WritingTest.topic(u, language, new PromptBank.Prompt("B1-01", "B1", "opinion", "A situation"), 60, startedAt);
     }
 
     private void graded(Language language, String level, Instant at) {

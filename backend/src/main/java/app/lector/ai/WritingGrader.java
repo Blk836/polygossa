@@ -16,7 +16,7 @@ public class WritingGrader {
     public static final List<String> CRITERIA = List.of("task", "grammar", "vocabulary", "coherence");
     public static final List<String> FREE_CRITERIA = List.of("grammar", "vocabulary", "coherence");
 
-    public static final String PROMPT_VERSION = "2026-12-05.2";
+    public static final String PROMPT_VERSION = "2026-12-05.3";
 
     static final int MAX_CORRECTIONS = 15;
     static final int MAX_TIPS = 3;
@@ -32,7 +32,7 @@ public class WritingGrader {
                         String correctedText, String summary, List<Tip> tips) {}
 
     public record Submission(Language language, String level, String situation, int minimum, String unit, int count,
-                             String content) {
+                             String content, String skill, String skillCheck) {
 
         boolean free() {
             return situation == null;

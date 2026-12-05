@@ -11,7 +11,7 @@ public final class WritingRules {
     private static final int FREE_MINIMUM_WORDS = 3;
 
     private static final Map<String, Integer> MIN_WORDS = Map.of(
-            "A1", 25, "A2", 40, "B1", 60, "B2", 80, "C1", 100, "C2", 120);
+            "A1", 50, "A2", 80, "B1", 160, "B2", 250, "C1", 250, "C2", 250);
     private static final Pattern WORD = Pattern.compile("[\\p{L}\\p{M}\\p{N}]+");
     private static final Pattern CHARACTER = Pattern.compile("[\\p{L}\\p{N}]");
 

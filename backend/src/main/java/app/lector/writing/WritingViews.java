@@ -20,14 +20,15 @@ public class WritingViews {
     public static final int REVEAL_AFTER = 3;
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
-    public record PieceDto(Long id, String kind, Language language, String level, String prompt, int minWords,
+    public record PieceDto(Long id, String kind, Language language, String level, String prompt, String skill,
+                           Boolean review, int minWords,
                            String unit, Instant startedAt, String status, String content, Integer wordCount,
                            Instant submittedAt, Grade grade, Integer points, Integer outOf, String gradeError,
                            String gradeModel,
                            String gradePromptVersion, List<FixDto> fixes, Integer correctionsLeft, String checkError) {
 
         PieceDto withCheckError(String error) {
-            return new PieceDto(id, kind, language, level, prompt, minWords, unit, startedAt, status, content,
+            return new PieceDto(id, kind, language, level, prompt, skill, review, minWords, unit, startedAt, status, content,
                     wordCount, submittedAt, grade, points, outOf, gradeError, gradeModel, gradePromptVersion, fixes,
                     correctionsLeft, error);
         }
@@ -48,6 +49,7 @@ public class WritingViews {
     }
 
     private final ObjectMapper json;
+    private final PromptBank bank = PromptBank.load();
 
     public WritingViews(ObjectMapper json) {
         this.json = json;
@@ -61,6 +63,11 @@ public class WritingViews {
             return "ungraded";
         }
         return t.getKind() != WritingKind.TEST && t.getFinishedAt() == null ? "correcting" : "finished";
+    }
+
+    private String skillName(WritingTest t) {
+        return bank.prompt(t.getPromptId()).flatMap(p -> bank.skill(p.level(), p.skill()))
+                .map(PromptBank.Skill::name).orElse(null);
     }
 
     public Grade grade(WritingTest t) {
@@ -83,7 +90,7 @@ public class WritingViews {
         boolean correcting = "correcting".equals(status);
         boolean submitted = t.getSubmittedAt() != null;
         return new PieceDto(t.getId(), t.getKind().name().toLowerCase(Locale.ROOT), t.getLanguage(), t.getLevel(),
-                t.getSituation(), t.getMinimum(), WritingRules.unit(t.getLanguage()), t.getStartedAt(), status,
+                t.getSituation(), skillName(t), t.getKind() == WritingKind.TOPIC ? t.isReview() : null, t.getMinimum(), WritingRules.unit(t.getLanguage()), t.getStartedAt(), status,
                 t.getContent(), submitted ? t.getWordCount() : null, t.getSubmittedAt(),
                 correcting ? hidden(grade, fixes) : grade, grade == null ? null : WritingGrader.points(grade),
                 grade == null ? null : WritingGrader.outOf(grade), grade == null ? t.getGradeError() : null,
