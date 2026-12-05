@@ -1,3 +1,4 @@
+import type { RubricScore } from "./types";
 import type { WritingLadder, WritingPiece } from "./writing-types";
 
 const WORD = /[\p{L}\p{M}\p{N}]+/gu;
@@ -8,12 +9,19 @@ export function countWriting(text: string, language: string): number {
   return text.match(pattern)?.length ?? 0;
 }
 
-export function scoreBand(score: number): string {
-  if (score >= 85) return "Excellent";
-  if (score >= 70) return "Strong";
-  if (score >= 55) return "Good";
-  if (score >= 40) return "Developing";
+export function scoreBand(points: number, outOf: number): string {
+  const share = points / outOf;
+  if (share >= 0.85) return "Excellent";
+  if (share >= 0.7) return "Strong";
+  if (share >= 0.55) return "Good";
+  if (share >= 0.4) return "Developing";
   return "Keep practising";
+}
+
+const CRITERION_NAMES: Record<string, string> = { task: "Task", grammar: "Grammar", vocabulary: "Vocabulary", coherence: "Coherence" };
+
+export function scoreBreakdown(rubric: RubricScore[]): string {
+  return rubric.map((r) => `${CRITERION_NAMES[r.criterion] ?? r.criterion} ${r.score}`).join(" + ");
 }
 
 export type TextPart = { text: string; mistake?: number };

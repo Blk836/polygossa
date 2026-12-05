@@ -67,7 +67,7 @@ public class WritingTestService {
         return tests.findByUserIdAndLanguageAndKindOrderByStartedAtAscIdAsc(user.getId(), language, WritingKind.TOPIC)
                 .stream().map(t -> {
                     Grade grade = views.grade(t);
-                    return new WritingLadder.Piece(t.getLevel(), t.getPromptId(), grade == null ? null : grade.score());
+                    return new WritingLadder.Piece(t.getLevel(), t.getPromptId(), grade == null ? null : WritingGrader.points(grade));
                 }).toList();
     }
 
@@ -133,11 +133,9 @@ public class WritingTestService {
             Grade grade = allowance.call(piece.getUser(), () -> grader.grade(new WritingGrader.Submission(
                     piece.getLanguage(), piece.getLevel(), piece.getSituation(), piece.getMinimum(), unit,
                     piece.getWordCount(), piece.getContent())));
-            Grade capped = grade.withScore(
-                    WritingRules.capForLength(grade.score(), piece.getWordCount(), piece.getMinimum()));
-            piece.graded(views.write(capped), grader.model(), WritingGrader.PROMPT_VERSION);
+            piece.graded(views.write(grade), grader.model(), WritingGrader.PROMPT_VERSION);
             if (piece.getKind() != WritingKind.TEST) {
-                int mistakes = capped.corrections().size();
+                int mistakes = grade.corrections().size();
                 piece.corrected(views.write(Collections.nCopies(mistakes, Fix.none())),
                         mistakes == 0 ? clock.instant() : null);
             }

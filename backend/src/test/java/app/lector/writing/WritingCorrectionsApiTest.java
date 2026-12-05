@@ -124,7 +124,7 @@ class WritingCorrectionsApiTest extends WritingApiBase {
 
     @Test
     void aPieceWithNoMistakesIsFinishedStraightAway() throws Exception {
-        long id = graded(user, "free", clean(90));
+        long id = graded(user, "free", clean(18));
         JsonNode piece = api.get(user, "/api/writing/tests/" + id, 200);
         assertThat(piece.get("status").asString()).isEqualTo("finished");
         assertThat(piece.get("grade").get("correctedText").asString()).isEqualTo("Parfait.");
@@ -161,7 +161,7 @@ class WritingCorrectionsApiTest extends WritingApiBase {
     void fixesNeedAPieceThatIsWaitingForThem() throws Exception {
         long draftId = start(user, "fr", "free", 201).get("id").asLong();
         fixes(user, draftId, Map.of(0, "x"), 409);
-        long done = graded(user, "topic", clean(90));
+        long done = graded(user, "topic", clean(18));
         fixes(user, done, Map.of(0, "x"), 409);
     }
 
