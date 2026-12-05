@@ -5,14 +5,18 @@ import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
-import java.util.Random;
-import java.util.Set;
 import org.springframework.core.io.ClassPathResource;
 
 public final class PromptBank {
 
-    public record Prompt(String id, String situation) {}
+    public record Prompt(String id, String situation) {
+
+        public String level() {
+            return id.substring(0, 2);
+        }
+    }
 
     private final List<Prompt> prompts;
 
@@ -36,13 +40,7 @@ public final class PromptBank {
     }
 
     public List<Prompt> forLevel(String level) {
-        return prompts.stream().filter(p -> p.id().startsWith(level + "-")).toList();
-    }
-
-    public Prompt pick(String level, Set<String> recent, Random random) {
-        List<Prompt> all = forLevel(level);
-        List<Prompt> fresh = all.stream().filter(p -> !recent.contains(p.id())).toList();
-        List<Prompt> from = fresh.isEmpty() ? all : fresh;
-        return from.get(random.nextInt(from.size()));
+        return prompts.stream().filter(p -> p.id().startsWith(level + "-"))
+                .sorted(Comparator.comparing(Prompt::id)).toList();
     }
 }

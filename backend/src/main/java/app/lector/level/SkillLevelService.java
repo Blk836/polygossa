@@ -9,6 +9,7 @@ import app.lector.token.Language;
 import app.lector.user.User;
 import app.lector.vocab.VocabularyRepository;
 import app.lector.vocab.WordStatus;
+import app.lector.writing.WritingKind;
 import app.lector.writing.WritingTest;
 import app.lector.writing.WritingTestRepository;
 import com.fasterxml.jackson.annotation.JsonInclude;
@@ -52,7 +53,8 @@ public class SkillLevelService {
             (media ? listened : read).merge(t.getLevel(), 1, Integer::sum);
         }
         List<String> graded = writingTests
-                .findTop20ByUserIdAndLanguageAndGradeJsonIsNotNullOrderBySubmittedAtDesc(user.getId(), language)
+                .findTop20ByUserIdAndLanguageAndKindNotAndGradeJsonIsNotNullOrderBySubmittedAtDesc(user.getId(), language,
+                        WritingKind.FREE)
                 .stream().map(this::gradedLevel).toList();
         Skill reading = SkillLevels.reading(language, known, read);
         Skill listening = SkillLevels.listening(language, known, listened);

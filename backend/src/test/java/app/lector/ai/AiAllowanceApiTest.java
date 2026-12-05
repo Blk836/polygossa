@@ -144,7 +144,7 @@ class AiAllowanceApiTest {
 
     @Test
     void aWritingTestHandedInOverTheLimitIsSavedUngraded() throws Exception {
-        long id = api.post(user, "/api/writing/tests", "{\"language\":\"es\",\"level\":\"A1\"}", 201).get("id").asLong();
+        long id = api.post(user, "/api/writing/tests", "{\"language\":\"es\",\"kind\":\"topic\"}", 201).get("id").asLong();
         useAllowance(user);
         int sent = AI.requests().size();
         JsonNode saved = api.post(user, "/api/writing/tests/" + id + "/submit",
@@ -157,7 +157,7 @@ class AiAllowanceApiTest {
         CLOCK.advance(Duration.ofDays(1));
         AI.reply("{\"score\": 70, \"level\": \"A1\"}");
         JsonNode graded = api.post(user, "/api/writing/tests/" + id + "/grade", "{}", 200);
-        assertThat(graded.get("status").asString()).isEqualTo("graded");
+        assertThat(graded.get("status").asString()).isEqualTo("finished");
     }
 
     @Test
@@ -198,7 +198,7 @@ class AiAllowanceApiTest {
     @Test
     void theFreePlanIsAskedToUpgradeBeforeTheAllowanceIsConsidered() throws Exception {
         String free = api.signup();
-        api.post(free, "/api/writing/tests", "{\"language\":\"es\",\"level\":\"A1\"}", 402);
+        api.post(free, "/api/writing/tests", "{\"language\":\"es\",\"kind\":\"topic\"}", 402);
         translate(free, 402);
         assertThat(AI.requests()).isEmpty();
     }

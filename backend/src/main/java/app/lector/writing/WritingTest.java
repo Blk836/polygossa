@@ -31,13 +31,17 @@ public class WritingTest {
     @Column(nullable = false)
     private Language language;
 
-    @Column(nullable = false, length = 2)
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 8)
+    private WritingKind kind;
+
+    @Column(length = 2)
     private String level;
 
-    @Column(nullable = false, length = 16)
+    @Column(length = 16)
     private String promptId;
 
-    @Column(nullable = false, columnDefinition = "text")
+    @Column(columnDefinition = "text")
     private String situation;
 
     private int minimum;
@@ -45,7 +49,6 @@ public class WritingTest {
     @Column(nullable = false)
     private Instant startedAt;
 
-    @Column(nullable = false)
     private Instant deadline;
 
     @Column(columnDefinition = "text")
@@ -64,21 +67,38 @@ public class WritingTest {
 
     private String gradePromptVersion;
 
+    @Column(columnDefinition = "text")
+    private String fixesJson;
+
+    private Instant finishedAt;
+
     protected WritingTest() {}
 
-    public WritingTest(User user, Language language, String level, PromptBank.Prompt prompt, int minimum,
-                       Instant startedAt, Instant deadline) {
+    private WritingTest(User user, Language language, WritingKind kind, int minimum, Instant startedAt) {
         this.user = user;
         this.language = language;
-        this.level = level;
-        this.promptId = prompt.id();
-        this.situation = prompt.situation();
+        this.kind = kind;
         this.minimum = minimum;
         this.startedAt = startedAt;
-        this.deadline = deadline;
+    }
+
+    public static WritingTest free(User user, Language language, int minimum, Instant startedAt) {
+        return new WritingTest(user, language, WritingKind.FREE, minimum, startedAt);
+    }
+
+    public static WritingTest topic(User user, Language language, PromptBank.Prompt prompt, int minimum,
+                                    Instant startedAt) {
+        WritingTest t = new WritingTest(user, language, WritingKind.TOPIC, minimum, startedAt);
+        t.level = prompt.level();
+        t.promptId = prompt.id();
+        t.situation = prompt.situation();
+        return t;
     }
 
     public Long getId() { return id; }
+    public WritingKind getKind() { return kind; }
+    public String getFixesJson() { return fixesJson; }
+    public Instant getFinishedAt() { return finishedAt; }
     public User getUser() { return user; }
     public Language getLanguage() { return language; }
     public String getLevel() { return level; }
@@ -94,6 +114,15 @@ public class WritingTest {
     public String getGradeError() { return gradeError; }
     public String getGradeModel() { return gradeModel; }
     public String getGradePromptVersion() { return gradePromptVersion; }
+
+    public void saveDraft(String content) {
+        this.content = content;
+    }
+
+    public void corrected(String fixesJson, Instant finishedAt) {
+        this.fixesJson = fixesJson;
+        this.finishedAt = finishedAt;
+    }
 
     public void handIn(String content, int wordCount, Instant at) {
         this.content = content;

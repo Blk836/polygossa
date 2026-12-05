@@ -96,6 +96,10 @@ public class AiClient {
         return config.notWordsModel();
     }
 
+    public String writingModel() {
+        return config.writingModel();
+    }
+
     public Reply quickReply(AiJob job, String system, String user, Runnable onFailedTry) {
         try {
             return complete(quick, job, config.meaningModel(), system, user, 0);

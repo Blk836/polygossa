@@ -3,8 +3,10 @@ package app.lector.ai;
 import app.lector.text.DifficultyEstimator;
 import app.lector.token.Language;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.JsonNode;
 
@@ -12,23 +14,39 @@ import tools.jackson.databind.JsonNode;
 public class WritingGrader {
 
     public static final List<String> CRITERIA = List.of("task", "grammar", "vocabulary", "coherence");
+    public static final List<String> FREE_CRITERIA = List.of("grammar", "vocabulary", "coherence");
 
-    public static final String PROMPT_VERSION = "2026-10-05";
+    public static final String PROMPT_VERSION = "2026-12-05";
+
+    static final int MAX_CORRECTIONS = 15;
+    static final int MAX_TIPS = 3;
+    private static final int CHECK_TEXT_CHARS = 3000;
 
     public record RubricScore(String criterion, int score, String comment) {}
 
     public record Correction(String original, String corrected, String explanation) {}
 
+    public record Tip(String original, String better, String explanation) {}
+
     public record Grade(int score, String level, List<RubricScore> rubric, List<Correction> corrections,
-                        String correctedText, String summary) {
+                        String correctedText, String summary, List<Tip> tips) {
 
         public Grade withScore(int newScore) {
-            return new Grade(newScore, level, rubric, corrections, correctedText, summary);
+            return new Grade(newScore, level, rubric, corrections, correctedText, summary, tips);
         }
     }
 
     public record Submission(Language language, String level, String situation, int minimum, String unit, int count,
-                             String content) {}
+                             String content) {
+
+        boolean free() {
+            return situation == null;
+        }
+    }
+
+    public record Rewrite(int index, Correction mistake, String text) {}
+
+    public record Verdict(boolean ok, String hint) {}
 
     private final AiClient ai;
 
@@ -37,47 +55,79 @@ public class WritingGrader {
     }
 
     public String model() {
-        return ai.model();
+        return ai.writingModel();
     }
 
     public Grade grade(Submission s) {
-        String lang = s.language().displayName();
-        JsonNode r = ai.completeJson(AiJob.WRITING_GRADE,
-                "You are a strict but fair examiner marking a timed " + lang + " writing test (5 minutes) for a learner "
-                        + "aiming at CEFR " + s.level() + ". Mark only what was written. Score each criterion 1-5: "
-                        + "task (did it address every point of the situation, in " + lang + "?), grammar, vocabulary "
-                        + "(range and accuracy), coherence (organisation and linking). The minimum length was "
-                        + s.minimum() + " " + s.unit() + "; shorter answers cannot get more than 2 for task. "
-                        + "Comments and explanations in English, one short sentence each. Reply with JSON: "
-                        + "{\"score\": 0-100, \"level\": CEFR level the writing shows, \"rubric\": {\"task\": {\"score\": "
-                        + "1-5, \"comment\": string}, \"grammar\": {...}, \"vocabulary\": {...}, \"coherence\": {...}}, "
-                        + "\"corrections\": [{\"original\": string, \"corrected\": string, \"explanation\": string}] "
-                        + "(at most 8, most important first), \"correctedText\": string, \"summary\": string "
-                        + "(2-3 sentences: main strength, main thing to work on)}.",
-                "Situation: " + s.situation() + "\nLength: " + s.count() + " " + s.unit() + " (minimum " + s.minimum()
-                        + ")\n\nAnswer:\n" + s.content(),
-                0);
-        return parse(r, s.content());
+        List<String> criteria = s.free() ? FREE_CRITERIA : CRITERIA;
+        JsonNode r = ai.reply(AiJob.WRITING_GRADE, model(), WritingPrompts.grade(s, criteria),
+                WritingPrompts.answer(s)).json();
+        return parse(r, s.content(), criteria);
+    }
+
+    public Map<Integer, Verdict> check(Language language, String content, List<Rewrite> rewrites) {
+        String text = content.length() > CHECK_TEXT_CHARS ? content.substring(0, CHECK_TEXT_CHARS) + "…" : content;
+        JsonNode r = ai.reply(AiJob.WRITING_CHECK, model(), WritingPrompts.check(language),
+                WritingPrompts.rewrites(text, rewrites)).json();
+        return parseCheck(r, rewrites.stream().map(Rewrite::index).toList());
     }
 
     static Grade parse(JsonNode r, String original) {
+        return parse(r, original, CRITERIA);
+    }
+
+    static Grade parse(JsonNode r, String original, List<String> criteria) {
         List<RubricScore> rubric = new ArrayList<>();
         int sum = 0;
-        for (String c : CRITERIA) {
+        for (String c : criteria) {
             JsonNode node = r.path("rubric").path(c);
             int score = clamp(node.path("score").asInt(1), 1, 5);
             sum += score;
             rubric.add(new RubricScore(c, score, node.path("comment").asString("")));
         }
-        int fromRubric = Math.round(sum * 100f / (5 * CRITERIA.size()));
+        int fromRubric = Math.round(sum * 100f / (5 * criteria.size()));
         int score = r.path("score").isNumber() ? clamp(r.path("score").asInt(), 0, 100) : fromRubric;
-        List<Correction> corrections = new ArrayList<>();
-        for (JsonNode c : r.path("corrections")) {
-            corrections.add(new Correction(c.path("original").asString(""), c.path("corrected").asString(""),
-                    c.path("explanation").asString("")));
+        return new Grade(score, level(r.path("level")), rubric, corrections(r.path("corrections")),
+                r.path("correctedText").asString(original), r.path("summary").asString(""), tips(r.path("tips")));
+    }
+
+    private static List<Correction> corrections(JsonNode nodes) {
+        List<Correction> out = new ArrayList<>();
+        for (JsonNode c : nodes) {
+            String original = c.path("original").asString("").strip();
+            String corrected = c.path("corrected").asString("").strip();
+            if (!original.isEmpty() && !corrected.isEmpty() && !original.equals(corrected)
+                    && out.size() < MAX_CORRECTIONS) {
+                out.add(new Correction(original, corrected, c.path("explanation").asString("")));
+            }
         }
-        return new Grade(score, level(r.path("level")), rubric, corrections,
-                r.path("correctedText").asString(original), r.path("summary").asString(""));
+        return out;
+    }
+
+    private static List<Tip> tips(JsonNode nodes) {
+        List<Tip> out = new ArrayList<>();
+        for (JsonNode t : nodes) {
+            if (out.size() < MAX_TIPS) {
+                out.add(new Tip(t.path("original").asString(""), t.path("better").asString(""),
+                        t.path("explanation").asString("")));
+            }
+        }
+        return out;
+    }
+
+    public static Map<Integer, Verdict> parseCheck(JsonNode r, List<Integer> asked) {
+        Map<Integer, Verdict> out = new HashMap<>();
+        for (Integer index : asked) {
+            out.put(index, new Verdict(false, ""));
+        }
+        for (JsonNode node : r.path("results")) {
+            int index = node.path("index").asInt(-1);
+            if (out.containsKey(index)) {
+                boolean ok = node.path("ok").asBoolean(false);
+                out.put(index, new Verdict(ok, ok ? "" : node.path("hint").asString("")));
+            }
+        }
+        return out;
     }
 
     private static String level(JsonNode node) {

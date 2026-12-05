@@ -2,15 +2,13 @@ package app.lector.writing;
 
 import app.lector.text.DifficultyEstimator;
 import app.lector.token.Language;
-import java.time.Duration;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public final class WritingRules {
 
-    public static final Duration TIME_LIMIT = Duration.ofMinutes(5);
-    public static final Duration GRACE = Duration.ofSeconds(30);
+    private static final int FREE_MINIMUM_WORDS = 3;
 
     private static final Map<String, Integer> MIN_WORDS = Map.of(
             "A1", 25, "A2", 40, "B1", 60, "B2", 80, "C1", 100, "C2", 120);
@@ -29,6 +27,10 @@ public final class WritingRules {
         }
         int words = MIN_WORDS.get(level);
         return countsCharacters(language) ? words * 2 : words;
+    }
+
+    public static int freeMinimum(Language language) {
+        return countsCharacters(language) ? FREE_MINIMUM_WORDS * 2 : FREE_MINIMUM_WORDS;
     }
 
     public static int count(String text, Language language) {

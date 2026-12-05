@@ -3,7 +3,8 @@ package app.lector.writing;
 import app.lector.token.Language;
 import app.lector.user.AuthUser;
 import app.lector.user.CurrentUser;
-import app.lector.writing.WritingTestService.TestDto;
+import app.lector.common.ApiException;
+import app.lector.writing.WritingViews.PieceDto;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -14,6 +15,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -24,42 +26,63 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/writing/tests")
 public class WritingTestController {
 
-    public record StartRequest(@NotNull Language language, @NotBlank String level) {}
+    public record StartRequest(@NotNull Language language, @NotBlank String kind) {}
 
     public record SubmitRequest(@Size(max = 8000) String content) {}
 
+    public record FixRequest(@NotNull @Size(max = 50) List<WritingFixService.Attempt> rewrites) {}
+
     private final WritingTestService service;
+    private final WritingFixService fixes;
     private final CurrentUser currentUser;
 
-    public WritingTestController(WritingTestService service, CurrentUser currentUser) {
+    public WritingTestController(WritingTestService service, WritingFixService fixes, CurrentUser currentUser) {
         this.service = service;
+        this.fixes = fixes;
         this.currentUser = currentUser;
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public TestDto start(@AuthenticationPrincipal AuthUser principal, @Valid @RequestBody StartRequest req) {
-        return service.start(currentUser.load(principal), req.language(), req.level());
+    public PieceDto start(@AuthenticationPrincipal AuthUser principal, @Valid @RequestBody StartRequest req) {
+        WritingKind kind = switch (req.kind()) {
+            case "free" -> WritingKind.FREE;
+            case "topic" -> WritingKind.TOPIC;
+            default -> throw ApiException.badRequest("kind must be free or topic");
+        };
+        return service.start(currentUser.load(principal), req.language(), kind);
+    }
+
+    @PutMapping("/{id}/draft")
+    public PieceDto draft(@AuthenticationPrincipal AuthUser principal, @PathVariable Long id,
+                          @Valid @RequestBody SubmitRequest req) {
+        return service.draft(currentUser.load(principal), id, req.content());
+    }
+
+    @PostMapping("/{id}/fixes")
+    public PieceDto fix(@AuthenticationPrincipal AuthUser principal, @PathVariable Long id,
+                        @Valid @RequestBody FixRequest req) {
+        return fixes.fix(currentUser.load(principal), id, req.rewrites());
     }
 
     @GetMapping
-    public List<TestDto> history(@AuthenticationPrincipal AuthUser principal, @RequestParam Language language) {
+    public List<PieceDto> history(@AuthenticationPrincipal AuthUser principal, @RequestParam Language language) {
         return service.history(currentUser.load(principal), language);
     }
 
     @GetMapping("/{id}")
-    public TestDto get(@AuthenticationPrincipal AuthUser principal, @PathVariable Long id) {
+    public PieceDto get(@AuthenticationPrincipal AuthUser principal, @PathVariable Long id) {
         return service.get(currentUser.load(principal), id);
     }
 
     @PostMapping("/{id}/submit")
-    public TestDto submit(@AuthenticationPrincipal AuthUser principal, @PathVariable Long id,
+    public PieceDto submit(@AuthenticationPrincipal AuthUser principal, @PathVariable Long id,
                           @Valid @RequestBody SubmitRequest req) {
         return service.submit(currentUser.load(principal), id, req.content());
     }
 
     @PostMapping("/{id}/grade")
-    public TestDto grade(@AuthenticationPrincipal AuthUser principal, @PathVariable Long id) {
+    public PieceDto grade(@AuthenticationPrincipal AuthUser principal, @PathVariable Long id) {
         return service.grade(currentUser.load(principal), id);
     }
 }

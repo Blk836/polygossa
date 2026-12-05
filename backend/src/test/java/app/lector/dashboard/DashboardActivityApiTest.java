@@ -90,7 +90,7 @@ class DashboardActivityApiTest {
         api.post(token, "/api/vocabulary", "{\"language\":\"es\",\"term\":\"gato\"}", 201);
         long card = api.get(token, "/api/review/queue", 200).get(0).get("id").asLong();
         api.post(token, "/api/review/word/" + card, "{\"rating\":\"easy\"}", 200);
-        long test = api.post(token, "/api/writing/tests", "{\"language\":\"fr\",\"level\":\"A1\"}", 201).get("id").asLong();
+        long test = api.post(token, "/api/writing/tests", "{\"language\":\"fr\",\"kind\":\"topic\"}", 201).get("id").asLong();
         api.post(token, "/api/writing/tests/" + test + "/submit", "{\"content\":\"" + "mot ".repeat(30).strip() + "\"}", 200);
         JsonNode day = today(activity(api, token));
         assertThat(day.get("reviews").asLong()).isEqualTo(1);

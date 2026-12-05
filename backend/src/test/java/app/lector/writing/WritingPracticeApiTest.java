@@ -2,8 +2,12 @@ package app.lector.writing;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import app.lector.ai.WritingGrader.Correction;
+import app.lector.ai.WritingGrader.Grade;
+import app.lector.ai.WritingGrader.RubricScore;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -169,7 +173,9 @@ class WritingPracticeApiTest extends WritingApiBase {
 
     @Test
     void aGradedTimedTestStaysReadableWithItsCorrections() throws Exception {
-        long old = oldTest(GRADE.replace("\n", " "));
+        long old = oldTest(json.writeValueAsString(new Grade(70, "B1", List.of(new RubricScore("task", 4, "Good")),
+                List.of(new Correction("je suis allé", "je suis allée", "Agreement")), "Texte corrigé.", "Good.",
+                null)));
         JsonNode test = api.get(user, "/api/writing/tests/" + old, 200);
         assertThat(test.get("status").asString()).isEqualTo("finished");
         assertThat(test.get("level").asString()).isEqualTo("B1");
