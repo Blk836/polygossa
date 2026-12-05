@@ -1,11 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useHoldPage } from "@/components/page-restart";
 import { Button, FailureNote, inputClass } from "@/components/ui";
+import { AccentBar } from "@/components/writing/accent-bar";
 import { ScoreCard, Situation } from "@/components/writing/grade-view";
 import { ApiError, api } from "@/lib/api";
 import type { WritingCorrection, WritingFix, WritingPiece } from "@/lib/writing-types";
+import { typeInto } from "@/lib/accents";
 import { highlightParts } from "@/lib/writing";
 
 export function CorrectionStep({ piece, onChanged }: { piece: WritingPiece; onChanged: (t: WritingPiece) => void }) {
@@ -14,7 +16,16 @@ export function CorrectionStep({ piece, onChanged }: { piece: WritingPiece; onCh
   const [rewrites, setRewrites] = useState<Record<number, string>>(() => typed(fixes));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ApiError | string | null>(null);
+  const boxes = useRef<Record<number, HTMLInputElement | null>>({});
+  const lastBox = useRef<number | null>(null);
   useHoldPage();
+
+  function pickAccent(letter: string) {
+    const open = fixes.findIndex((f) => !f.fixed);
+    const index = lastBox.current !== null && boxes.current[lastBox.current] ? lastBox.current : open;
+    const el = boxes.current[index];
+    if (el) typeInto(el, letter, (v) => setRewrites((r) => ({ ...r, [index]: v })));
+  }
 
   async function check() {
     const sent = fixes.flatMap((f, index) => (!f.fixed && rewrites[index]?.trim() ? [{ index, text: rewrites[index] }] : []));
@@ -50,9 +61,11 @@ export function CorrectionStep({ piece, onChanged }: { piece: WritingPiece; onCh
         <ol className="space-y-3">
           {grade.corrections.map((c, i) => (
             <Mistake key={i} number={i + 1} mistake={c} fix={fixes[i] ?? { fixed: false, attempts: 0 }} language={piece.language}
-              value={rewrites[i] ?? ""} onChange={(v) => setRewrites((r) => ({ ...r, [i]: v }))} onEnter={() => void check()} />
+              value={rewrites[i] ?? ""} onChange={(v) => setRewrites((r) => ({ ...r, [i]: v }))} onEnter={() => void check()}
+              inputRef={(el) => { boxes.current[i] = el; }} onFocus={() => { lastBox.current = i; }} />
           ))}
         </ol>
+        <AccentBar language={piece.language} onPick={pickAccent} />
         <Button onClick={() => void check()} disabled={busy}>{busy ? "Checking…" : "Check"}</Button>
         <FailureNote error={error} />
       </section>
@@ -64,7 +77,7 @@ function typed(fixes: WritingFix[]): Record<number, string> {
   return Object.fromEntries(fixes.flatMap((f, i) => (!f.fixed && f.rewrite ? [[i, f.rewrite]] : [])));
 }
 
-function Mistake({ number, mistake, fix, language, value, onChange, onEnter }: {
+function Mistake({ number, mistake, fix, language, value, onChange, onEnter, inputRef, onFocus }: {
   number: number;
   mistake: WritingCorrection;
   fix: WritingFix;
@@ -72,6 +85,8 @@ function Mistake({ number, mistake, fix, language, value, onChange, onEnter }: {
   value: string;
   onChange: (v: string) => void;
   onEnter: () => void;
+  inputRef: (el: HTMLInputElement | null) => void;
+  onFocus: () => void;
 }) {
   const [pasteBlocked, setPasteBlocked] = useState(false);
   return (
@@ -91,6 +106,8 @@ function Mistake({ number, mistake, fix, language, value, onChange, onEnter }: {
             <p className="mt-2 text-bad">Not quite.{fix.hint ? ` ${fix.hint}` : ""}</p>
           )}
           <input
+            ref={inputRef}
+            onFocus={onFocus}
             className={`${inputClass} mt-2 font-reading`}
             lang={language}
             value={value}
