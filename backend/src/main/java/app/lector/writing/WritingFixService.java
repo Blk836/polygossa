@@ -37,7 +37,7 @@ public class WritingFixService {
     }
 
     @Transactional
-    public PieceDto fix(User user, Long id, List<Attempt> attempts) {
+    public PieceDto fix(User user, Long id, List<Attempt> attempts, boolean quiet) {
         WritingTest piece = tests.owned(user, id);
         if (!"correcting".equals(WritingViews.status(piece))) {
             throw ApiException.conflict("This piece has no corrections waiting");
@@ -46,14 +46,14 @@ public class WritingFixService {
         List<Fix> fixes = views.fixes(piece);
         List<Rewrite> toCheck = new ArrayList<>();
         for (Attempt a : attempts) {
-            if (open(a, fixes)) {
+            if (open(a, fixes) && !(quiet && alreadyTried(a, fixes))) {
                 Rewrite rewrite = new Rewrite(a.index(), mistakes.get(a.index()), normalise(a.text()));
-                if (!settle(fixes, rewrite)) {
+                if (!settle(fixes, rewrite, quiet)) {
                     toCheck.add(rewrite);
                 }
             }
         }
-        String error = toCheck.isEmpty() ? null : check(piece, fixes, toCheck);
+        String error = toCheck.isEmpty() ? null : check(piece, fixes, toCheck, quiet);
         boolean done = fixes.stream().allMatch(Fix::fixed);
         piece.corrected(views.write(fixes), done ? clock.instant() : null);
         return views.dto(piece).withCheckError(error);
@@ -64,7 +64,12 @@ public class WritingFixService {
         return known && a.text() != null && !a.text().isBlank() && !fixes.get(a.index()).fixed();
     }
 
-    private static boolean settle(List<Fix> fixes, Rewrite r) {
+    private static boolean alreadyTried(Attempt a, List<Fix> fixes) {
+        String last = fixes.get(a.index()).rewrite();
+        return last != null && same(last, a.text());
+    }
+
+    private static boolean settle(List<Fix> fixes, Rewrite r, boolean quiet) {
         Fix f = fixes.get(r.index());
         if (same(r.text(), r.mistake().corrected())) {
             fixes.set(r.index(), new Fix(true, f.attempts(), r.text(), null));
@@ -72,11 +77,11 @@ public class WritingFixService {
         }
         boolean revealed = f.revealed();
         fixes.set(r.index(), new Fix(false, f.attempts(), r.text(),
-                revealed ? WritingDiff.hint(r.text(), r.mistake().corrected()) : f.hint()));
+                revealed && !quiet ? WritingDiff.hint(r.text(), r.mistake().corrected()) : f.hint()));
         return revealed;
     }
 
-    private String check(WritingTest piece, List<Fix> fixes, List<Rewrite> rewrites) {
+    private String check(WritingTest piece, List<Fix> fixes, List<Rewrite> rewrites, boolean quiet) {
         try {
             Map<Integer, Verdict> verdicts = allowance.call(piece.getUser(),
                     () -> grader.check(piece.getLanguage(), piece.getContent(), rewrites));
@@ -84,7 +89,7 @@ public class WritingFixService {
                 Fix f = fixes.get(r.index());
                 Verdict v = verdicts.get(r.index());
                 fixes.set(r.index(), v.ok() ? new Fix(true, f.attempts(), r.text(), null)
-                        : new Fix(false, f.attempts() + 1, r.text(), v.hint()));
+                        : quiet ? f : new Fix(false, f.attempts() + 1, r.text(), v.hint()));
             }
             return null;
         } catch (ApiException e) {
