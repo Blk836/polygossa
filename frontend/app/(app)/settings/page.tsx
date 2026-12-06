@@ -63,7 +63,7 @@ export default function ProfilePage() {
               {NATIVE_LANGUAGES.map((l) => <option key={l.code} value={l.code}>{l.nativeName}</option>)}
             </select>
           </Field>
-          <GoalFields value={goal} onChange={setGoal} offerReviews={isPro} />
+          <GoalFields value={goal} onChange={setGoal} offerReviews={isPro && !me.reviewInAnki} />
           <Field label="Time zone" hint="Decides when your day (and streak) rolls over">
             <input className={inputClass} value={timezone} onChange={(e) => setTimezone(e.target.value)} />
           </Field>

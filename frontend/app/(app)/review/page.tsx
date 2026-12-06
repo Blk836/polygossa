@@ -64,8 +64,21 @@ function ReviewSession() {
   );
 }
 
+function ReviewedInAnki() {
+  return (
+    <div>
+      <PageHeader title="Review" />
+      <p className="text-sm text-muted" data-testid="review-in-anki">
+        You review your words in Anki, so the app&apos;s flashcards are turned off.{" "}
+        <Link href="/settings/anki" className="underline">Turn them back on</Link>
+      </p>
+    </div>
+  );
+}
+
 export default function ReviewPage() {
-  const { isPro } = useMe();
+  const { me, isPro } = useMe();
+  if (me.reviewInAnki) return <ReviewedInAnki />;
   if (isPro) return <ReviewSession />;
   return (
     <div>

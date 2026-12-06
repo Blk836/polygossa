@@ -5,6 +5,7 @@ import type { ComponentProps } from "react";
 import { playlistReadHref } from "@/lib/playlists";
 import type { ReaderPlaylist } from "@/lib/playlist-types";
 import type { LanguageCode } from "@/lib/types";
+import { useMe } from "../me-context";
 import { Polly } from "../polly";
 import { Button } from "../ui";
 import { WritingTutor } from "./writing-tutor";
@@ -37,6 +38,7 @@ export function FinishPrompt({ unseen, finishing, onFinish, ...rest }: { unseen:
 }
 
 export function FinishPanel({ visible, textId, language, isPro, unseen, learning, finished, finishing, onFinish, playlist }: Props) {
+  const { me } = useMe();
   if (!visible) return null;
   if (finished === null) return <FinishPrompt data-finish="prompt" data-tour="reader-next" unseen={unseen} finishing={finishing} onFinish={onFinish} />;
   return (
@@ -52,7 +54,7 @@ export function FinishPanel({ visible, textId, language, isPro, unseen, learning
               Next in playlist: {playlist.next.title}
             </Link>
           )}
-          {isPro
+          {isPro && !me.reviewInAnki
             ? <Link href="/review" className="rounded-lg bg-accent px-3 py-1.5 text-sm text-accent-ink">Review your words</Link>
             : <Link href="/vocabulary" className="rounded-lg bg-accent px-3 py-1.5 text-sm text-accent-ink">See your words</Link>}
           <Link href="/library" className="rounded-lg border border-line bg-card px-3 py-1.5 text-sm">Back to library</Link>

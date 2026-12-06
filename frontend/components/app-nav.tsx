@@ -17,7 +17,7 @@ import {
   activeSection,
   dueBadge,
   HOME,
-  NAV_GROUPS,
+  navGroups,
   sectionTourName,
   SETTINGS_SECTIONS,
   settingsSection,
@@ -72,9 +72,9 @@ function SubTabs({ label, sections, current }: { label: string; sections: NavSec
   );
 }
 
-function SectionTabs({ pathname }: { pathname: string }) {
+function SectionTabs({ pathname, groups }: { pathname: string; groups: NavGroup[] }) {
   const section = activeSection(pathname);
-  const group = activeGroup(pathname);
+  const group = groups.find((g) => g.key === activeGroup(pathname)?.key);
   if (section && group) return <SubTabs label="Section" sections={group.sections} current={section} />;
   const setting = settingsSection(pathname);
   if (setting) return <SubTabs label="Settings pages" sections={SETTINGS_SECTIONS} current={setting} />;
@@ -85,9 +85,10 @@ export function AppNav() {
   const pathname = usePathname();
   const { me, isPro } = useMe();
   const language = me.targetLanguage ?? "";
-  const due = useDueCount(language, pathname, me, isPro);
+  const groups = navGroups(!me.reviewInAnki);
+  const due = useDueCount(language, pathname, me, isPro && !me.reviewInAnki);
   const stats = useHeaderStats(language, pathname, me);
-  const active = activeGroup(pathname);
+  const active = activeGroup(pathname)?.key;
   const restartOn = useRestartOnSamePage();
 
   return (
@@ -98,14 +99,14 @@ export function AppNav() {
             <Logo className="text-xl sm:text-2xl" />
           </Link>
           <nav className="hidden flex-1 items-center gap-1 md:flex" aria-label="Main">
-            {NAV_GROUPS.map((g) => (
+            {groups.map((g) => (
               <Link
                 key={g.key}
                 href={g.href}
                 onClick={restartOn(g.href)}
                 aria-label={tabName(g, due)}
-                aria-current={g === active ? "page" : undefined}
-                className={`rounded-lg px-3 py-1.5 text-sm transition ${g === active ? "bg-card font-medium text-ink" : "text-muted hover:text-ink"}`}
+                aria-current={g.key === active ? "page" : undefined}
+                className={`rounded-lg px-3 py-1.5 text-sm transition ${g.key === active ? "bg-card font-medium text-ink" : "text-muted hover:text-ink"}`}
               >
                 <TabLabel group={g} due={due} />
               </Link>
@@ -117,14 +118,14 @@ export function AppNav() {
             <AccountMenu />
           </div>
         </div>
-        <SectionTabs pathname={pathname} />
+        <SectionTabs pathname={pathname} groups={groups} />
       </header>
 
       <nav
         className="safe-bottom fixed inset-x-0 bottom-0 z-30 flex border-t border-line bg-paper/95 pt-1.5 backdrop-blur md:hidden"
         aria-label="Main"
       >
-        {NAV_GROUPS.map((g) => {
+        {groups.map((g) => {
           const Icon = ICONS[g.key];
           return (
             <Link
@@ -132,8 +133,8 @@ export function AppNav() {
               href={g.href}
               onClick={restartOn(g.href)}
               aria-label={tabName(g, due)}
-              aria-current={g === active ? "page" : undefined}
-              className={`flex flex-1 flex-col items-center gap-0.5 py-1 text-xs ${g === active ? "font-medium text-rubric" : "text-muted"}`}
+              aria-current={g.key === active ? "page" : undefined}
+              className={`flex flex-1 flex-col items-center gap-0.5 py-1 text-xs ${g.key === active ? "font-medium text-rubric" : "text-muted"}`}
             >
               <Icon />
               <span>

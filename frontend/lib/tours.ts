@@ -14,6 +14,7 @@ export interface Tour {
 export interface Access {
   pro: boolean;
   language: boolean;
+  flashcards: boolean;
 }
 
 export interface Tours {
@@ -67,7 +68,7 @@ export const TOURS: Tour[] = [
   {
     key: "review",
     path: "/review",
-    needs: ["pro"],
+    needs: ["pro", "flashcards"],
     steps: [
       { target: "review-goal", title: "Review before you forget", body: "Words you save come back here when they're due. A few each day reach your daily goal and keep your streak going." },
       { target: "review-card", title: "Recall, then rate", body: "Try to recall the meaning, show the answer, then rate how well you knew it. Words you know well come back less often." },

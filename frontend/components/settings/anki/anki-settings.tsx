@@ -5,6 +5,7 @@ import { AnkiConnectStep, type Connection } from "./anki-connect-step";
 import { AnkiDeckPicker } from "./anki-deck-picker";
 import { AnkiHowItWorks } from "./anki-how-it-works";
 import { AnkiSyncPanel } from "./anki-sync-panel";
+import { ReviewInAnkiSection } from "./review-in-anki-section";
 import { useMe } from "@/components/me-context";
 import { Button } from "@/components/ui";
 import { api } from "@/lib/api";
@@ -52,6 +53,7 @@ export function AnkiSettings() {
   const synced = decks.some((d) => d.firstSyncedAt);
   return (
     <div className="space-y-4">
+      <ReviewInAnkiSection />
       <AnkiHowItWorks open={!synced} freePlan={me.plan.limits.savedWords !== null} />
       <div role="group" aria-label="Connect to Anki" className={box}>
         <h2 className="font-semibold">Anki</h2>
