@@ -44,6 +44,7 @@ export interface Me {
   tours: Tours;
   ankiConnected: boolean;
   honeyJar: HoneyJar;
+  reviewInAnki: boolean;
 }
 
 export type Person = { id: number; displayName: string; photoUrl: string | null };

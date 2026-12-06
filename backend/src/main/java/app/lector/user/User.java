@@ -77,6 +77,8 @@ public class User {
     @Enumerated(EnumType.STRING)
     private HoneyJar honeyJar;
 
+    private Boolean reviewInAnki;
+
     @Formula("(select count(d.id) from anki_decks d where d.user_id = id)")
     private Long ankiDecks;
 
@@ -256,6 +258,14 @@ public class User {
         }
         toursSeen = toursSeen == null ? name : toursSeen + "," + name;
         return true;
+    }
+
+    public boolean isReviewInAnki() {
+        return Boolean.TRUE.equals(reviewInAnki);
+    }
+
+    public void setReviewInAnki(boolean reviewInAnki) {
+        this.reviewInAnki = reviewInAnki;
     }
 
     public HoneyJar getHoneyJar() {

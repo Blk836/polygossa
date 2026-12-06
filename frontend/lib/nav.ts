@@ -39,6 +39,15 @@ export const NAV_GROUPS: NavGroup[] = [
   { key: "forum", href: "/forum", label: "Forum", sections: [] },
 ];
 
+export function navGroups(flashcards: boolean): NavGroup[] {
+  if (flashcards) return NAV_GROUPS;
+  return NAV_GROUPS.map((g) => {
+    if (g.key !== "practice") return g;
+    const sections = g.sections.filter((s) => s.href !== "/review");
+    return { ...g, href: sections[0].href, sections };
+  });
+}
+
 export function sectionTourName(label: string): string {
   return label.toLowerCase().replaceAll(" ", "-");
 }

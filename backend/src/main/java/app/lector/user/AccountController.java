@@ -38,7 +38,8 @@ public class AccountController {
             Boolean streakNeedsGoal,
             String timezone,
             Boolean tours,
-            HoneyJar honeyJar) {}
+            HoneyJar honeyJar,
+            Boolean reviewInAnki) {}
 
     public record ChangePlanRequest(@NotNull Tier tier) {}
 
@@ -116,6 +117,9 @@ public class AccountController {
         }
         if (req.honeyJar() != null) {
             user.setHoneyJar(req.honeyJar());
+        }
+        if (req.reviewInAnki() != null) {
+            user.setReviewInAnki(req.reviewInAnki());
         }
     }
 

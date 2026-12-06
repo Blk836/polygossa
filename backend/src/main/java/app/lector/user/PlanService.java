@@ -65,7 +65,7 @@ public class PlanService {
 
     public DailyGoal dailyGoal(User user) {
         DailyGoal goal = user.getDailyGoal();
-        if (goal.kind() == GoalKind.REVIEWS && !hasFeature(user, Feature.SRS)) {
+        if (goal.kind() == GoalKind.REVIEWS && (!hasFeature(user, Feature.SRS) || user.isReviewInAnki())) {
             return new DailyGoal(GoalKind.WORDS_READ, FREE_WORDS_READ_GOAL);
         }
         return goal;
