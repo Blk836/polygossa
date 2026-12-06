@@ -23,6 +23,10 @@ Feature: Mistakes are fixed inside the essay, and a right fix is accepted as soo
       And the field has the cursor, and the accented letters type into it
       And only one box is open at a time
 
+    Scenario: A mistake that can't be found in the text is still fixable
+      Given the teacher quoted a mistake that doesn't appear exactly in my text
+      Then it is listed under the text as "Also fix: “…”" and clicking it opens the same box
+
     Scenario: Moving between mistakes with the keyboard
       Given the box for mistake 1 is open
       When I press Tab

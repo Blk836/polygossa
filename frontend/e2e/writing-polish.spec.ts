@@ -1,5 +1,6 @@
 import { expect, test, type Locator } from "@playwright/test";
 import { correcting, proLearner, startFree, startPiece, startTopic } from "./writing-helpers";
+import { fixBox, openMistake } from "./writing-inline-helpers";
 
 async function contrast(locator: Locator): Promise<number> {
   return locator.evaluate((el) => {
@@ -34,9 +35,9 @@ test.describe("writing polish", () => {
       { fixed: false, attempts: 3, rewrite: "yo he io", hint: "“io” should be “ido”.", answer: "yo he ido" },
     ])] }));
     await page.goto("/writing");
-    const corrections = page.getByRole("region", { name: "Your corrections" });
-    await expect(corrections).toContainText("The correction is “yo he ido”. Type it to finish.");
-    await expect(corrections).toContainText("Not quite. “io” should be “ido”.");
+    await openMistake(page, "yo soy ido");
+    await expect(fixBox(page)).toContainText("The correction is “yo he ido”. Type it to finish.");
+    await expect(fixBox(page)).toContainText("Not quite. “io” should be “ido”.");
     await context.close();
   });
 

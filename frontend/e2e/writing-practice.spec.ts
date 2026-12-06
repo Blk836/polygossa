@@ -3,6 +3,7 @@ import type { WritingPiece } from "../lib/writing-types";
 import {
   MISTAKES, correcting, finished, proLearner, results, startFree, startPiece, startTopic, submitButton, writingBox,
 } from "./writing-helpers";
+import { fixBox, openMistake } from "./writing-inline-helpers";
 
 const corrections = (page: Page) => page.getByRole("region", { name: "Your corrections" });
 const rewriteBox = (page: Page, i: number) => corrections(page).getByRole("textbox", { name: `Rewrite “${MISTAKES[i].original}”` });
@@ -99,8 +100,8 @@ test.describe("writing practice", () => {
     await expect(page.getByText("out of 100")).toHaveCount(0);
     await expect(page.locator("mark")).toHaveText(["la perro", "yo soy ido"]);
     for (const i of [0, 1]) {
-      await expect(rewriteBox(page, i)).toHaveValue("");
-      await expect(corrections(page)).toContainText(MISTAKES[i].explanation);
+      await expect(await openMistake(page, MISTAKES[i].original)).toHaveValue(MISTAKES[i].original);
+      await expect(fixBox(page)).toContainText(MISTAKES[i].explanation);
     }
     await expect(page.getByText("el perro")).toHaveCount(0);
     await expect(page.getByText("Corrected", { exact: true })).toHaveCount(0);
@@ -119,16 +120,17 @@ test.describe("writing practice", () => {
       { fixed: false, attempts: 1, rewrite: "yo fui ido", hint: "Think about which auxiliary verb." },
     ]));
     await page.goto("/writing");
-    await rewriteBox(page, 0).fill("el perro");
-    await rewriteBox(page, 1).fill("yo fui ido");
+    await (await openMistake(page, MISTAKES[0].original)).fill("el perro");
+    await (await openMistake(page, MISTAKES[1].original)).fill("yo fui ido");
     await check(page).click();
 
     await expect(page.getByText("Corrections to do: 1")).toBeVisible();
-    expect(sent[0]).toEqual([{ index: 0, text: "el perro" }, { index: 1, text: "yo fui ido" }]);
+    expect(sent.at(-1)).toEqual([{ index: 0, text: "el perro" }, { index: 1, text: "yo fui ido" }]);
     await expect(corrections(page).getByRole("listitem").filter({ hasText: MISTAKES[0].explanation })).toHaveCount(0);
     await expect(corrections(page).locator("mark", { hasText: "la perro" })).toHaveClass(/bg-good-soft/);
     await expect(rewriteBox(page, 0)).toHaveCount(0);
-    await expect(corrections(page)).toContainText("Not quite. Think about which auxiliary verb.");
+    await openMistake(page, MISTAKES[1].original);
+    await expect(fixBox(page)).toContainText("Not quite. Think about which auxiliary verb.");
     await expect(rewriteBox(page, 1)).toHaveValue("yo fui ido");
     await context.close();
   });
@@ -141,7 +143,8 @@ test.describe("writing practice", () => {
       { fixed: false, attempts: 3, rewrite: "yo fui", hint: "Type the correction shown", answer: "yo he ido" },
     ])]);
     await page.goto("/writing");
-    await expect(corrections(page)).toContainText("The correction is “yo he ido”. Type it to finish.");
+    await openMistake(page, MISTAKES[1].original);
+    await expect(fixBox(page)).toContainText("The correction is “yo he ido”. Type it to finish.");
     await expect(rewriteBox(page, 1)).toBeVisible();
     const blocked = await rewriteBox(page, 1).evaluate((el) => {
       const event = new ClipboardEvent("paste", { bubbles: true, cancelable: true, clipboardData: new DataTransfer() });
@@ -159,8 +162,9 @@ test.describe("writing practice", () => {
     await routeHistory(page, [correcting(piece, content, [{ fixed: true, attempts: 0, rewrite: "el perro" }, { fixed: false, attempts: 0 }])]);
     await routeFixes(page, () => finished(piece, content));
     await page.goto("/writing");
-    await rewriteBox(page, 1).fill("yo he ido");
+    await (await openMistake(page, MISTAKES[1].original)).fill("yo he ido");
     await check(page).click();
+    await page.getByRole("button", { name: "Finish" }).click();
     await expect(page.getByText("El perro y yo he ido.")).toBeVisible();
     await expect(page.getByText("Corrected", { exact: true })).toBeVisible();
     await expect(results(page)).toBeVisible();
@@ -177,10 +181,11 @@ test.describe("writing practice", () => {
       checkError: "The AI service is unavailable right now",
     }));
     await page.goto("/writing");
-    await rewriteBox(page, 0).fill("el perro");
-    await rewriteBox(page, 1).fill("yo fui");
+    await (await openMistake(page, MISTAKES[0].original)).fill("el perro");
+    await (await openMistake(page, MISTAKES[1].original)).fill("yo fui");
     await check(page).click();
     await expect(page.getByText("The AI service is unavailable right now")).toBeVisible();
+    await openMistake(page, MISTAKES[1].original);
     await expect(rewriteBox(page, 1)).toHaveValue("yo fui");
     await expect(check(page)).toBeEnabled();
     await context.close();
