@@ -21,6 +21,13 @@ Feature: Review in Anki instead of the app's flashcards
     And clicking Practice in the top bar opens Words
     And the top bar shows no count of cards due
     And the Review tour is not offered
+    And Settings no longer offers reviews as the daily goal
+
+  Scenario: A reviews daily goal gives way to reading
+    Given my daily goal is 20 reviews a day
+    When I turn on "I review my words in Anki"
+    Then my daily goal counts words read instead, as it does on the Free plan
+    And when I turn it off again my goal is 20 reviews a day
 
   Scenario: The choice is kept
     Given I turned on "I review my words in Anki"

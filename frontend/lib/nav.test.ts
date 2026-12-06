@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { activeGroup, activeSection, dueBadge, HOME, NAV_GROUPS, sectionTourName, SETTINGS_SECTIONS, settingsHashRedirect, settingsSection, tabName } from "./nav";
+import { activeGroup, activeSection, dueBadge, HOME, NAV_GROUPS, navGroups, sectionTourName, SETTINGS_SECTIONS, settingsHashRedirect, settingsSection, tabName } from "./nav";
 
 describe("nav groups", () => {
   it("has four top-level tabs: Library, Practice, Progress, Forum", () => {
@@ -30,6 +30,19 @@ describe("nav groups", () => {
       [],
       [],
     ]);
+  });
+});
+
+describe("navGroups", () => {
+  it("is the full menu while the app's flashcards are on", () => {
+    expect(navGroups(true)).toEqual(NAV_GROUPS);
+  });
+
+  it("drops Review, and Practice opens Words, when you review in Anki", () => {
+    const practice = navGroups(false).find((g) => g.key === "practice")!;
+    expect(practice.href).toBe("/vocabulary");
+    expect(practice.sections.map((s) => s.label)).toEqual(["Words", "Write"]);
+    expect(navGroups(false).filter((g) => g.key !== "practice")).toEqual(NAV_GROUPS.filter((g) => g.key !== "practice"));
   });
 });
 
