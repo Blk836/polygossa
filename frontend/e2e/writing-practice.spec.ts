@@ -125,7 +125,8 @@ test.describe("writing practice", () => {
 
     await expect(page.getByText("Corrections to do: 1")).toBeVisible();
     expect(sent[0]).toEqual([{ index: 0, text: "el perro" }, { index: 1, text: "yo fui ido" }]);
-    await expect(corrections(page).getByText("✓ el perro")).toBeVisible();
+    await expect(corrections(page).getByRole("listitem").filter({ hasText: MISTAKES[0].explanation })).toHaveCount(0);
+    await expect(corrections(page).locator("mark", { hasText: "la perro" })).toHaveClass(/bg-good-soft/);
     await expect(rewriteBox(page, 0)).toHaveCount(0);
     await expect(corrections(page)).toContainText("Not quite. Think about which auxiliary verb.");
     await expect(rewriteBox(page, 1)).toHaveValue("yo fui ido");
