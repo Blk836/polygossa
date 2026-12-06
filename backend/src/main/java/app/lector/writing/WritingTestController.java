@@ -30,7 +30,7 @@ public class WritingTestController {
 
     public record SubmitRequest(@Size(max = 8000) String content) {}
 
-    public record FixRequest(@NotNull @Size(max = 50) List<WritingFixService.Attempt> rewrites) {}
+    public record FixRequest(@NotNull @Size(max = 50) List<WritingFixService.Attempt> rewrites, boolean quiet) {}
 
     private final WritingTestService service;
     private final WritingFixService fixes;
@@ -62,7 +62,7 @@ public class WritingTestController {
     @PostMapping("/{id}/fixes")
     public PieceDto fix(@AuthenticationPrincipal AuthUser principal, @PathVariable Long id,
                         @Valid @RequestBody FixRequest req) {
-        return fixes.fix(currentUser.load(principal), id, req.rewrites());
+        return fixes.fix(currentUser.load(principal), id, req.rewrites(), req.quiet());
     }
 
     @GetMapping

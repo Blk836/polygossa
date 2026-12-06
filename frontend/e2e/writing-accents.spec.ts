@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import type { WritingPiece } from "../lib/writing-types";
 import { MISTAKES, correcting, proLearner, startFree, startPiece, writingBox } from "./writing-helpers";
+import { openMistake } from "./writing-inline-helpers";
 
 const accents = (page: Page) => page.getByRole("group", { name: "Accented letters" });
 const key = (page: Page, letter: string) => accents(page).getByRole("button", { name: letter, exact: true });
@@ -44,12 +45,12 @@ test.describe("accent buttons", () => {
     await context.close();
   });
 
-  test("the row types into the correction box last clicked", async ({ browser }) => {
+  test("the row types into the open correction box", async ({ browser }) => {
     const { context, page } = await proLearner(browser);
     const piece: WritingPiece = await startPiece(page, "free");
     await page.route("**/api/writing/tests?language=es", (route) => route.fulfill({ json: [correcting(piece, "Tengo la perro y yo soy ido.")] }));
     await page.goto("/writing");
-    const second = page.getByRole("textbox", { name: `Rewrite “${MISTAKES[1].original}”` });
+    const second = await openMistake(page, MISTAKES[1].original);
     await second.fill("yo he id");
     await key(page, "ó").click();
     await expect(second).toHaveValue("yo he idó");
