@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { useHoldPage } from "@/components/page-restart";
 import { Button, FailureNote, inputClass } from "@/components/ui";
 import { AccentBar } from "@/components/writing/accent-bar";
@@ -17,12 +17,13 @@ export function CorrectionStep({ piece, onChanged }: { piece: WritingPiece; onCh
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ApiError | string | null>(null);
   const boxes = useRef<Record<number, HTMLInputElement | null>>({});
-  const lastBox = useRef<number | null>(null);
+  const [active, setActive] = useState<number | null>(null);
+  const [leaving, setLeaving] = useState<number[]>([]);
   useHoldPage();
+  const target = active !== null && !fixes[active]?.fixed ? active : fixes.findIndex((f) => !f.fixed);
 
   function pickAccent(letter: string) {
-    const open = fixes.findIndex((f) => !f.fixed);
-    const index = lastBox.current !== null && boxes.current[lastBox.current] ? lastBox.current : open;
+    const index = target;
     const el = boxes.current[index];
     if (el) typeInto(el, letter, (v) => setRewrites((r) => ({ ...r, [index]: v })));
   }
@@ -35,6 +36,7 @@ export function CorrectionStep({ piece, onChanged }: { piece: WritingPiece; onCh
     try {
       const next = await api<WritingPiece>(`writing/tests/${piece.id}/fixes`, { body: { rewrites: sent } });
       setRewrites((r) => ({ ...r, ...typed(next.fixes ?? []) }));
+      setLeaving((l) => [...l, ...newlyFixed(fixes, next.fixes ?? [])]);
       setError(next.checkError ?? null);
       onChanged(next);
     } catch (e) {
@@ -59,13 +61,18 @@ export function CorrectionStep({ piece, onChanged }: { piece: WritingPiece; onCh
             : <mark key={i} className={`rounded px-0.5 ${fixes[p.mistake]?.fixed ? "bg-good-soft" : "bg-bad-soft"}`}>{p.text}</mark>)}
         </p>
         <ol className="space-y-3">
-          {grade.corrections.map((c, i) => (
-            <Mistake key={i} number={i + 1} mistake={c} fix={fixes[i] ?? { fixed: false, attempts: 0 }} language={piece.language}
-              value={rewrites[i] ?? ""} onChange={(v) => setRewrites((r) => ({ ...r, [i]: v }))} onEnter={() => void check()}
-              inputRef={(el) => { boxes.current[i] = el; }} onFocus={() => { lastBox.current = i; }} />
-          ))}
+          {grade.corrections.map((c, i) => {
+            const fix = fixes[i] ?? { fixed: false, attempts: 0 };
+            if (fix.fixed && !leaving.includes(i)) return null;
+            return (
+              <Mistake key={i} number={i + 1} mistake={c} fix={fix} language={piece.language} leaving={fix.fixed}
+                value={rewrites[i] ?? ""} onChange={(v) => setRewrites((r) => ({ ...r, [i]: v }))} onEnter={() => void check()}
+                inputRef={(el) => { boxes.current[i] = el; }} onFocus={() => setActive(i)}
+                onLeft={() => setLeaving((l) => l.filter((x) => x !== i))}
+                accents={i === target ? <AccentBar language={piece.language} onPick={pickAccent} /> : null} />
+            );
+          })}
         </ol>
-        <AccentBar language={piece.language} onPick={pickAccent} />
         <Button onClick={() => void check()} disabled={busy}>{busy ? "Checking…" : "Check"}</Button>
         <FailureNote error={error} />
       </section>
@@ -73,24 +80,32 @@ export function CorrectionStep({ piece, onChanged }: { piece: WritingPiece; onCh
   );
 }
 
+function newlyFixed(before: WritingFix[], after: WritingFix[]): number[] {
+  return after.flatMap((f, i) => (f.fixed && !before[i]?.fixed ? [i] : []));
+}
+
 function typed(fixes: WritingFix[]): Record<number, string> {
   return Object.fromEntries(fixes.flatMap((f, i) => (!f.fixed && f.rewrite ? [[i, f.rewrite]] : [])));
 }
 
-function Mistake({ number, mistake, fix, language, value, onChange, onEnter, inputRef, onFocus }: {
+function Mistake({ number, mistake, fix, language, leaving, value, onChange, onEnter, inputRef, onFocus, onLeft, accents }: {
   number: number;
   mistake: WritingCorrection;
   fix: WritingFix;
   language: string;
+  leaving: boolean;
   value: string;
   onChange: (v: string) => void;
   onEnter: () => void;
   inputRef: (el: HTMLInputElement | null) => void;
   onFocus: () => void;
+  onLeft: () => void;
+  accents: ReactNode;
 }) {
   const [pasteBlocked, setPasteBlocked] = useState(false);
   return (
-    <li className="rounded-lg border border-line p-3 text-sm">
+    <li className={`rounded-lg border border-line p-3 text-sm ${leaving ? "correction-leave" : ""}`}
+      onAnimationEnd={(e) => leaving && e.target === e.currentTarget && onLeft()}>
       <p>
         <span className="mr-2 text-muted">{number}.</span>
         <span className="text-bad line-through" lang={language}>{mistake.original}</span>
@@ -124,6 +139,7 @@ function Mistake({ number, mistake, fix, language, value, onChange, onEnter, inp
             }}
           />
           {pasteBlocked && <p className="mt-1 text-xs text-muted">Pasting is turned off: type it yourself.</p>}
+          {accents && <div className="mt-2">{accents}</div>}
         </>
       )}
     </li>
