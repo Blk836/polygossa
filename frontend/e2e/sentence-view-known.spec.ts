@@ -137,6 +137,7 @@ test.describe("audio", () => {
     await toggle.check();
     expect(decodeURIComponent((await page.context().cookies()).find((c) => c.name === "lector_reader")!.value)).toContain("each=1");
     await play(page);
+    await expect(current(page).locator(".w-speaking")).toHaveCount(1, { timeout: 10_000 });
     await expect(player(page).getByRole("button", { name: "Play", exact: true })).toBeVisible({ timeout: 10_000 });
     await onSentence(page, 1, 30);
     await page.keyboard.press(" ");
