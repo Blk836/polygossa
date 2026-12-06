@@ -382,20 +382,7 @@ main:has(> [data-reader]) {
   from { opacity: 1; }
   to { opacity: 0; }
 }
-@keyframes correction-leave {
-  from { opacity: 1; transform: none; }
-  to { opacity: 0; transform: translateX(1rem); }
-}
-.correction-leave {
-  animation: correction-leave 0.3s ease-in 1 both;
-}
-@keyframes correction-gone {
-  to { opacity: 0; }
-}
 @media (prefers-reduced-motion: reduce) {
-  .correction-leave {
-    animation: correction-gone 1ms linear 1 both;
-  }
   .polly-buzz-off {
     animation: none;
   }
