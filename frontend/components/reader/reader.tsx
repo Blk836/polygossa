@@ -9,6 +9,7 @@ import { ErrorNote } from "../ui";
 import { AudioPanel } from "./audio-panel";
 import { FinishPanel } from "./finish-panel";
 import { FollowMarker } from "./follow-along";
+import { HoldContext, ListeningContext, listenFor, listenStage, useListen } from "./listen-mode";
 import { slideBudgets } from "./follow-marker";
 import type { Spoken } from "./media-nav";
 import { Paragraph } from "./paragraph";
@@ -85,9 +86,11 @@ export function Reader({ initial, initialSettings, playlist }: {
   const measuring = useMeasuring();
   const { pages: fitted, videoMax, height } = useFitPages(paragraphs, measureRef, articleRef, measuring, `${settings.video}:${settings.tucked}:${settings.view}`);
   const bySentence = useMemo(() => sentencePages(paragraphs), [paragraphs]);
-  const mode = sentenceMode(settings, bySentence, fitted);
+  const canListen = listenFor(settings.view, audio, video);
+  const mode = sentenceMode(settings, bySentence, fitted, canListen.listen);
   const paging = useReaderPages(text.id, tokens, paragraphs, mode.pages, text.progress?.position ?? null);
   const { page, pages, goTo, goToToken } = paging;
+  const listen = useListen({ on: mode.listen, page, pages, mediaRef });
   const { reach } = mode;
   const budgets = useMemo(() => slideBudgets(audio?.timings ?? video?.timings ?? []), [audio, video]);
   const nextOf = useCallback((i: number) => nextWord(tokens, i, 1), [tokens]);
@@ -109,9 +112,9 @@ export function Reader({ initial, initialSettings, playlist }: {
   const markPageKnown = usePageKnown({ textId: text.id, statuses: vocab.shown, markRemainingKnown, onSaved, onError: setError });
   const leavePage = useCallback(
     (n: number) => {
-      if (settings.pageKnown && n === page + 1 && n <= paging.count) markPageKnown(paging.paragraphs);
+      if (settings.pageKnown && n === page + 1 && n <= paging.count && listen.counts(page)) markPageKnown(paging.paragraphs);
     },
-    [settings.pageKnown, page, paging.count, paging.paragraphs, markPageKnown],
+    [settings.pageKnown, page, paging.count, paging.paragraphs, markPageKnown, listen],
   );
   const follow = useCallback(
     (i: number) => {
@@ -128,8 +131,9 @@ export function Reader({ initial, initialSettings, playlist }: {
       if (mode.on && n === page + 1 && mediaRef.current?.carryOn()) return;
       leavePage(n);
       turnPage(n);
+      listen.playPage(n);
     },
-    [mode.on, page, leavePage, turnPage],
+    [mode.on, page, leavePage, turnPage, listen],
   );
 
   const onOpen = useCallback(() => {
@@ -172,12 +176,15 @@ export function Reader({ initial, initialSettings, playlist }: {
   const sentenceText = sentenceOf(sentences, paging.paragraphs);
   const { pauseEach } = mode;
   const note = pageNote(settings.pageKnown, page, paging.count, unseenHere, mode.unit);
+  const listening = listenStage(listen, <SentenceTranslation key={page} text={sentenceText} language={language} isPro={isPro} cache={translations} />, settings.pauseEach);
 
   return (
     <ListenContext.Provider value={session.listen}>
+    <HoldContext.Provider value={listen.hold}>
+    <ListeningContext.Provider value={mode.listen}>
     <div {...layoutProps(settings, !!video, media.playerBar)}>
       <div className="reader-column min-w-0 lg:col-start-1">
-        <ReaderHeader text={text} playlist={playlist} stats={stats} settings={settings} onSettings={updateSettings} audio={audioButton} media={media.shortcuts} />
+        <ReaderHeader text={text} playlist={playlist} stats={stats} settings={settings} onSettings={updateSettings} audio={audioButton} media={media.shortcuts} listenBlocked={canListen.blocked} />
       </div>
       <VideoPanel
         ref={mediaRef} video={video} tokens={tokens} onSpoken={setSpoken} onJumpToToken={jumpToToken} cueToken={cueToken} pauseEach={pauseEach} maxHeight={videoMax}
@@ -201,10 +208,10 @@ export function Reader({ initial, initialSettings, playlist }: {
             onKeyDown={focus.onKeyDown}
           >
             <ArticleBody on={mode.on} paragraphs={paging.paragraphs} pages={pages} page={page} height={height} paragraph={paragraph} onMove={(dir) => changePage(page + dir)}
-              below={<SentenceTranslation key={page} text={sentenceText} language={language} isPro={isPro} cache={translations} />} />
+              {...listening.stage} />
           </article>
           <PageArrows page={page} count={paging.count} onPage={changePage} hidden={mode.on} />
-          <FollowMarker enabled={showsMarker(followsWord(settings.follow), media.playerBar)} containerRef={articleRef} active={active} nextOf={nextOf} budgets={budgets} page={page} />
+          <FollowMarker enabled={showsMarker(followsWord(settings.follow), media.playerBar, listen.hiddenHere)} containerRef={articleRef} active={active} nextOf={nextOf} budgets={budgets} page={page} />
 
           {measuring && <TextMeasure ref={measureRef} paragraphs={paragraphs} unseen={stats.unseen} className={articleClass(language, settings.size, false)} />}
 
@@ -232,7 +239,7 @@ export function Reader({ initial, initialSettings, playlist }: {
 
         <ReaderNav on={mode.on} page={page} count={paging.count} onPage={changePage} note={note}>
           <SentenceExtras key={page} text={sentenceText} language={language} textId={text.id} onSaved={onSaved} media={media}
-            pauseEach={settings.pauseEach} onPauseEach={(each) => updateSettings({ pauseEach: each })} />
+            pauseEach={listening.pauseEach} onPauseEach={(each) => updateSettings({ pauseEach: each })} />
         </ReaderNav>
 
         <FinishPanel
@@ -261,6 +268,8 @@ export function Reader({ initial, initialSettings, playlist }: {
         />
       )}
     </div>
+    </ListeningContext.Provider>
+    </HoldContext.Provider>
     </ListenContext.Provider>
   );
 }

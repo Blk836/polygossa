@@ -23,9 +23,10 @@ interface Props {
   onSettings: (change: Partial<ReaderSettings>) => void;
   audio: { open: boolean; exists: boolean; toggle: () => void } | null;
   media: boolean;
+  listenBlocked: string | null;
 }
 
-export function ReaderHeader({ text, playlist, stats, settings, onSettings, audio, media }: Props) {
+export function ReaderHeader({ text, playlist, stats, settings, onSettings, audio, media, listenBlocked }: Props) {
   return (
     <div className="mb-5">
       {playlist ? <PlaylistStrip playlist={playlist} /> : <Link href="/library" className="text-sm text-muted hover:text-ink">← Library</Link>}
@@ -46,7 +47,7 @@ export function ReaderHeader({ text, playlist, stats, settings, onSettings, audi
               <HeadphonesIcon className="size-4" />
             </button>
           )}
-          <SettingsMenu settings={settings} onChange={onSettings} />
+          <SettingsMenu settings={settings} onChange={onSettings} listenBlocked={listenBlocked} />
           <ShortcutsMenu media={media} />
         </div>
       </div>

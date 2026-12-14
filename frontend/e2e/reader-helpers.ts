@@ -153,6 +153,7 @@ window.YT = { Player: class {
   getCurrentTime() { return 0; }
   getDuration() { return 600; }
   setPlaybackRate() {} destroy() {}
+  unloadModule(m) { (window.__unloaded ||= []).push(m); }
 } };
 window.onYouTubeIframeAPIReady?.();
 `;

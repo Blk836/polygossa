@@ -56,6 +56,6 @@ export function pageNote(pageKnown: boolean, page: number, count: number, unseen
   return unit === "page" ? `Turning the page marks the ${words} on this page as known.` : `Moving on marks the ${words} in this sentence as known.`;
 }
 
-export function showsMarker(followWord: boolean, playerBar: boolean): boolean {
-  return followWord && playerBar;
+export function showsMarker(followWord: boolean, playerBar: boolean, hidden = false): boolean {
+  return followWord && playerBar && !hidden;
 }

@@ -308,6 +308,22 @@ main:has(> [data-reader]) {
   }
 }
 
+.listen-blur {
+  filter: blur(10px);
+}
+@keyframes listen-in {
+  from { filter: blur(10px); opacity: 0.6; }
+  to { filter: none; opacity: 1; }
+}
+.listen-in {
+  animation: listen-in 240ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .listen-in {
+    animation: none;
+  }
+}
+
 @keyframes streak-flicker {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.7; }

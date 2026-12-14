@@ -43,6 +43,7 @@ describe("parseReaderSettings", () => {
     expect(parseReaderSettings("video%3Dmini")).toEqual({ ...DEFAULT_READER_SETTINGS, video: "mini" });
     expect(parseReaderSettings("tuck%3D1")).toEqual({ ...DEFAULT_READER_SETTINGS, tucked: true });
     expect(parseReaderSettings("view%3Dsentences")).toEqual({ ...DEFAULT_READER_SETTINGS, view: "sentences" });
+    expect(parseReaderSettings("view%3Dlisten")).toEqual({ ...DEFAULT_READER_SETTINGS, view: "listen" });
     expect(parseReaderSettings("each%3D1")).toEqual({ ...DEFAULT_READER_SETTINGS, pauseEach: true });
   });
 

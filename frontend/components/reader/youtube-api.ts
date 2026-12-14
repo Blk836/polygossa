@@ -6,6 +6,7 @@ export interface YTPlayer {
   getDuration(): number;
   setPlaybackRate(rate: number): void;
   destroy(): void;
+  unloadModule?(module: string): void;
 }
 
 interface YTPlayerOptions {

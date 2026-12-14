@@ -4,7 +4,7 @@ export type TextWidth = "standard" | "wide" | "full";
 
 export type VideoLayout = "beside" | "mini";
 
-export type ReaderView = "pages" | "sentences";
+export type ReaderView = "pages" | "sentences" | "listen";
 
 export interface ReaderSettings {
   size: number;
@@ -55,7 +55,7 @@ function oneOf<T extends string>(value: string | null, choices: readonly T[], fa
 
 const WIDTHS: TextWidth[] = ["standard", "wide", "full"];
 const VIDEO_LAYOUTS: VideoLayout[] = ["beside", "mini"];
-const VIEWS: ReaderView[] = ["pages", "sentences"];
+const VIEWS: ReaderView[] = ["pages", "sentences", "listen"];
 
 function size(value: string | null): number | null {
   if (value === null) return DEFAULT_READER_SETTINGS.size;
