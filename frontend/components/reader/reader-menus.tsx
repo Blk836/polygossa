@@ -66,37 +66,49 @@ const WIDTHS: { value: TextWidth; label: string }[] = [
 const VIEWS: { value: ReaderView; label: string }[] = [
   { value: "pages", label: "Pages" },
   { value: "sentences", label: "Sentences" },
+  { value: "listen", label: "Listen" },
 ];
 
-function Picker<T extends string>({ id, label, choices, value, onChange }: {
+function Picker<T extends string>({ id, label, choices, value, onChange, disabled, note }: {
   id: string;
   label: string;
   choices: { value: T; label: string }[];
   value: T;
   onChange: (value: T) => void;
+  disabled?: T;
+  note?: string | null;
 }) {
   return (
-    <div className="flex items-center justify-between gap-3 py-1.5">
-      <span id={id}>{label}</span>
-      <div role="radiogroup" aria-labelledby={id} className="inline-flex rounded-lg border border-line bg-paper p-0.5 text-xs">
-        {choices.map((c) => (
-          <button
-            key={c.value}
-            type="button"
-            role="radio"
-            aria-checked={value === c.value}
-            onClick={() => onChange(c.value)}
-            className={`rounded-md px-2.5 py-1 transition ${value === c.value ? "bg-card font-medium text-ink shadow-sm ring-1 ring-line" : "text-muted hover:text-ink"}`}
-          >
-            {c.label}
-          </button>
-        ))}
+    <div className="py-1.5">
+      <div className="flex items-center justify-between gap-3">
+        <span id={id}>{label}</span>
+        <div role="radiogroup" aria-labelledby={id} className="inline-flex rounded-lg border border-line bg-paper p-0.5 text-xs">
+          {choices.map((c) => (
+            <button
+              key={c.value}
+              type="button"
+              role="radio"
+              aria-checked={value === c.value}
+              disabled={c.value === disabled}
+              onClick={() => onChange(c.value)}
+              className={`rounded-md px-2.5 py-1 transition disabled:opacity-40 ${value === c.value ? "bg-card font-medium text-ink shadow-sm ring-1 ring-line" : "text-muted enabled:hover:text-ink"}`}
+            >
+              {c.label}
+            </button>
+          ))}
+        </div>
       </div>
+      {note && <p className="mt-1 text-right text-xs text-muted">{note}</p>}
     </div>
   );
 }
 
-export function SettingsMenu({ settings, onChange }: { settings: ReaderSettings; onChange: (change: Partial<ReaderSettings>) => void }) {
+export function SettingsMenu({ settings, onChange, listenBlocked = null }: {
+  settings: ReaderSettings;
+  onChange: (change: Partial<ReaderSettings>) => void;
+  listenBlocked?: string | null;
+}) {
+  const view = settings.view === "listen" && listenBlocked ? "sentences" : settings.view;
   return (
     <Menu label="Reader settings" button={<span aria-hidden>Aa</span>}>
       <div className="flex items-center justify-between pb-2">
@@ -106,7 +118,8 @@ export function SettingsMenu({ settings, onChange }: { settings: ReaderSettings;
           <button className={sizeButton} onClick={() => onChange({ size: settings.size + 1 })} disabled={settings.size >= TEXT_SIZES - 1} aria-label="Larger text">A+</button>
         </span>
       </div>
-      <Picker id="reader-view" label="View" choices={VIEWS} value={settings.view} onChange={(view) => onChange({ view })} />
+      <Picker id="reader-view" label="View" choices={VIEWS} value={view} onChange={(v) => onChange({ view: v })}
+        disabled={listenBlocked ? "listen" : undefined} note={listenBlocked} />
       <Picker id="reader-text-width" label="Text width" choices={WIDTHS} value={settings.width} onChange={(width) => onChange({ width })} />
       <Toggle label="Quiet colours" hint="Hide new-word highlighting." checked={settings.quiet} onChange={(quiet) => onChange({ quiet })} />
       <Toggle

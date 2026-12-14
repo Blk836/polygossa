@@ -4,6 +4,7 @@ import { useCallback, useContext, useEffect, useMemo, useRef, useState } from "r
 import type { Token, WordTiming } from "@/lib/types";
 import { firstWordOfSentence, sentenceSegments, type Segment } from "./audio-sync";
 import { cueMs, holdAt, loopRestart, segmentAt, sentenceStart, spokenAt, type MediaShortcut, type Spoken } from "./media-nav";
+import { HoldContext } from "./listen-mode";
 import { ListenContext } from "./use-reading-session";
 
 export interface MediaElement {
@@ -54,6 +55,7 @@ export function useMediaPlayer({ media, timings, tokens, duration, playing, onSp
   const segments = useMemo(() => sentenceSegments(tokens, timings, duration), [tokens, timings, duration]);
   const firstWords = useMemo(() => firstWordOfSentence(tokens), [tokens]);
   const listen = useContext(ListenContext);
+  const onHold = useContext(HoldContext);
 
   useEffect(() => {
     listen?.set(playing, Date.now());
@@ -86,11 +88,12 @@ export function useMediaPlayer({ media, timings, tokens, duration, playing, onSp
       m.seek(hold);
       ms = hold;
       held.current = true;
+      onHold?.(true);
     } else playingSegment.current = segmentAt(segments, ms);
     if (playing) setTouched(true);
     if (playing || touched) follow(ms);
     else setTime(ms);
-  }, [media, looped, playing, touched, follow, setTouched, pauseEach, segments]);
+  }, [media, looped, playing, touched, follow, setTouched, pauseEach, segments, onHold]);
 
   useEffect(() => {
     if (!touched && !moved.current && duration > 0) media.seek(cue);
@@ -112,13 +115,14 @@ export function useMediaPlayer({ media, timings, tokens, duration, playing, onSp
       const m = media;
       pageStart.current = null;
       held.current = false;
+      onHold?.(false);
       playingSegment.current = segmentAt(segments, ms);
       setTouched(true);
       m.seek(ms);
       if (play) m.play();
       follow(ms);
     },
-    [media, follow, setTouched, segments],
+    [media, follow, setTouched, segments, onHold],
   );
 
   const goToSentence = useCallback(

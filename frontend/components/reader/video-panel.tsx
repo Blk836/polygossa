@@ -6,6 +6,7 @@ import type { TextDetail, Token } from "@/lib/types";
 import { MiniPlayerIcon, SideBySideIcon } from "../icons";
 import { createMediaClock, type MediaClock } from "./media-clock";
 import { PlayerBar } from "./player-bar";
+import { useHiddenCaptions } from "./listen-mode";
 import type { Spoken } from "./media-nav";
 import type { VideoLayout } from "./reader-settings";
 import { VIDEO_BESIDE } from "./use-media-query";
@@ -178,6 +179,7 @@ const VideoPlayer = forwardRef<MediaHandle, Props>(function VideoPlayer({ video,
     [smooth, showFirst],
   );
   const { failed, playing, buffering, seconds } = useYouTube(video.videoId, host, yt, cue);
+  useHiddenCaptions(yt, seconds > 0, playing);
   useEffect(() => {
     clock.current.playing = playing && !buffering;
   }, [playing, buffering]);

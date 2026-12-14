@@ -3,6 +3,7 @@
 import { useRef, useState, type PointerEvent, type ReactNode } from "react";
 import type { Token } from "@/lib/types";
 import { ChevronLeftIcon, ChevronRightIcon } from "../icons";
+import { HiddenSentence } from "./listen-mode";
 import type { ReaderPage } from "./reader-pages";
 import { ReaderPager } from "./reader-pager";
 import type { ReaderSettings } from "./reader-settings";
@@ -10,6 +11,8 @@ import type { ReaderSettings } from "./reader-settings";
 const SWIPE_PX = 50;
 
 type Side = "previous" | "next";
+
+type Hides = ((n: number) => boolean) | undefined;
 
 function useDirection(page: number): Side | null {
   const [seen, setSeen] = useState<{ page: number; side: Side | null }>({ page, side: null });
@@ -38,9 +41,18 @@ function useSentenceSwipe(onMove: (dir: 1 | -1) => void) {
   };
 }
 
-function Neighbour({ side, page, paragraph, onMove }: {
+const listenAttr = (hides: Hides, n: number) => (hides ? (hides(n) ? "hidden" : "shown") : undefined);
+
+function Sentence({ page, n, hides, paragraph }: { page: ReaderPage; n: number; hides: Hides; paragraph: (p: Token[], key: number) => ReactNode }) {
+  if (hides?.(n)) return <HiddenSentence page={page} />;
+  return <>{page.map(paragraph)}</>;
+}
+
+function Neighbour({ side, page, n, hides, paragraph, onMove }: {
   side: Side;
   page: ReaderPage | undefined;
+  n: number;
+  hides: Hides;
   paragraph: (p: Token[], key: number) => ReactNode;
   onMove: () => void;
 }) {
@@ -48,26 +60,30 @@ function Neighbour({ side, page, paragraph, onMove }: {
   return (
     <div
       data-sentence={side}
+      data-listen={listenAttr(hides, n)}
       onClick={(e) => {
         if (!(e.target as HTMLElement).closest("[data-i]")) onMove();
       }}
       className="sentence-side min-h-0 w-full max-w-3xl shrink-0 cursor-pointer overflow-hidden rounded-xl px-4 py-2 text-center text-[0.8em] opacity-45 transition-opacity hover:opacity-70 [&_p]:mb-0 [&_p]:line-clamp-1 [@media(min-height:56rem)]:[&_p]:line-clamp-2"
     >
-      {page.map(paragraph)}
+      <Sentence page={page} n={n} hides={hides} paragraph={paragraph} />
     </div>
   );
 }
 
-export function SentenceStage({ pages, page, height, paragraph, onMove, below }: {
+export function SentenceStage({ pages, page, height, paragraph, onMove, below, hides, onReveal }: {
   pages: ReaderPage[];
   page: number;
   height: number | null;
   paragraph: (p: Token[], key: number) => ReactNode;
   onMove: (dir: 1 | -1) => void;
   below: ReactNode;
+  hides?: Hides;
+  onReveal?: () => void;
 }) {
   const side = useDirection(page);
   const swipe = useSentenceSwipe(onMove);
+  const hidden = !!hides?.(page);
   return (
     <div
       data-sentence-stage=""
@@ -75,16 +91,20 @@ export function SentenceStage({ pages, page, height, paragraph, onMove, below }:
       style={height ? { height } : undefined}
       className="flex min-h-64 touch-pan-y flex-col items-center justify-center gap-5 py-4"
     >
-      <Neighbour side="previous" page={pages[page - 2]} paragraph={paragraph} onMove={() => onMove(-1)} />
+      <Neighbour side="previous" page={pages[page - 2]} n={page - 1} hides={hides} paragraph={paragraph} onMove={() => onMove(-1)} />
       <div
         key={`current-${page}`}
         data-sentence="current"
-        className={`min-h-0 w-full max-w-3xl shrink overflow-y-auto px-2 text-center text-[1.3em] leading-relaxed [&_p]:mb-0 ${side ? `sentence-in-${side}` : ""}`}
+        data-listen={listenAttr(hides, page)}
+        onClick={hidden ? onReveal : undefined}
+        className={`min-h-0 w-full max-w-3xl shrink overflow-y-auto px-2 text-center text-[1.3em] leading-relaxed [&_p]:mb-0 ${side ? `sentence-in-${side}` : ""} ${hidden ? "cursor-pointer" : ""}`}
       >
-        {(pages[page - 1] ?? []).map(paragraph)}
+        <div key={hidden ? "hidden" : "shown"} className={hides && !hidden ? "listen-in" : undefined}>
+          <Sentence page={pages[page - 1] ?? []} n={page} hides={hides} paragraph={paragraph} />
+        </div>
       </div>
       {below}
-      <Neighbour side="next" page={pages[page]} paragraph={paragraph} onMove={() => onMove(1)} />
+      <Neighbour side="next" page={pages[page]} n={page + 1} hides={hides} paragraph={paragraph} onMove={() => onMove(1)} />
     </div>
   );
 }
@@ -120,12 +140,13 @@ export function SentenceBar({ page, count, onPage, note, children }: {
   );
 }
 
-export function sentenceMode(settings: Pick<ReaderSettings, "view" | "pauseEach">, bySentence: ReaderPage[], fitted: ReaderPage[] | null) {
-  const on = settings.view === "sentences";
+export function sentenceMode(settings: Pick<ReaderSettings, "view" | "pauseEach">, bySentence: ReaderPage[], fitted: ReaderPage[] | null, listen = false) {
+  const on = settings.view !== "pages";
   return {
     on,
+    listen,
     reach: on ? 1 : 0,
-    pauseEach: on && settings.pauseEach,
+    pauseEach: on && (settings.pauseEach || listen),
     unit: on ? ("sentence" as const) : ("page" as const),
     pages: on ? bySentence : fitted,
   };

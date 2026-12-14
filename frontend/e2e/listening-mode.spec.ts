@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
-import { addSyncedAudio, article, cleanUp, createText, openReader, pager, player, setReaderCookie, silentWav, TALL, type Created } from "./reader-helpers";
+import { addUntimedAudio, caught, hidden, LISTEN, paused, play, playing, replayButton, revealButton, settings, shown, viewChoice } from "./listen-helpers";
+import { addSyncedAudio, article, cleanUp, createText, createVideo, fakeYouTube, openReader, pager, setReaderCookie, TALL, type Created } from "./reader-helpers";
 import { after, before, current, firstWordOf, markKnownCalls, nextSentence, onSentence, previousSentence, sentenceNav, sentenceWord } from "./sentence-helpers";
 
 let created: Created | null = null;
@@ -11,8 +12,6 @@ test.afterEach(async ({ page }) => {
   created = null;
 });
 
-const LISTEN = "view%3Dlisten";
-
 async function openListen(page: Page, opts: { cookie?: string; path?: string; audio?: number | "untimed" } = {}) {
   await setReaderCookie(page, opts.cookie ? `${LISTEN}%26${opts.cookie}` : LISTEN);
   created = await createText(page, 300);
@@ -20,31 +19,6 @@ async function openListen(page: Page, opts: { cookie?: string; path?: string; au
   else await addSyncedAudio(page, created.id, opts.audio ?? 60);
   await openReader(page, `/read/${created.id}${opts.path ?? ""}`);
 }
-
-async function addUntimedAudio(page: Page, id: number) {
-  const upload = await page.request.post(`/api/texts/${id}/audio`, {
-    multipart: { file: { name: "silence.wav", mimeType: "audio/wav", buffer: silentWav(60) } },
-  });
-  expect(upload.ok(), await upload.text()).toBe(true);
-}
-
-const settings = (page: Page) => page.getByRole("button", { name: "Reader settings" });
-const viewChoice = (page: Page, name: string) => page.getByRole("radiogroup", { name: "View" }).getByRole("radio", { name });
-const revealButton = (page: Page) => page.getByRole("button", { name: "Reveal" });
-const replayButton = (page: Page) => page.getByRole("button", { name: "Replay", exact: true });
-const caught = (page: Page) => page.getByText("Did you catch it?");
-const play = (page: Page) => player(page).getByRole("button", { name: "Play", exact: true }).click();
-const paused = (page: Page) => expect(player(page).getByRole("button", { name: "Play", exact: true })).toBeVisible({ timeout: 10_000 });
-
-async function hidden(where: ReturnType<typeof current>) {
-  await expect(where).toHaveAttribute("data-listen", "hidden");
-  await expect(where.locator(".listen-blur")).toHaveCount(1);
-  const blur = await where.locator(".listen-blur").evaluate((e) => getComputedStyle(e).filter);
-  expect(blur).toMatch(/blur\((\d+)px\)/);
-  expect(Number(/blur\((\d+)px\)/.exec(blur)![1])).toBeGreaterThanOrEqual(8);
-}
-
-const shown = (where: ReturnType<typeof current>) => expect(where).toHaveAttribute("data-listen", "shown");
 
 test.describe("choosing it", () => {
   test("Listen is a third View choice, blurs the sentence in focus and is remembered for the next lesson's first paint", async ({ page }) => {
@@ -112,8 +86,6 @@ test.describe("hidden until revealed", () => {
     await expect(current(page).locator(".listen-blur")).toHaveAttribute("inert", "");
     await expect(current(page).locator("[data-i]")).toHaveCount(0);
     await expect(article(page).locator(".w-new")).toHaveCount(0);
-    await current(page).locator(".listen-blur").click();
-    await expect(page.getByTestId("meanings")).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Tap to see the translation" })).toHaveCount(0);
     await expect(page.getByRole("link", { name: "Sentence translations with Pro" })).toHaveCount(0);
     const text = await page.locator("main").innerText();
@@ -123,7 +95,7 @@ test.describe("hidden until revealed", () => {
   for (const [how, act] of [
     ["clicking Reveal", (page: Page) => revealButton(page).click()],
     ["pressing Enter", (page: Page) => page.keyboard.press("Enter")],
-    ["tapping the blurred sentence", (page: Page) => current(page).locator(".listen-blur").click()],
+    ["tapping the blurred sentence", (page: Page) => current(page).click()],
   ] as const) {
     test(`${how} reveals the sentence in focus, and its words click as in the sentence view`, async ({ page }) => {
       await openListen(page, { cookie: "known%3D0" });
@@ -140,7 +112,7 @@ test.describe("hidden until revealed", () => {
     await openListen(page, { cookie: "known%3D0" });
     await revealButton(page).click();
     await nextSentence(page).click();
-    await onSentence(page, 2, 30);
+    await expect(sentenceNav(page)).toContainText("2 / 30");
     await hidden(current(page));
     await shown(before(page));
     await previousSentence(page).click();
@@ -162,8 +134,14 @@ test.describe("hidden until revealed", () => {
   test("with reduced motion, revealing doesn't animate", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await openListen(page, { cookie: "known%3D0" });
-    const duration = await current(page).locator(".listen-blur").evaluate((e) => getComputedStyle(e).transitionDuration);
-    expect(duration.split(",").every((d) => parseFloat(d) === 0)).toBe(true);
+    await revealButton(page).click();
+    await expect.poll(() => current(page).locator(".listen-in").evaluate((e) => getComputedStyle(e).animationName)).toBe("none");
+  });
+
+  test("without reduced motion, revealing fades the sentence in", async ({ page }) => {
+    await openListen(page, { cookie: "known%3D0" });
+    await revealButton(page).click();
+    await expect.poll(() => current(page).locator(".listen-in").evaluate((e) => getComputedStyle(e).animationName)).toBe("listen-in");
   });
 });
 
@@ -172,14 +150,25 @@ test.describe("playing and pausing", () => {
     await openListen(page, { cookie: "known%3D0" });
     await expect(page.getByRole("checkbox", { name: "Pause after each sentence" })).toHaveCount(0);
     await play(page);
-    await expect(player(page).getByRole("button", { name: "Pause" })).toBeVisible();
+    await playing(page);
     await expect(caught(page)).toHaveCount(0);
     await revealButton(page).click();
-    await expect(player(page).getByRole("button", { name: "Pause" })).toBeVisible();
+    await playing(page);
     await paused(page);
     await expect(sentenceNav(page)).toContainText("1 / 30");
+    await shown(current(page));
+    await expect(replayButton(page)).toBeVisible();
+  });
+
+  test("a sentence not yet revealed stops at its end and asks whether I caught it", async ({ page }) => {
+    await openListen(page, { cookie: "known%3D0" });
+    await play(page);
+    await paused(page);
+    await expect(sentenceNav(page)).toContainText("1 / 30");
+    await hidden(current(page));
     await expect(caught(page)).toBeVisible();
     await expect(replayButton(page)).toBeVisible();
+    await expect(revealButton(page)).toBeVisible();
   });
 
   test("Replay plays the sentence again, keeps it blurred, and stops at its end again", async ({ page }) => {
@@ -187,12 +176,12 @@ test.describe("playing and pausing", () => {
     await play(page);
     await paused(page);
     await replayButton(page).click();
-    await expect(player(page).getByRole("button", { name: "Pause" })).toBeVisible();
+    await playing(page);
     await hidden(current(page));
     await paused(page);
     await expect(sentenceNav(page)).toContainText("1 / 30");
     await page.keyboard.press("r");
-    await expect(player(page).getByRole("button", { name: "Pause" })).toBeVisible();
+    await playing(page);
   });
 
   for (const [how, act] of [
@@ -207,7 +196,7 @@ test.describe("playing and pausing", () => {
       await act(page);
       await expect(sentenceNav(page)).toContainText("2 / 30");
       await hidden(current(page));
-      await expect(player(page).getByRole("button", { name: "Pause" })).toBeVisible();
+      await playing(page);
     });
   }
 
@@ -215,7 +204,7 @@ test.describe("playing and pausing", () => {
     await openListen(page, { path: "?page=5", cookie: "known%3D0" });
     await page.keyboard.press("ArrowLeft");
     await expect(sentenceNav(page)).toContainText("4 / 30");
-    await expect(player(page).getByRole("button", { name: "Pause" })).toBeVisible();
+    await playing(page);
     await paused(page);
     await expect(sentenceNav(page)).toContainText("4 / 30");
   });
@@ -239,7 +228,7 @@ test.describe("known words: only what I revealed", () => {
     await openListen(page);
     await nextSentence(page).click();
     await expect(sentenceNav(page)).toContainText("2 / 30");
-    await play(page);
+    await playing(page);
     await paused(page);
     await page.keyboard.press(" ");
     await expect(sentenceNav(page)).toContainText("3 / 30");
@@ -263,9 +252,19 @@ test.describe("known words: only what I revealed", () => {
 
   test("the last sentence shows the usual finish prompt", async ({ page }) => {
     await openListen(page, { path: "?page=30", cookie: "known%3D0" });
-    await expect(page.getByText("Finished reading?")).toBeVisible();
+    await expect(page.locator('[data-finish="prompt"]')).toContainText("Finished reading?");
+    await expect(page.locator('[data-finish="prompt"]')).toContainText("will be marked as known");
     await expect(page.getByRole("button", { name: "Finish lesson" })).toBeVisible();
   });
+});
+
+test("a video lesson in Listen blurs the transcript and turns off the video's own captions", async ({ page }) => {
+  await fakeYouTube(page);
+  await setReaderCookie(page, `${LISTEN}%26known%3D0`);
+  created = await createVideo(page, 300);
+  await openReader(page, `/read/${created.id}`);
+  await hidden(current(page));
+  await expect.poll(() => page.evaluate(() => (window as unknown as { __unloaded?: string[] }).__unloaded ?? [])).toContain("captions");
 });
 
 test("switching to Sentences shows everything and stops pausing after each sentence", async ({ page }) => {

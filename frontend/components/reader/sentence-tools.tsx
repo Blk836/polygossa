@@ -90,13 +90,13 @@ export function PauseEachToggle({ checked, onChange }: { checked: boolean; onCha
 
 export function SentenceExtras({ text, language, textId, onSaved, media, pauseEach, onPauseEach }: Parameters<typeof SaveSentence>[0] & {
   media: { synced: boolean; playerBar: boolean };
-  pauseEach: boolean;
+  pauseEach: boolean | null;
   onPauseEach: (value: boolean) => void;
 }) {
   return (
     <>
       <SaveSentence text={text} language={language} textId={textId} onSaved={onSaved} />
-      {media.synced && media.playerBar && <PauseEachToggle checked={pauseEach} onChange={onPauseEach} />}
+      {media.synced && media.playerBar && pauseEach !== null && <PauseEachToggle checked={pauseEach} onChange={onPauseEach} />}
     </>
   );
 }
