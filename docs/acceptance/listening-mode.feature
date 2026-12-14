@@ -142,11 +142,12 @@ Feature: Listening mode: hear each sentence before seeing it
     When I move to sentence 6
     Then they stay blue
 
-  Scenario: Finishing the lesson in Listen
+  Scenario: Finishing the lesson in Listen works as in the other views
     Given I am on the last sentence
-    When I finish the lesson
-    Then its blue words are marked known only if I revealed it and the setting is on
-    And the same finish panel appears as in the other views
+    Then the same finish prompt appears as in the other views, saying how many words I didn't click will be
+      marked known
+    When I click "Finish lesson"
+    Then those words are marked known, revealed or not, because I chose to finish
 
   # --- Leaving Listen --------------------------------------------------------------------------------------------
 
