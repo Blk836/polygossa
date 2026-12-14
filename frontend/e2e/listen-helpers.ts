@@ -16,8 +16,11 @@ export const viewChoice = (page: Page, name: string) => page.getByRole("radiogro
 export const revealButton = (page: Page) => page.getByRole("button", { name: "Reveal" });
 export const replayButton = (page: Page) => page.getByRole("button", { name: "Replay", exact: true });
 export const caught = (page: Page) => page.getByText("Did you catch it?");
-export const play = (page: Page) => player(page).getByRole("button", { name: "Play", exact: true }).click();
 export const playing = (page: Page) => expect(player(page).getByRole("button", { name: "Pause" })).toBeVisible();
+export async function play(page: Page) {
+  await player(page).getByRole("button", { name: "Play", exact: true }).click();
+  await playing(page);
+}
 export const paused = (page: Page) => expect(player(page).getByRole("button", { name: "Play", exact: true })).toBeVisible({ timeout: 10_000 });
 
 export async function hidden(where: ReturnType<typeof current>) {
