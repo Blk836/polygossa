@@ -3,6 +3,7 @@ export const ALL = ["backend", "e2e", "frontend", "images", "infra", "tools"];
 const RULES = [
   [/^\.github\//, null],
   [/^tools\/ci-checks(\/|\.mjs$)/, null],
+  [/^\.claude\/(settings\.json|skills\/)/, ["tools"]],
   [/^docs\/|\.md$/, []],
   [/^(backend\/Dockerfile|frontend\/Dockerfile$|frontend\/\.dockerignore$)/, ["images"]],
   [/^infra\/lib\/images\.ts$/, ["infra", "tools", "images"]],
@@ -12,7 +13,7 @@ const RULES = [
   [/^frontend\/(package(-lock)?\.json|next\.config\.ts)$/, ["frontend", "tools", "e2e", "images"]],
   [/^frontend\//, ["frontend", "tools", "e2e"]],
   [/^infra\//, ["infra", "tools"]],
-  [/^(tools\/|\.claude\/settings\.json$)/, ["tools"]],
+  [/^tools\//, ["tools"]],
 ];
 
 export function checksFor(files) {
