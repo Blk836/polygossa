@@ -1,0 +1,39 @@
+{
+  "permissions": {
+    "deny": [
+      "Bash(git * --hard*)",
+      "Bash(git checkout -- *)",
+      "Bash(git restore *)",
+      "Bash(git clean *)",
+      "Bash(git stash drop*)",
+      "Bash(git stash clear*)",
+      "Bash(git worktree remove --force*)",
+      "Bash(git worktree remove -f*)",
+      "Bash(git worktree remove * --force*)",
+      "Bash(git push --force*)",
+      "Bash(git push -f*)",
+      "Bash(git push * --force*)",
+      "Bash(git push * -f*)",
+      "Bash(*Backend.xml*)",
+      "PowerShell(git * --hard*)",
+      "PowerShell(git checkout -- *)",
+      "PowerShell(git restore *)",
+      "PowerShell(git clean *)",
+      "PowerShell(git stash drop*)",
+      "PowerShell(git stash clear*)",
+      "PowerShell(git worktree remove --force*)",
+      "PowerShell(git worktree remove -f*)",
+      "PowerShell(git worktree remove * --force*)",
+      "PowerShell(git push --force*)",
+      "PowerShell(git push -f*)",
+      "PowerShell(git push * --force*)",
+      "PowerShell(git push * -f*)",
+      "PowerShell(*Backend.xml*)",
+      "Read(/.idea/runConfigurations/Backend.xml)",
+      "Read(.env)",
+      "Read(.env.local)",
+      "Read(/frontend/.env.local)",
+      "Edit(/.claude/settings.json)"
+    ]
+  }
+}
