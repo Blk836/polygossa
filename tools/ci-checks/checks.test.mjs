@@ -96,3 +96,7 @@ test("the result is written as GitHub step outputs", () => {
 test("Claude Code's shared settings run only the tools checks", () => {
   assert.deepEqual(checksFor([".claude/settings.json"]), only("tools"));
 });
+
+test("Claude Code's project skills run the tools checks, which keep them well-formed", () => {
+  assert.deepEqual(checksFor([".claude/skills/verify/SKILL.md"]), only("tools"));
+});
