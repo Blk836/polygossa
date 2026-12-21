@@ -12,7 +12,7 @@ const RULES = [
   [/^frontend\/(package(-lock)?\.json|next\.config\.ts)$/, ["frontend", "tools", "e2e", "images"]],
   [/^frontend\//, ["frontend", "tools", "e2e"]],
   [/^infra\//, ["infra", "tools"]],
-  [/^tools\//, ["tools"]],
+  [/^(tools\/|\.claude\/settings\.json$)/, ["tools"]],
 ];
 
 export function checksFor(files) {

@@ -92,3 +92,7 @@ test("the result is written as GitHub step outputs", () => {
   assert.deepEqual(outputLines(only("infra", "tools")),
     ["backend=false", "e2e=false", "frontend=false", "images=false", "infra=true", "tools=true"]);
 });
+
+test("Claude Code's shared settings run only the tools checks", () => {
+  assert.deepEqual(checksFor([".claude/settings.json"]), only("tools"));
+});
