@@ -229,6 +229,28 @@ class ImportVideoWhisperApiTest {
     }
 
     @Test
+    void aDownloaderYouTubeOnlyServesSignedOutStillImports() throws Exception {
+        YT_DLP.outdated();
+        YT_DLP.worksSignedOut();
+        importVideo(BLOCKED, 201);
+        assertThat(YT_DLP.downloads().getLast()).doesNotContain("--cookies-from-browser");
+    }
+
+    @Test
+    void whenTheDownloaderCantBeRepairedTheMessageSaysSo() throws Exception {
+        YT_DLP.outdated();
+        for (String video : List.of(BLOCKED, NO_FRENCH)) {
+            JsonNode err = importVideo(video, 422);
+            assertThat(err.get("code").asString()).isEqualTo("no_captions");
+            assertThat(err.get("message").asString()).isEqualTo("YouTube's audio can't be downloaded right now, and "
+                    + "updating the downloader (yt-dlp) didn't help" + WAY);
+        }
+        assertThat(AI.transcriptionRequests()).isEmpty();
+        assertThat(transcriptions.findAll()).isEmpty();
+        noNewTexts();
+    }
+
+    @Test
     void audioTooBigForWhisperIsRefused() throws Exception {
         YT_DLP.setAudio(new byte[2001]);
         JsonNode err = importVideo(BLOCKED, 422);
