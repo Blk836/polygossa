@@ -7,8 +7,7 @@ import app.lector.progress.ReadingProgressRepository.FinishedText;
 import app.lector.session.ReadingSessionRepository;
 import app.lector.token.Language;
 import app.lector.user.User;
-import app.lector.vocab.VocabularyRepository;
-import app.lector.vocab.WordStatus;
+import app.lector.vocabmap.KnownBaseWords;
 import app.lector.writing.WritingKind;
 import app.lector.writing.WritingTest;
 import app.lector.writing.WritingTestRepository;
@@ -28,15 +27,15 @@ public class SkillLevelService {
     public record Levels(Language language, long knownWords, long listeningSeconds, Skill reading, Skill listening,
                          Skill writing, Overall overall) {}
 
-    private final VocabularyRepository vocabulary;
+    private final KnownBaseWords baseWords;
     private final ReadingProgressRepository progress;
     private final ReadingSessionRepository sessions;
     private final WritingTestRepository writingTests;
     private final ObjectMapper json;
 
-    public SkillLevelService(VocabularyRepository vocabulary, ReadingProgressRepository progress,
+    public SkillLevelService(KnownBaseWords baseWords, ReadingProgressRepository progress,
                              ReadingSessionRepository sessions, WritingTestRepository writingTests, ObjectMapper json) {
-        this.vocabulary = vocabulary;
+        this.baseWords = baseWords;
         this.progress = progress;
         this.sessions = sessions;
         this.writingTests = writingTests;
@@ -45,7 +44,7 @@ public class SkillLevelService {
 
     @Transactional(readOnly = true)
     public Levels levels(User user, Language language) {
-        long known = vocabulary.countByUserIdAndLanguageAndStatus(user.getId(), language, WordStatus.KNOWN);
+        long known = baseWords.count(user.getId(), language);
         Map<String, Integer> read = new HashMap<>();
         Map<String, Integer> listened = new HashMap<>();
         for (FinishedText t : progress.findFinished(user.getId(), language)) {

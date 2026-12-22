@@ -74,9 +74,6 @@ public class User {
     @Column(length = 1300)
     private String toursSeen;
 
-    @Enumerated(EnumType.STRING)
-    private HoneyJar honeyJar;
-
     private Boolean reviewInAnki;
 
     @Formula("(select count(d.id) from anki_decks d where d.user_id = id)")
@@ -266,14 +263,6 @@ public class User {
 
     public void setReviewInAnki(boolean reviewInAnki) {
         this.reviewInAnki = reviewInAnki;
-    }
-
-    public HoneyJar getHoneyJar() {
-        return honeyJar == null ? HoneyJar.ALL_FORMS : honeyJar;
-    }
-
-    public void setHoneyJar(HoneyJar honeyJar) {
-        this.honeyJar = honeyJar;
     }
 
     public String photoUrl() {
