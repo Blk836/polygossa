@@ -4,13 +4,17 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 
 import app.lector.text.TextRepository;
+import app.lector.token.Language;
+import app.lector.user.UserRepository;
 import app.lector.video.AudioTranscription;
 import app.lector.video.AudioTranscriptionRepository;
 import app.lector.video.FakeYtDlp;
 import app.lector.video.ProcessRunner;
+import app.lector.video.VideoImportService;
 import app.lector.video.YouTubeStub;
 import app.lector.writing.OpenAiStub;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.AfterAll;
@@ -99,6 +103,12 @@ class ImportVideoWhisperApiTest {
 
     @Autowired
     TransactionTemplate tx;
+
+    @Autowired
+    VideoImportService videos;
+
+    @Autowired
+    UserRepository users;
 
     TestApi api;
     String user;
@@ -229,6 +239,28 @@ class ImportVideoWhisperApiTest {
     }
 
     @Test
+    void aDownloaderYouTubeOnlyServesSignedOutStillImports() throws Exception {
+        YT_DLP.outdated();
+        YT_DLP.worksSignedOut();
+        importVideo(BLOCKED, 201);
+        assertThat(YT_DLP.downloads().getLast()).doesNotContain("--cookies-from-browser");
+    }
+
+    @Test
+    void whenTheDownloaderCantBeRepairedTheMessageSaysSo() throws Exception {
+        YT_DLP.outdated();
+        for (String video : List.of(BLOCKED, NO_FRENCH)) {
+            JsonNode err = importVideo(video, 422);
+            assertThat(err.get("code").asString()).isEqualTo("no_captions");
+            assertThat(err.get("message").asString()).isEqualTo("YouTube's audio can't be downloaded right now, and "
+                    + "updating the downloader (yt-dlp) didn't help" + WAY);
+        }
+        assertThat(AI.transcriptionRequests()).isEmpty();
+        assertThat(transcriptions.findAll()).isEmpty();
+        noNewTexts();
+    }
+
+    @Test
     void audioTooBigForWhisperIsRefused() throws Exception {
         YT_DLP.setAudio(new byte[2001]);
         JsonNode err = importVideo(BLOCKED, 422);
@@ -265,6 +297,47 @@ class ImportVideoWhisperApiTest {
         assertThat(err.get("message").asString()).contains("try again");
         noNewTexts();
         assertThat(transcriptions.findAll()).isEmpty();
+    }
+
+    private List<String> stepsOf(String video, String transcript) {
+        List<String> steps = new ArrayList<>();
+        tx.executeWithoutResult(s -> videos.importForLibrary(users.findAll().getFirst(),
+                new VideoImportService.VideoImport("https://youtu.be/" + video, Language.FR, null, false, null,
+                        transcript, null, (step, seconds) -> steps.add(step + " " + seconds))));
+        return steps;
+    }
+
+    @Test
+    void eachStepOfAnImportIsReported() {
+        assertThat(stepsOf(NO_FRENCH, null)).containsExactly("READING null", "DOWNLOADING 600", "TRANSCRIBING 600",
+                "PREPARING null");
+        assertThat(stepsOf(CAPTIONED, null)).containsExactly("READING null", "PREPARING null");
+        assertThat(stepsOf(BLOCKED, "Bonjour.")).containsExactly("READING null", "PREPARING null");
+    }
+
+    @Test
+    void onlyTheImporterSeesTheProgressAndItEndsWithTheImport() throws Exception {
+        String other = api.signup();
+        String path = "/api/texts/import-progress/abc123";
+        List<JsonNode> seen = new ArrayList<>();
+        YT_DLP.whileRunning(command -> {
+            try {
+                seen.add(api.get(user, path, 200));
+                seen.add(api.get(other, path, 200));
+            } catch (Exception e) {
+                throw new IllegalStateException(e);
+            }
+        });
+        api.send(importReq(NO_FRENCH).param("importId", "abc123"), user, 201);
+        assertThat(seen.get(0).get("step").asString()).isEqualTo("DOWNLOADING");
+        assertThat(seen.get(0).get("videoSeconds").asInt()).isEqualTo(600);
+        assertThat(seen.get(1).get("step").isNull()).isTrue();
+        assertThat(api.get(user, path, 200).get("step").isNull()).isTrue();
+
+        YT_DLP.fail("Video unavailable");
+        api.send(importReq(BLOCKED).param("importId", "abc123"), user, 422);
+        assertThat(api.get(user, path, 200).get("step").isNull()).isTrue();
+        api.get(null, path, 401);
     }
 
     @Test

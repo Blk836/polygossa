@@ -28,7 +28,13 @@ import tools.jackson.databind.ObjectMapper;
 public class VideoImportService {
 
     public record VideoImport(String url, Language language, String title, boolean isPublic, MultipartFile file,
-                              String transcript, Category category) {}
+                              String transcript, Category category, ImportListener listener) {
+
+        public VideoImport(String url, Language language, String title, boolean isPublic, MultipartFile file,
+                           String transcript, Category category) {
+            this(url, language, title, isPublic, file, transcript, category, ImportListener.NONE);
+        }
+    }
 
     public record VideoCopy(String videoId, Language language, String title, Category category,
                             Integer durationSeconds, String content, List<Cue> cues) {}
@@ -78,9 +84,12 @@ public class VideoImportService {
     }
 
     private Text save(User owner, String videoId, VideoImport req) {
+        req.listener().on(ImportStep.READING, null);
         Optional<YouTubeClient.Metadata> meta = youtube.metadata(videoId);
         PlayerInfo player = youtube.player(videoId);
-        return save(owner, videoId, req, meta, player, transcript(videoId, req, player));
+        Transcript transcript = transcript(videoId, req, player);
+        req.listener().on(ImportStep.PREPARING, null);
+        return save(owner, videoId, req, meta, player, transcript);
     }
 
     private Text save(User owner, String videoId, VideoImport req, Optional<YouTubeClient.Metadata> meta,
@@ -133,7 +142,7 @@ public class VideoImportService {
         Optional<Track> track = CaptionParser.pickTrack(player.tracks(), req.language());
         List<Cue> cues = track.map(youtube::captions).orElse(List.of());
         if (cues.isEmpty() && audio.available()) {
-            return fromAudio(videoId, req.language(), player.durationSeconds());
+            return fromAudio(videoId, req, player.durationSeconds());
         }
         if (cues.isEmpty()) {
             throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "no_captions", "No " + req.language().displayName()
@@ -144,8 +153,8 @@ public class VideoImportService {
         return new Transcript(joined.content(), joined.cues());
     }
 
-    private Transcript fromAudio(String videoId, Language language, Integer knownSeconds) {
-        AudioTranscriber.Heard heard = audio.transcribe(videoId, language, knownSeconds);
+    private Transcript fromAudio(String videoId, VideoImport req, Integer knownSeconds) {
+        AudioTranscriber.Heard heard = audio.transcribe(videoId, req.language(), knownSeconds, req.listener());
         SubtitleParser.Parsed parsed = SubtitleParser.join(heard.cues());
         return new Transcript(parsed.content(), parsed.cues(), Math.toIntExact(heard.audioSeconds()));
     }

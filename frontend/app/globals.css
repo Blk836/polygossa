@@ -690,3 +690,16 @@ main:has(> [data-reader]) {
     animation: none;
   }
 }
+
+@keyframes import-slide {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(300%); }
+}
+.import-slide {
+  animation: import-slide 1.4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .import-slide {
+    animation: none;
+  }
+}

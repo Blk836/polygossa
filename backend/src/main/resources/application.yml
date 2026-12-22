@@ -95,6 +95,7 @@ app:
     audio:
       enabled: ${YOUTUBE_AUDIO_DOWNLOAD:true}
       yt-dlp: ${YTDLP:yt-dlp}
+      auto-update: ${YTDLP_AUTO_UPDATE:true}
       cookies-from-browser: ${YTDLP_COOKIES_FROM_BROWSER:firefox}
   transcription:
     max-minutes: ${TRANSCRIPTION_MAX_MINUTES:70}

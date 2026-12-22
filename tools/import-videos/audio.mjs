@@ -6,14 +6,39 @@ import { join } from "node:path";
 const FORMAT = "249/250/wa[ext=webm]/wa";
 const MISSING = "yt-dlp not found: install it (winget install yt-dlp.yt-dlp) or pass --yt-dlp <path>";
 
-export function makeDownloader({ ytDlp = "yt-dlp", cookies, cookiesFromBrowser, spawn = nodeSpawn, tmp = tmpdir() }) {
+const BETWEEN_UPDATES_MS = 6 * 3600_000;
+const NO_AUDIO = "Requested format is not available";
+
+export function makeDownloader({ ytDlp = "yt-dlp", cookies, cookiesFromBrowser, autoUpdate = true, spawn = nodeSpawn,
+  tmp = tmpdir(), now = Date.now }) {
   const signIn = cookies ? ["--cookies", cookies] : cookiesFromBrowser ? ["--cookies-from-browser", cookiesFromBrowser] : [];
-  const common = ["--quiet", "--no-warnings", "--no-playlist", "--js-runtimes", `node:${process.execPath}`, ...signIn];
+  const common = ["--quiet", "--no-warnings", "--no-playlist", "--js-runtimes", `node:${process.execPath}`];
+  let updatedAt = -Infinity;
+
+  async function update() {
+    if (!autoUpdate || now() - updatedAt < BETWEEN_UPDATES_MS) return false;
+    updatedAt = now();
+    return !(await run(spawn, ytDlp, ["-U"])).failure;
+  }
+
+  async function runRepairing(args) {
+    const attempt = (sign) => run(spawn, ytDlp, [...common, ...sign, ...args]);
+    let ran = await attempt(signIn);
+    if (ran.failure?.includes(NO_AUDIO) && await update()) ran = await attempt(signIn);
+    if (!ran.failure?.includes(NO_AUDIO)) return ran;
+    if (signIn.length) {
+      const signedOut = await attempt([]);
+      if (!signedOut.failure) return signedOut;
+    }
+    return { ...ran, failure: "YouTube's audio can't be downloaded right now" + (autoUpdate
+      ? ", and updating the downloader (yt-dlp) didn't help"
+      : ": the downloader may be out of date, so try updating it with yt-dlp -U") };
+  }
 
   async function download(url) {
     const dir = mkdtempSync(join(tmp, "polygossa-audio-"));
     try {
-      const { failure } = await run(spawn, ytDlp, [...common, "-f", FORMAT, "-o", join(dir, "audio.%(ext)s"), url]);
+      const { failure } = await runRepairing(["-f", FORMAT, "-o", join(dir, "audio.%(ext)s"), url]);
       if (failure) {
         return { error: failure };
       }
@@ -25,7 +50,7 @@ export function makeDownloader({ ytDlp = "yt-dlp", cookies, cookiesFromBrowser, 
   }
 
   download.duration = async (url) => {
-    const { failure, stdout } = await run(spawn, ytDlp, [...common, "--skip-download", "--print", "duration", url]);
+    const { failure, stdout } = await runRepairing(["--skip-download", "--print", "duration", url]);
     const seconds = Math.round(Number(stdout.trim()));
     return failure || !(seconds > 0) ? null : seconds;
   };

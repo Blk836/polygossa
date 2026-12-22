@@ -1,7 +1,8 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useState, type FormEvent } from "react";
+import { Suspense, useState, type FormEvent } from "react";
+import { ImportBar, newImportId } from "@/components/import-progress-bar";
 import { useMe } from "@/components/me-context";
 import { Button, FailureNote, Field, PageHeader, inputClass, selectClass } from "@/components/ui";
 import { ApiError, api, errorMessage } from "@/lib/api";
@@ -49,9 +50,10 @@ interface Draft {
   isPublic: boolean;
 }
 
-function submitYouTube(d: Draft): Promise<TextSummary> {
+function submitYouTube(d: Draft, importId: string): Promise<TextSummary> {
   const form = new FormData();
   form.append("url", d.url);
+  form.append("importId", importId);
   form.append("language", d.language);
   form.append("isPublic", String(d.isPublic));
   if (d.title) form.append("title", d.title);
@@ -60,8 +62,8 @@ function submitYouTube(d: Draft): Promise<TextSummary> {
   return api("texts/import-youtube", { body: form });
 }
 
-function submitImport(mode: Mode, d: Draft): Promise<TextSummary> {
-  if (mode === "youtube") return submitYouTube(d);
+function submitImport(mode: Mode, d: Draft, importId: string): Promise<TextSummary> {
+  if (mode === "youtube") return submitYouTube(d, importId);
   if (mode === "paste") {
     return api("texts", { body: { title: d.title, language: d.language, content: d.content, isPublic: d.isPublic } });
   }
@@ -148,21 +150,23 @@ function ImportForm() {
     transcript: "",
     isPublic: false,
   });
-  const [busy, setBusy] = useState(false);
+  const [importId, setImportId] = useState<string | null>(null);
+  const busy = importId !== null;
   const [error, setError] = useState<ApiError | string | null>(null);
   const update = (patch: Partial<Draft>) => setDraft((d) => ({ ...d, ...patch }));
 
   async function submit(e: FormEvent) {
     e.preventDefault();
-    setBusy(true);
+    const id = newImportId();
+    setImportId(id);
     setError(null);
     try {
-      const created = mode === "book" ? await submitBook(draft) : { path: `/read/${(await submitImport(mode, draft)).id}` };
+      const created = mode === "book" ? await submitBook(draft) : { path: `/read/${(await submitImport(mode, draft, id)).id}` };
       void refresh();
       router.push(created.path);
     } catch (err) {
       setError(err instanceof ApiError ? err : errorMessage(err));
-      setBusy(false);
+      setImportId(null);
     }
   }
 
@@ -170,7 +174,7 @@ function ImportForm() {
     <form onSubmit={submit} className="max-w-2xl space-y-5">
       <div className="grid grid-cols-2 gap-1 rounded-lg border border-line bg-card p-1 text-sm sm:grid-cols-5" data-tour="import-source">
         {MODES.map((m) => (
-          <button type="button" key={m.id} onClick={() => { setMode(m.id); update({ file: null }); }}
+          <button type="button" key={m.id} disabled={busy} onClick={() => { setMode(m.id); update({ file: null }); }}
             className={`rounded-md px-3 py-1.5 ${mode === m.id ? "bg-accent-soft font-medium" : "text-muted"}`}>
             {m.label}
           </button>
@@ -201,23 +205,9 @@ function ImportForm() {
         </label>
       )}
       <FailureNote error={error} />
-      <SlowVideoNote key={String(busy)} busy={busy} mode={mode} />
+      <ImportBar importId={importId} video={mode === "youtube"} />
       <Button type="submit" disabled={busy}>{busy ? "Importing…" : mode === "youtube" ? "Import and start watching" : "Import and start reading"}</Button>
     </form>
-  );
-}
-
-function SlowVideoNote({ busy, mode }: { busy: boolean; mode: Mode }) {
-  const [slow, setSlow] = useState(false);
-  useEffect(() => {
-    const timer = setTimeout(() => setSlow(true), 4000);
-    return () => clearTimeout(timer);
-  }, []);
-  if (!slow || !busy || mode !== "youtube") return null;
-  return (
-    <p role="status" className="text-sm text-muted">
-      Still working: a video without captions we can read is transcribed from its audio, which can take a minute or two.
-    </p>
   );
 }
 
