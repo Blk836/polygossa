@@ -50,6 +50,11 @@ export function importCounts(job: WordImportJob): string {
   return parts.join(" · ");
 }
 
+export function importNote(job: WordImportJob): string | null {
+  if (job.source !== "lingq" || job.state !== "done") return null;
+  return "Known words count here as base words, so \"mange\" and \"mangé\" count once. Your total can be lower than LingQ's.";
+}
+
 export type ImportPhase = "idle" | "starting" | "busy";
 
 export function importButtonLabel(source: WordImportJob["source"], phase: ImportPhase): string {

@@ -1,13 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { FlameIcon } from "./icons";
 import { HoneyJar } from "./polly";
 import { PollyFlight, usePollyFlights } from "./polly-flight";
 import { MilestoneCard, StreakToast, useMilestone, useStreakNews } from "./polly-moments";
-import { useMe } from "./me-context";
-import { flame, jarCount, knownWords, type HeaderStats as Stats, type HoneyJar as HoneyJarChoice } from "@/lib/header-stats";
+import { flame, knownWords, type HeaderStats as Stats } from "@/lib/header-stats";
 
 const MIN_SCALE = 0.45;
 
@@ -15,34 +14,6 @@ function flameClass(state: "lit" | "fading" | "out", fuel: number): string {
   if (state === "out") return "text-muted";
   if (state === "fading" && fuel < 0.25) return "text-warn streak-flicker";
   return state === "fading" ? "text-rubric streak-flicker" : "text-rubric";
-}
-
-function useKnownCount(server: number, risesOnLanding: boolean) {
-  const [hold, setHold] = useState<number | null>(null);
-  const [floor, setFloor] = useState<{ value: number; server: number } | null>(null);
-  const shown = hold ?? (floor && floor.server === server ? Math.max(server, floor.value) : server);
-  const latest = useRef({ shown, server });
-  const holding = useRef<number | null>(null);
-  const before = useRef<number | null>(null);
-  useEffect(() => {
-    latest.current = { shown, server };
-  }, [shown, server]);
-  const mark = useCallback(() => {
-    before.current = latest.current.shown;
-  }, []);
-  const takeOff = useCallback(() => {
-    holding.current = latest.current.shown;
-    setHold(holding.current);
-  }, []);
-  const land = useCallback(() => {
-    if (holding.current === null) return;
-    if (risesOnLanding) setFloor({ value: (before.current ?? holding.current) + 1, server: latest.current.server });
-    holding.current = null;
-    before.current = null;
-    setHold(null);
-  }, [risesOnLanding]);
-  const on = useMemo(() => ({ mark, takeOff }), [mark, takeOff]);
-  return { shown, on, land };
 }
 
 function useWobbles(count: number): number {
@@ -56,19 +27,12 @@ function useWobbles(count: number): number {
 }
 
 function KnownWords({ stats, language }: { stats: Stats; language: string }) {
-  const { me } = useMe();
-  const choice: HoneyJarChoice = me.honeyJar ?? "all_forms";
   const jar = useRef<HTMLAnchorElement>(null);
-  const count = useKnownCount(jarCount(stats, choice), choice === "all_forms");
   const findJar = useCallback(() => jar.current?.querySelector("[data-testid=honey-jar]") ?? null, []);
-  const [flight, endFlight] = usePollyFlights(findJar, count.on);
-  const wobbles = useWobbles(count.shown);
-  const [milestone, closeMilestone] = useMilestone(language, count.shown);
-  const known = knownWords(count.shown, choice);
-  const land = () => {
-    endFlight();
-    count.land();
-  };
+  const { flight, shown, land } = usePollyFlights(stats.knownWords, findJar);
+  const wobbles = useWobbles(shown);
+  const [milestone, closeMilestone] = useMilestone(language, shown);
+  const known = knownWords(shown);
   return (
     <>
       <Link
@@ -83,7 +47,7 @@ function KnownWords({ stats, language }: { stats: Stats; language: string }) {
         <span>{known.text}</span>{" "}
         <span className="font-normal text-muted">known</span>
       </Link>
-      {flight && <PollyFlight key={flight.id} flight={flight} onLand={land} />}
+      {flight && <PollyFlight key={flight.id} flight={flight} target={findJar} onLand={land} />}
       {milestone !== null && <MilestoneCard words={milestone} onClose={closeMilestone} />}
     </>
   );

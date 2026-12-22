@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import { Button, ErrorNote, Field, Spinner, inputClass, selectClass } from "@/components/ui";
 import { api, errorMessage } from "@/lib/api";
 import { LEARNING_LANGUAGES } from "@/lib/languages";
-import { POLL_MS, anyActive, importButtonLabel, importCounts, importHeadline, isActive, visibleImports, type WordImportJob } from "@/lib/word-import";
+import { POLL_MS, anyActive, importButtonLabel, importCounts, importHeadline, importNote, isActive, visibleImports, type WordImportJob } from "@/lib/word-import";
 
 type Source = "lingq" | "readlang";
 
@@ -141,6 +141,7 @@ function ImportList({ jobs }: { jobs: WordImportJob[] }) {
             {importHeadline(job)}
           </p>
           <p className="text-muted">{importCounts(job)}</p>
+          {importNote(job) && <p className="text-muted">{importNote(job)}</p>}
           {job.error && <p className="text-bad">{job.error}</p>}
           {job.overLimit > 0 && <Link href="/settings/subscription" className="underline">See plans</Link>}
         </li>

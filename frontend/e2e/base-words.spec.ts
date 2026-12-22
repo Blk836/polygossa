@@ -5,7 +5,6 @@ import { article, createTextWith, openReader, TALL, type Created } from "./reade
 test.use({ viewport: TALL });
 
 const known = (page: Page) => page.getByRole("banner").getByTestId("known-words");
-const honeyJar = (page: Page) => page.getByRole("radiogroup", { name: "Honey jar" });
 const people: Person[] = [];
 
 test.afterEach(async () => {
