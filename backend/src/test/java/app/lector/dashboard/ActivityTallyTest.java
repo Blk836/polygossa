@@ -116,6 +116,17 @@ class ActivityTallyTest {
     }
 
     @Test
+    void aNewFormOfAKnownWordIsPracticeAndCountsForTheDayButIsNotAWordLearned() {
+        ActivityTally t = new ActivityTally(UTC);
+        t.formKnown(at(TODAY));
+        Activity a = t.summarise(TODAY, 1);
+        assertThat(a.days().getFirst().active()).isTrue();
+        assertThat(a.days().getFirst().wordsKnown()).isEqualTo(1);
+        assertThat(a.streak().current()).isEqualTo(1);
+        assertThat(t.total(TODAY, TODAY).wordsKnown()).isZero();
+    }
+
+    @Test
     void thisWeekIsTheLastSevenDaysAndLastWeekTheSevenBefore() {
         ActivityTally t = new ActivityTally(UTC);
         t.wordKnown(at(TODAY));

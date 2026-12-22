@@ -69,6 +69,9 @@ final class ActivityTally {
         add(LocalDate.ofInstant(at, zone), KNOWN, 1);
     }
 
+    void formKnown(Instant at) {
+    }
+
     void reviews(LocalDate day, long count) {
         add(day, REVIEWS, count);
     }
