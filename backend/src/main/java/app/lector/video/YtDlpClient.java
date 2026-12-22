@@ -3,7 +3,9 @@ package app.lector.video;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Clock;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -20,24 +22,39 @@ public class YtDlpClient {
 
     public record Download(Audio audio, long sizeBytes, String failure) {}
 
+    public static class NoAudioOffered extends RuntimeException {
+        NoAudioOffered(String message) {
+            super(message);
+        }
+    }
+
+    private static final Duration BETWEEN_UPDATES = Duration.ofHours(6);
     private static final String FORMAT = "249/250/wa[ext=webm]/wa";
 
     private final boolean enabled;
     private final String command;
     private final String cookiesFromBrowser;
     private final Duration timeout;
+    private final boolean autoUpdate;
     private final ProcessRunner runner;
+    private final Clock clock;
+    private volatile int updates;
+    private Instant updatedAt;
+    private boolean updateWorked;
 
     public YtDlpClient(@Value("${app.youtube.audio.enabled:false}") boolean enabled,
                        @Value("${app.youtube.audio.yt-dlp:yt-dlp}") String command,
                        @Value("${app.youtube.audio.cookies-from-browser:}") String cookiesFromBrowser,
                        @Value("${app.youtube.audio.timeout:5m}") Duration timeout,
-                       ProcessRunner runner) {
+                       @Value("${app.youtube.audio.auto-update:true}") boolean autoUpdate,
+                       ProcessRunner runner, Clock clock) {
         this.enabled = enabled;
         this.command = command;
         this.cookiesFromBrowser = cookiesFromBrowser == null ? "" : cookiesFromBrowser.strip();
         this.timeout = timeout;
+        this.autoUpdate = autoUpdate;
         this.runner = runner;
+        this.clock = clock;
     }
 
     public boolean enabled() {
@@ -45,9 +62,8 @@ public class YtDlpClient {
     }
 
     public Optional<Integer> durationSeconds(String videoId) {
-        List<String> args = common();
-        args.addAll(List.of("--skip-download", "--print", "duration", YouTubeUrls.watchUrl(videoId)));
-        ProcessRunner.Ran ran = runner.run(args, timeout);
+        ProcessRunner.Ran ran = runRepairing(
+                List.of("--skip-download", "--print", "duration", YouTubeUrls.watchUrl(videoId)));
         if (ran.exitCode() != 0) {
             return Optional.empty();
         }
@@ -63,10 +79,8 @@ public class YtDlpClient {
         Path dir = null;
         try {
             dir = Files.createTempDirectory("polygossa-audio-");
-            List<String> args = common();
-            args.addAll(List.of("-f", FORMAT, "-o", dir.resolve("audio.%(ext)s").toString(),
-                    YouTubeUrls.watchUrl(videoId)));
-            ProcessRunner.Ran ran = runner.run(args, timeout);
+            ProcessRunner.Ran ran = runRepairing(List.of("-f", FORMAT, "-o",
+                    dir.resolve("audio.%(ext)s").toString(), YouTubeUrls.watchUrl(videoId)));
             if (ran.exitCode() != 0) {
                 return failed(lastLine(ran.stderr()).orElse("yt-dlp exited with " + ran.exitCode()));
             }
@@ -87,10 +101,57 @@ public class YtDlpClient {
         }
     }
 
-    private List<String> common() {
+    private ProcessRunner.Ran runRepairing(List<String> args) {
+        int updatesBefore = updates;
+        ProcessRunner.Ran ran = run(args, true);
+        if (noAudioOffered(ran) && updatedSince(updatesBefore)) {
+            ran = run(args, true);
+        }
+        if (!noAudioOffered(ran)) {
+            return ran;
+        }
+        if (!cookiesFromBrowser.isEmpty()) {
+            ProcessRunner.Ran signedOut = run(args, false);
+            if (signedOut.exitCode() == 0) {
+                return signedOut;
+            }
+        }
+        throw new NoAudioOffered("YouTube's audio can't be downloaded right now" + (autoUpdate
+                ? ", and updating the downloader (yt-dlp) didn't help"
+                : ": the downloader may be out of date, so try updating it with yt-dlp -U"));
+    }
+
+    private synchronized boolean updatedSince(int updatesBefore) {
+        if (!autoUpdate) {
+            return false;
+        }
+        if (updates != updatesBefore) {
+            return updateWorked;
+        }
+        Instant now = clock.instant();
+        if (updatedAt != null && now.isBefore(updatedAt.plus(BETWEEN_UPDATES))) {
+            return false;
+        }
+        updateWorked = runner.run(List.of(command, "-U"), timeout).exitCode() == 0;
+        updatedAt = now;
+        updates = updatesBefore + 1;
+        return updateWorked;
+    }
+
+    private static boolean noAudioOffered(ProcessRunner.Ran ran) {
+        return ran.exitCode() != 0 && ran.stderr().contains("Requested format is not available");
+    }
+
+    private ProcessRunner.Ran run(List<String> args, boolean signedIn) {
+        List<String> all = common(signedIn);
+        all.addAll(args);
+        return runner.run(all, timeout);
+    }
+
+    private List<String> common(boolean signedIn) {
         List<String> args = new ArrayList<>(List.of(command, "--quiet", "--no-warnings", "--no-playlist",
                 "--js-runtimes", "node"));
-        if (!cookiesFromBrowser.isEmpty()) {
+        if (signedIn && !cookiesFromBrowser.isEmpty()) {
             args.addAll(List.of("--cookies-from-browser", cookiesFromBrowser));
         }
         return args;

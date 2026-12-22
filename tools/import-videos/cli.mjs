@@ -31,6 +31,7 @@ downloads their audio on this PC; the backend (with OPENAI_API_KEY) transcribes 
   --cookies-from-browser <name>  the browser whose YouTube sign-in yt-dlp uses (firefox; Chrome's can't be read)
   --cookies <file>               a cookies.txt export to use instead
   --yt-dlp <path>                the yt-dlp program (default yt-dlp)
+  --no-yt-dlp-update             don't update yt-dlp when YouTube offers it no audio
 
 Playlist mode: puts the list's videos, already in the community library, into a public library playlist in list
 order (the same title and language again updates it). Nothing is imported.
@@ -53,6 +54,7 @@ const OPTIONS = {
   "cookies-from-browser": { type: "string" },
   cookies: { type: "string" },
   "yt-dlp": { type: "string" },
+  "no-yt-dlp-update": { type: "boolean", default: false },
 };
 
 export async function main(argv, { env, print, sleep, fetch = globalThis.fetch, download }) {
@@ -116,7 +118,8 @@ function playlistSettings(values) {
 }
 
 function transcribeSettings(values) {
-  return { ytDlp: values["yt-dlp"], cookies: values.cookies, cookiesFromBrowser: values["cookies-from-browser"] };
+  return { ytDlp: values["yt-dlp"], cookies: values.cookies, cookiesFromBrowser: values["cookies-from-browser"],
+    autoUpdate: !values["no-yt-dlp-update"] };
 }
 
 function copySettings(values, env) {

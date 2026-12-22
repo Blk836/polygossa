@@ -149,6 +149,8 @@ YouTube itself. Afterwards, `--copy-from` takes the finished video to production
 YouTube now asks yt-dlp to sign in, so pass a browser that's signed in to YouTube: `--cookies-from-browser firefox`.
 Chrome's and Edge's sign-ins can't be read on Windows; a `cookies.txt` export (`--cookies <file>`) works instead.
 The downloads are made as that Google account, so keep the volume modest.
+When YouTube offers yt-dlp no audio, the tool and the backend update it (`yt-dlp -U`, at most every 6 hours) and retry.
+Switch that off with `--no-yt-dlp-update` here and `YTDLP_AUTO_UPDATE=false` for the backend.
 
 Whisper costs about $0.006 a minute. The backend refuses, before anything is downloaded or spent, a video over
 `TRANSCRIPTION_MAX_MINUTES` (default 70), one whose length YouTube doesn't give, and any that would take total

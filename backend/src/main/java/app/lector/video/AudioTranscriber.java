@@ -6,6 +6,7 @@ import app.lector.text.SubtitleParser.Cue;
 import app.lector.token.Language;
 import java.time.Clock;
 import java.util.List;
+import java.util.function.Supplier;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -42,7 +43,7 @@ public class AudioTranscriber {
     }
 
     public Heard transcribe(String videoId, Language language, Integer knownSeconds) {
-        int seconds = knownSeconds != null ? knownSeconds : ytDlp.durationSeconds(videoId)
+        int seconds = knownSeconds != null ? knownSeconds : offered(() -> ytDlp.durationSeconds(videoId))
                 .orElseThrow(() -> refused("no_captions", "Couldn't read this video's captions or find its length"));
         limits.tooLong(seconds).ifPresent(problem -> {
             throw refused("too_long", problem + " for videos without captions");
@@ -61,7 +62,7 @@ public class AudioTranscriber {
     }
 
     private YtDlpClient.Audio download(String videoId) {
-        YtDlpClient.Download download = ytDlp.download(videoId, limits.maxAudioBytes());
+        YtDlpClient.Download download = offered(() -> ytDlp.download(videoId, limits.maxAudioBytes()));
         if (download.failure() != null) {
             throw refused("no_captions", "Couldn't read this video's captions or download its audio ("
                     + download.failure() + ")");
@@ -70,6 +71,14 @@ public class AudioTranscriber {
             throw refused("audio_too_big", limits.tooBig(download.sizeBytes()).orElse("the audio is too big"));
         }
         return download.audio();
+    }
+
+    private static <T> T offered(Supplier<T> ask) {
+        try {
+            return ask.get();
+        } catch (YtDlpClient.NoAudioOffered e) {
+            throw refused("no_captions", e.getMessage());
+        }
     }
 
     private tools.jackson.databind.JsonNode whisper(YtDlpClient.Audio audio) {
