@@ -25,9 +25,9 @@ Feature: Known words are counted as base words, everywhere
     When I open Settings
     Then there is no "Honey jar" section
 
-  Scenario: The old setting is no longer accepted
+  Scenario: My account no longer keeps a honey jar choice
     When something still asks the server to save a honey jar choice
-    Then the request is refused as unknown, and nothing changes
+    Then nothing is saved, and my account doesn't report a honey jar choice
 
   Scenario: A new form of a word I know doesn't raise the jar, and Polly doesn't fly
     When I mark "parlez" known after its popup showed "from parler"
@@ -92,6 +92,42 @@ Feature: Known words are counted as base words, everywhere
     When I open Progress and look at my French reading level
     Then its evidence says "1,300 known words"
 
+  # --- Reading level, recalibrated for base words ---
+  # A language's words have fewer base words than forms, so the vocabulary each level needs is lower. Until now:
+  # A1 50, A2 1,200, B1 2,500, B2 5,000, C1 9,000, C2 15,000 forms.
+
+  Scenario Outline: The vocabulary a reading level needs, in base words
+    Given I know <base words> French base words and have finished no texts
+    Then my French reading level is <level>
+
+    Examples:
+      | base words | level |
+      | 49         | none  |
+      | 50         | A1    |
+      | 999        | A1    |
+      | 1,000      | A2    |
+      | 2,000      | B1    |
+      | 3,500      | B2    |
+      | 6,000      | C1    |
+      | 10,000     | C2    |
+
+  Scenario: Many forms of few base words don't raise the level
+    Given I know 1,200 French forms that are forms of 900 base words
+    Then my French reading level is A1
+
+  Scenario: Confidence is high from 2,000 base words
+    Given I know 2,000 French base words and have finished no texts
+    Then my French reading level is B1 with high confidence
+
+  Scenario: Chinese and Japanese keep their thresholds
+    Given Chinese words have no inflected forms, so their forms and base words are the same
+    And I know 400 Chinese words
+    Then my Chinese reading level is A2, as before
+
+  Scenario: Listening is capped by base words too
+    Given I know 999 French base words and finished 3 B2 videos
+    Then my French listening level is A2, one above my vocabulary's A1
+
   # --- Teachers ---
 
   Scenario: A teacher sees one known-words number per student
@@ -115,16 +151,31 @@ Feature: Known words are counted as base words, everywhere
     When an import from LingQ fails
     Then it shows the error and not the note
 
-  # --- What stays as it is ---
+  # --- Words learned in a period ---
 
-  Scenario: Words learned in a period still counts the words I marked
+  Scenario: Words learned counts new base words
+    Given I knew "parle" (base word "parler") before last week
+    And last week I marked "parlons" (base word "parler") and "sifflotons" (base word "siffloter") known
     When I open Progress and look at "Words learned" for last week
-    Then it counts each word I marked known or learned, as today
+    Then it says 1
 
-  Scenario: My reading level is worked out as before
-    Given my French reading level is B1 today
-    When this change is installed
-    Then my French reading level is still B1
+  Scenario: Two forms of a new base word learned in the period count once
+    Given last week I marked "allons" and "allez", both with the base word "aller", known for the first time
+    Then "Words learned" for last week counts "aller" once
+
+  Scenario: The comparison with the period before counts base words too
+    Given the week before last I marked "allons" and "allez" (base word "aller") known
+    Then "Words learned" for that week is 1, and last week's change is measured against 1
+
+  Scenario: Marking a new form of a known word still keeps my streak
+    Given today I only marked "parlez" known, a form of "parler" which I already knew
+    Then today counts as a day practised and my streak continues
+
+  Scenario: The activity calendar still counts every word I worked on
+    Given today I saved 2 words and marked "parlez" known
+    Then the calendar's tooltip for today says "3 words"
+
+  # --- What stays as it is ---
 
   Scenario: Nothing in my vocabulary changes
     When this change is installed
