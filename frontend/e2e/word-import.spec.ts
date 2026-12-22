@@ -66,6 +66,7 @@ test("a LingQ import sends the key once, clears it, and shows progress until don
   await expect(panel(page).getByTestId("word-import").first()).toContainText("LingQ · French · Importing…");
   await expect(panel(page).getByTestId("word-import").first()).toContainText("LingQ · French · Done", { timeout: 10_000 });
   await expect(panel(page).getByTestId("word-import").first()).toContainText("450 found · 450 added");
+  await expect(panel(page).getByTestId("word-import").first()).toContainText("Known words count here as base words");
   expect(sent).toEqual({ apiKey: "abc123secret", language: "fr" });
   await expect(panel(page).getByLabel("LingQ API key")).toHaveValue("");
   await expect(page.getByText("abc123secret")).toHaveCount(0);
@@ -105,9 +106,11 @@ test("a failed import says why, and words over the plan limit link to the plans"
   const rows = panel(page).getByTestId("word-import");
   await expect(rows).toHaveCount(1);
   await expect(rows.nth(0)).toContainText("LingQ didn't accept this API key.");
+  await expect(rows.nth(0)).not.toContainText("base words");
   await panel(page).getByRole("button", { name: "Readlang" }).click();
   await expect(rows).toHaveCount(1);
   await expect(rows.nth(0)).toContainText("20 over the Free plan's limit");
+  await expect(rows.nth(0)).not.toContainText("base words");
   await expect(rows.nth(0).getByRole("link", { name: "See plans" })).toHaveAttribute("href", "/settings/subscription");
 });
 

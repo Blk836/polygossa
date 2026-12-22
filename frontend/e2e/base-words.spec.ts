@@ -49,46 +49,19 @@ function frenchText(person: Person): Promise<Created> {
   return createTextWith(person.page, (w) => `${w(1)} ${w(2)} ${w(3)}.`);
 }
 
-test.describe("the honey jar setting", () => {
-  test("shows all forms by default, base words once chosen, and the choice stays after reloading", async ({ browser }) => {
+test.describe("the honey jar counts base words", () => {
+  test("the jar shows base words, and Settings has no choice to make", async ({ browser }) => {
     const person = await learner(browser);
     await knowWords(person, SIX_FORMS_TWO_BASES);
     const { page } = person;
     await page.goto("/settings");
 
-    await expect(known(page)).toHaveText("6 known");
-    await expect(known(page)).toHaveAttribute("title", "6 known words (all forms)");
-    await expect(known(page)).toHaveAccessibleName("6 known words (all forms)");
-    await expect(honeyJar(page).getByRole("radio", { name: "All forms" })).toBeChecked();
-
-    await honeyJar(page).getByRole("radio", { name: "Base words" }).check();
     await expect(known(page)).toHaveText("2 known");
-    await expect(known(page)).toHaveAttribute("title", "2 known base words");
-
-    await page.reload();
-    await expect(honeyJar(page).getByRole("radio", { name: "Base words" })).toBeChecked();
-    await expect(known(page)).toHaveText("2 known");
-
-    await honeyJar(page).getByRole("radio", { name: "All forms" }).check();
-    await expect(known(page)).toHaveText("6 known");
-    await expect(known(page)).toHaveAttribute("title", "6 known words (all forms)");
-  });
-
-  test("when saving the choice fails, the error shows and nothing changes", async ({ browser }) => {
-    const person = await learner(browser);
-    await knowWords(person, SIX_FORMS_TWO_BASES);
-    const { page } = person;
-    await page.route("**/api/me", (route) =>
-      route.request().method() === "PATCH"
-        ? route.fulfill({ status: 500, json: { code: "server_error", message: "Could not save" } })
-        : route.fallback());
-    await page.goto("/settings");
-    await expect(known(page)).toHaveText("6 known");
-
-    await honeyJar(page).getByRole("radio", { name: "Base words" }).click();
-    await expect(page.getByRole("region", { name: "Honey jar" }).getByRole("alert")).toBeVisible();
-    await expect(honeyJar(page).getByRole("radio", { name: "All forms" })).toBeChecked();
-    await expect(known(page)).toHaveText("6 known");
+    await expect(known(page)).toHaveAttribute("title", "2 known words");
+    await expect(known(page)).toHaveAccessibleName("2 known words");
+    await expect(page.getByLabel("Name")).toBeVisible();
+    await expect(page.getByRole("region", { name: "Honey jar" })).toHaveCount(0);
+    await expect(page.getByRole("radiogroup", { name: "Honey jar" })).toHaveCount(0);
   });
 });
 
@@ -140,18 +113,29 @@ test.describe("base words from the word popup", () => {
   });
 });
 
-test.describe("the honey jar in base-word mode", () => {
-  test("a new form of a known base word leaves the jar, and a form of a new base word raises it", async ({ browser }) => {
+async function recordFlights(page: Page) {
+  await page.evaluate(() => {
+    const w = window as unknown as { flights: number };
+    w.flights = 0;
+    new MutationObserver((records) => {
+      for (const r of records) for (const n of r.addedNodes) if (n instanceof Element && n.matches("[data-testid=polly-flight]")) w.flights++;
+    }).observe(document.body, { childList: true, subtree: true });
+  });
+  return () => page.evaluate(() => (window as unknown as { flights: number }).flights);
+}
+
+test.describe("Polly and the jar with base words", () => {
+  test("a new form of a known base word leaves the jar and sends no Polly; a form of a new base word raises it with Polly", async ({ browser }) => {
     const person = await learner(browser);
     const { page } = person;
     const created = await frenchText(person);
     const family = `${created.prefix}famille`;
     await knowWords(person, [[created.word(2), family]]);
-    expect((await person.context.request.patch("/api/me", { data: { honeyJar: "base_words" } })).ok()).toBe(true);
     await lookupsAnswer(page, (term) =>
       ({ partOfSpeech: "verb", form: "present", lemma: term === created.word(1) ? family : null }));
     await openReader(page, `/read/${created.id}`);
     await expect(known(page)).toHaveText("1 known");
+    const flights = await recordFlights(page);
 
     const marked = async (n: number) => {
       await article(page).getByText(created.word(n), { exact: true }).click();
@@ -159,31 +143,34 @@ test.describe("the honey jar in base-word mode", () => {
       const refreshed = page.waitForResponse((r) => r.url().includes("/api/dashboard/header"));
       await page.getByRole("button", { name: "Known", exact: true }).click();
       await refreshed;
-      await expect(page.getByTestId("polly-flight")).toHaveCount(0);
     };
 
     await marked(1);
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(1000);
     await expect(known(page)).toHaveText("1 known");
-    await expect(known(page)).toHaveAttribute("title", "1 known base word");
+    expect(await flights()).toBe(0);
 
     await marked(3);
     await expect(known(page)).toHaveText("2 known");
+    expect(await flights()).toBe(1);
   });
 });
 
-test.describe("both numbers elsewhere", () => {
-  test("the dashboard shows base words beside all forms", async ({ browser }) => {
+test.describe("one known-words number elsewhere", () => {
+  test("Progress shows base words as the only known-words number", async ({ browser }) => {
     const person = await learner(browser);
     await knowWords(person, SIX_FORMS_TWO_BASES);
     await person.page.goto("/dashboard");
     const card = person.page.getByRole("region", { name: "Known words" });
-    await expect(card.getByTestId("known-words")).toHaveText("6");
-    await expect(card.getByTestId("known-base-words")).toHaveText("2 base words");
-    await expect(person.page.getByTestId("all-time")).toContainText("6 known words · 2 base words");
+    await expect(card.getByTestId("known-words")).toHaveText("2");
+    await expect(card.getByTestId("known-base-words")).toHaveCount(0);
+    await expect(card).not.toContainText("base word");
+    await expect(card.getByTestId("milestone")).toHaveText("98 more to reach 100");
+    await expect(person.page.getByTestId("all-time")).toContainText("2 known words");
+    await expect(person.page.getByTestId("all-time")).not.toContainText("base word");
   });
 
-  test("a teacher sees both numbers for each student and the class", async ({ browser }) => {
+  test("a teacher sees one known-words number for each student and the class", async ({ browser }) => {
     const student = await learner(browser, "Bee student");
     const teacher = await learner(browser, "Bee teacher");
     expect((await teacher.context.request.post("/api/me/plan", { data: { tier: "CLASSROOM" } })).ok()).toBe(true);
@@ -193,12 +180,12 @@ test.describe("both numbers elsewhere", () => {
 
     await teacher.page.goto(`/classes/${cls.id}`);
     const table = teacher.page.getByRole("table");
-    await expect(table.getByRole("columnheader", { name: "Base words" })).toBeVisible();
+    await expect(table.getByRole("columnheader", { name: "Known" })).toBeVisible();
+    await expect(table.getByRole("columnheader", { name: "Base words" })).toHaveCount(0);
     const row = table.getByRole("row").filter({ hasText: "Bee student" });
-    await expect(row.getByRole("cell").nth(1)).toHaveText("6");
-    await expect(row.getByRole("cell").nth(2)).toHaveText("2");
-    await expect(teacher.page.getByTestId("average-known-words")).toHaveText("6");
-    await expect(teacher.page.getByTestId("average-known-base-words")).toHaveText("2");
+    await expect(row.getByRole("cell").nth(1)).toHaveText("2");
+    await expect(teacher.page.getByTestId("average-known-words")).toHaveText("2");
+    await expect(teacher.page.getByTestId("average-known-base-words")).toHaveCount(0);
     await teacher.context.request.delete(`/api/classes/${cls.id}`);
   });
 });
