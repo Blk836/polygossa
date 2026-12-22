@@ -5,8 +5,7 @@ const percent = async (page: Page) => Number(await bar(page).getAttribute("aria-
 const importButton = (page: Page) => page.getByRole("button", { name: /^Import and start/ });
 
 async function holdImport(page: Page, path: string) {
-  let finish = (_: { status: number; json: unknown }) => {};
-  const result = new Promise<{ status: number; json: unknown }>((resolve) => (finish = resolve));
+  const { promise: result, resolve: finish } = Promise.withResolvers<{ status: number; json: unknown }>();
   await page.route(`**/api/texts${path}`, async (route) =>
     route.request().method() === "POST" ? route.fulfill(await result) : route.fallback());
   return (status: number, json: unknown) => finish({ status, json });
@@ -29,6 +28,7 @@ async function startVideo(page: Page) {
 }
 
 test("a video's import names each step, only moves forward, and opens the lesson", async ({ page }) => {
+  await page.goto("/import");
   const created = await page.request.post("/api/texts", {
     data: { title: "Progress lesson", language: "fr", content: "Bonjour.", isPublic: false },
   });

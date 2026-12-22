@@ -11,6 +11,7 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Consumer;
 import java.util.stream.Stream;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -61,9 +62,9 @@ public class YtDlpClient {
         return enabled;
     }
 
-    public Optional<Integer> durationSeconds(String videoId) {
+    public Optional<Integer> durationSeconds(String videoId, Consumer<ImportStep> onStep) {
         ProcessRunner.Ran ran = runRepairing(
-                List.of("--skip-download", "--print", "duration", YouTubeUrls.watchUrl(videoId)));
+                List.of("--skip-download", "--print", "duration", YouTubeUrls.watchUrl(videoId)), onStep);
         if (ran.exitCode() != 0) {
             return Optional.empty();
         }
@@ -75,12 +76,12 @@ public class YtDlpClient {
         }
     }
 
-    public Download download(String videoId, long maxBytes) {
+    public Download download(String videoId, long maxBytes, Consumer<ImportStep> onStep) {
         Path dir = null;
         try {
             dir = Files.createTempDirectory("polygossa-audio-");
             ProcessRunner.Ran ran = runRepairing(List.of("-f", FORMAT, "-o",
-                    dir.resolve("audio.%(ext)s").toString(), YouTubeUrls.watchUrl(videoId)));
+                    dir.resolve("audio.%(ext)s").toString(), YouTubeUrls.watchUrl(videoId)), onStep);
             if (ran.exitCode() != 0) {
                 return failed(lastLine(ran.stderr()).orElse("yt-dlp exited with " + ran.exitCode()));
             }
@@ -101,10 +102,10 @@ public class YtDlpClient {
         }
     }
 
-    private ProcessRunner.Ran runRepairing(List<String> args) {
+    private ProcessRunner.Ran runRepairing(List<String> args, Consumer<ImportStep> onStep) {
         int updatesBefore = updates;
         ProcessRunner.Ran ran = run(args, true);
-        if (noAudioOffered(ran) && updatedSince(updatesBefore)) {
+        if (noAudioOffered(ran) && updatedSince(updatesBefore, onStep)) {
             ran = run(args, true);
         }
         if (!noAudioOffered(ran)) {
@@ -121,7 +122,7 @@ public class YtDlpClient {
                 : ": the downloader may be out of date, so try updating it with yt-dlp -U"));
     }
 
-    private synchronized boolean updatedSince(int updatesBefore) {
+    private synchronized boolean updatedSince(int updatesBefore, Consumer<ImportStep> onStep) {
         if (!autoUpdate) {
             return false;
         }
@@ -132,7 +133,9 @@ public class YtDlpClient {
         if (updatedAt != null && now.isBefore(updatedAt.plus(BETWEEN_UPDATES))) {
             return false;
         }
+        onStep.accept(ImportStep.UPDATING_DOWNLOADER);
         updateWorked = runner.run(List.of(command, "-U"), timeout).exitCode() == 0;
+        onStep.accept(ImportStep.DOWNLOADING);
         updatedAt = now;
         updates = updatesBefore + 1;
         return updateWorked;

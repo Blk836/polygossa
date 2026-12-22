@@ -6,6 +6,7 @@ import app.lector.text.SubtitleParser.Cue;
 import app.lector.token.Language;
 import java.time.Clock;
 import java.util.List;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -42,8 +43,8 @@ public class AudioTranscriber {
         return ytDlp.enabled() && ai.enabled();
     }
 
-    public Heard transcribe(String videoId, Language language, Integer knownSeconds) {
-        int seconds = knownSeconds != null ? knownSeconds : offered(() -> ytDlp.durationSeconds(videoId))
+    public Heard transcribe(String videoId, Language language, Integer knownSeconds, ImportListener listener) {
+        int seconds = knownSeconds != null ? knownSeconds : offered(() -> ytDlp.durationSeconds(videoId, step -> listener.on(step, null)))
                 .orElseThrow(() -> refused("no_captions", "Couldn't read this video's captions or find its length"));
         limits.tooLong(seconds).ifPresent(problem -> {
             throw refused("too_long", problem + " for videos without captions");
@@ -51,7 +52,9 @@ public class AudioTranscriber {
         limits.overBudget(limits.cost(seconds)).ifPresent(problem -> {
             throw refused("over_budget", "Can't transcribe this video's audio: " + problem);
         });
-        YtDlpClient.Audio audio = download(videoId);
+        listener.on(ImportStep.DOWNLOADING, seconds);
+        YtDlpClient.Audio audio = download(videoId, step -> listener.on(step, seconds));
+        listener.on(ImportStep.TRANSCRIBING, seconds);
         WhisperCaptions.Heard heard = WhisperCaptions.read(whisper(audio), language);
         ownTransaction.executeWithoutResult(s ->
                 usage.save(new AudioTranscription(videoId, heard.audioSeconds(), clock.instant())));
@@ -61,8 +64,8 @@ public class AudioTranscriber {
         return new Heard(heard.cues(), heard.audioSeconds());
     }
 
-    private YtDlpClient.Audio download(String videoId) {
-        YtDlpClient.Download download = offered(() -> ytDlp.download(videoId, limits.maxAudioBytes()));
+    private YtDlpClient.Audio download(String videoId, Consumer<ImportStep> onStep) {
+        YtDlpClient.Download download = offered(() -> ytDlp.download(videoId, limits.maxAudioBytes(), onStep));
         if (download.failure() != null) {
             throw refused("no_captions", "Couldn't read this video's captions or download its audio ("
                     + download.failure() + ")");
