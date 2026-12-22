@@ -4,13 +4,17 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 
 import app.lector.text.TextRepository;
+import app.lector.token.Language;
+import app.lector.user.UserRepository;
 import app.lector.video.AudioTranscription;
 import app.lector.video.AudioTranscriptionRepository;
 import app.lector.video.FakeYtDlp;
 import app.lector.video.ProcessRunner;
+import app.lector.video.VideoImportService;
 import app.lector.video.YouTubeStub;
 import app.lector.writing.OpenAiStub;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.AfterAll;
@@ -99,6 +103,12 @@ class ImportVideoWhisperApiTest {
 
     @Autowired
     TransactionTemplate tx;
+
+    @Autowired
+    VideoImportService videos;
+
+    @Autowired
+    UserRepository users;
 
     TestApi api;
     String user;
@@ -287,6 +297,47 @@ class ImportVideoWhisperApiTest {
         assertThat(err.get("message").asString()).contains("try again");
         noNewTexts();
         assertThat(transcriptions.findAll()).isEmpty();
+    }
+
+    private List<String> stepsOf(String video, String transcript) {
+        List<String> steps = new ArrayList<>();
+        tx.executeWithoutResult(s -> videos.importForLibrary(users.findAll().getFirst(),
+                new VideoImportService.VideoImport("https://youtu.be/" + video, Language.FR, null, false, null,
+                        transcript, null, (step, seconds) -> steps.add(step + " " + seconds))));
+        return steps;
+    }
+
+    @Test
+    void eachStepOfAnImportIsReported() {
+        assertThat(stepsOf(NO_FRENCH, null)).containsExactly("READING null", "DOWNLOADING 600", "TRANSCRIBING 600",
+                "PREPARING null");
+        assertThat(stepsOf(CAPTIONED, null)).containsExactly("READING null", "PREPARING null");
+        assertThat(stepsOf(BLOCKED, "Bonjour.")).containsExactly("READING null", "PREPARING null");
+    }
+
+    @Test
+    void onlyTheImporterSeesTheProgressAndItEndsWithTheImport() throws Exception {
+        String other = api.signup();
+        String path = "/api/texts/import-progress/abc123";
+        List<JsonNode> seen = new ArrayList<>();
+        YT_DLP.whileRunning(command -> {
+            try {
+                seen.add(api.get(user, path, 200));
+                seen.add(api.get(other, path, 200));
+            } catch (Exception e) {
+                throw new IllegalStateException(e);
+            }
+        });
+        api.send(importReq(NO_FRENCH).param("importId", "abc123"), user, 201);
+        assertThat(seen.get(0).get("step").asString()).isEqualTo("DOWNLOADING");
+        assertThat(seen.get(0).get("videoSeconds").asInt()).isEqualTo(600);
+        assertThat(seen.get(1).get("step").isNull()).isTrue();
+        assertThat(api.get(user, path, 200).get("step").isNull()).isTrue();
+
+        YT_DLP.fail("Video unavailable");
+        api.send(importReq(BLOCKED).param("importId", "abc123"), user, 422);
+        assertThat(api.get(user, path, 200).get("step").isNull()).isTrue();
+        api.get(null, path, 401);
     }
 
     @Test
