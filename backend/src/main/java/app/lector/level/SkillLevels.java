@@ -32,11 +32,11 @@ public final class SkillLevels {
     public record Overall(String level, List<String> basedOn) {}
 
     static final List<String> LEVELS = DifficultyEstimator.LEVELS;
-    private static final int[] WORDS = {50, 1200, 2500, 5000, 9000, 15000};
+    private static final int[] WORDS = {50, 1000, 2000, 3500, 6000, 10000};
     private static final int[] CJK_WORDS = {50, 400, 1000, 2000, 4000, 7000};
     private static final int ITEMS_FOR_LEVEL = 3;
     private static final int WRITING_TESTS = 5;
-    private static final int HIGH_CONFIDENCE_WORDS = 2500;
+    private static final int HIGH_CONFIDENCE_WORDS = 2000;
 
     private SkillLevels() {}
 

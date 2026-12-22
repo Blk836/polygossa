@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Polly } from "./polly";
 
@@ -9,8 +9,10 @@ const MARKING = "polly-marking";
 const FLIGHT_MS = 700;
 const SIZE = 24;
 
+const WAIT_MS = 5000;
+
 interface Box { x: number; y: number }
-export interface Flight { id: number; from: Box; to: Box }
+export interface Flight { id: number; from: Box; before: number }
 
 const centre = (r: DOMRect): Box => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
 
@@ -31,22 +33,36 @@ function stillMotion(): boolean {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-export function usePollyFlights(target: () => Element | null, on: { mark: () => void; takeOff: () => void }): [Flight | null, () => void] {
+export function usePollyFlights(count: number, target: () => Element | null): { flight: Flight | null; shown: number; land: () => void } {
+  const [pending, setPending] = useState<Flight | null>(null);
   const [flight, setFlight] = useState<Flight | null>(null);
-  const busy = useRef(false);
-  const handlers = useRef(on);
+  const [seen, setSeen] = useState(count);
+  const latest = useRef(count);
+  const marked = useRef<number | null>(null);
   useEffect(() => {
-    handlers.current = on;
-  }, [on]);
+    latest.current = count;
+  }, [count]);
+  let current = flight;
+  if (count !== seen) {
+    setSeen(count);
+    if (pending && !flight && count > pending.before) {
+      current = pending;
+      setFlight(pending);
+      setPending(null);
+    }
+  }
   useEffect(() => {
     const listen = (e: Event) => {
-      const to = target()?.getBoundingClientRect();
-      if (busy.current || stillMotion() || !onScreen(to)) return;
-      busy.current = true;
-      handlers.current.takeOff();
-      setFlight({ id: Date.now(), from: (e as CustomEvent<Box>).detail, to: centre(to) });
+      const before = marked.current ?? latest.current;
+      marked.current = null;
+      if (stillMotion() || !onScreen(target()?.getBoundingClientRect())) return;
+      const waiting: Flight = { id: Date.now(), from: (e as CustomEvent<Box>).detail, before };
+      setPending(waiting);
+      setTimeout(() => setPending((p) => (p?.id === waiting.id ? null : p)), WAIT_MS);
     };
-    const mark = () => handlers.current.mark();
+    const mark = () => {
+      marked.current = latest.current;
+    };
     window.addEventListener(EVENT, listen);
     window.addEventListener(MARKING, mark);
     return () => {
@@ -54,21 +70,24 @@ export function usePollyFlights(target: () => Element | null, on: { mark: () => 
       window.removeEventListener(MARKING, mark);
     };
   }, [target]);
-  const land = () => {
-    busy.current = false;
-    setFlight(null);
-  };
-  return [flight, land];
+  const land = useCallback(() => setFlight(null), []);
+  return { flight: current, shown: current ? current.before : count, land };
 }
 
-export function PollyFlight({ flight, onLand }: { flight: Flight; onLand: () => void }) {
+export function PollyFlight({ flight, target, onLand }: { flight: Flight; target: () => Element | null; onLand: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const landed = useRef(onLand);
   useEffect(() => {
     landed.current = onLand;
   }, [onLand]);
   useEffect(() => {
-    const { from, to } = flight;
+    const rect = target()?.getBoundingClientRect();
+    if (!onScreen(rect)) {
+      landed.current();
+      return;
+    }
+    const { from } = flight;
+    const to = centre(rect);
     const at = (p: Box, scale = 1) => `translate(${p.x - SIZE / 2}px, ${p.y - SIZE / 2}px) scale(${scale})`;
     const top: Box = { x: (from.x + to.x) / 2, y: Math.min(from.y, to.y) - 60 };
     const animation = ref.current!.animate(
@@ -83,7 +102,7 @@ export function PollyFlight({ flight, onLand }: { flight: Flight; onLand: () => 
       animation.oncancel = null;
       animation.cancel();
     };
-  }, [flight]);
+  }, [flight, target]);
   return createPortal(
     <div ref={ref} data-testid="polly-flight" aria-hidden className="pointer-events-none fixed left-0 top-0 z-50" style={{ width: SIZE, height: SIZE }}>
       <Polly size="small" className="size-full" />

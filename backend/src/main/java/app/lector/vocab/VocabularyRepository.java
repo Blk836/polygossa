@@ -80,7 +80,7 @@ public interface VocabularyRepository extends JpaRepository<VocabularyEntry, Lon
 
     long countByUserIdAndStatus(Long userId, WordStatus status);
 
-    @Query("select new app.lector.vocab.KnownForm(v.language, v.term, v.lemma) from VocabularyEntry v "
+    @Query("select new app.lector.vocab.KnownForm(v.language, v.term, v.lemma, v.knownAt) from VocabularyEntry v "
             + "where v.user.id = :userId and v.status = app.lector.vocab.WordStatus.KNOWN "
             + "and (:language is null or v.language = :language)")
     List<KnownForm> findKnownForms(@Param("userId") Long userId, @Param("language") Language language);
@@ -117,14 +117,6 @@ public interface VocabularyRepository extends JpaRepository<VocabularyEntry, Lon
 
     @Query("select v.createdAt from VocabularyEntry v where v.user.id = :userId and v.createdAt >= :since")
     List<Instant> findCreatedSince(@Param("userId") Long userId, @Param("since") Instant since);
-
-    @Query("select v.knownAt from VocabularyEntry v where v.user.id = :userId "
-            + "and v.status = app.lector.vocab.WordStatus.KNOWN and v.knownAt >= :since")
-    List<Instant> findKnownSince(@Param("userId") Long userId, @Param("since") Instant since);
-
-    @Query("select v.knownAt from VocabularyEntry v where v.user.id = :userId and v.language = :language "
-            + "and v.status = app.lector.vocab.WordStatus.KNOWN and v.knownAt is not null")
-    List<Instant> findKnownTimestamps(@Param("userId") Long userId, @Param("language") Language language);
 
     @Query("select count(v) from VocabularyEntry v where v.user.id = :userId and v.language = :language "
             + "and v.createdAt >= :since")

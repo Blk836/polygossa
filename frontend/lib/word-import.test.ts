@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { anyActive, importButtonLabel, importHeadline, importCounts, isActive, visibleImports, type WordImportJob } from "./word-import";
+import { anyActive, importButtonLabel, importHeadline, importCounts, importNote, isActive, visibleImports, type WordImportJob } from "./word-import";
 
 const job = (over: Partial<WordImportJob> = {}): WordImportJob => ({
   id: 1,
@@ -127,5 +127,21 @@ describe("visibleImports", () => {
     const going = job({ id: 6, state: "running" });
     expect(visibleImports(history, { open: false, source: "lingq", language: "fr" })).toEqual([]);
     expect(visibleImports([going, ...history], { open: false, source: "lingq", language: "fr" })).toEqual([going]);
+  });
+});
+
+describe("importNote", () => {
+  const NOTE = "Known words count here as base words, so \"mange\" and \"mangé\" count once. Your total can be lower than LingQ's.";
+
+  it("explains a finished LingQ import's lower total", () => {
+    expect(importNote(job({ source: "lingq", state: "done" }))).toBe(NOTE);
+  });
+
+  it.each([
+    ["a Readlang import", { source: "readlang" as const, state: "done" as const }],
+    ["a failed LingQ import", { source: "lingq" as const, state: "failed" as const }],
+    ["a LingQ import still running", { source: "lingq" as const, state: "running" as const }],
+  ])("says nothing for %s", (_, over) => {
+    expect(importNote(job(over))).toBeNull();
   });
 });

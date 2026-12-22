@@ -43,10 +43,6 @@ class BaseWordsApiTest {
     }
 
     private long baseWords(String query) throws Exception {
-        return header(query).get("knownBaseWords").asLong();
-    }
-
-    private long forms(String query) throws Exception {
         return header(query).get("knownWords").asLong();
     }
 
@@ -86,7 +82,6 @@ class BaseWordsApiTest {
         known("beau", "beau");
         known("belle", "beau");
         known("beaux", "beau");
-        assertThat(forms("?language=fr")).isEqualTo(6);
         assertThat(baseWords("?language=fr")).isEqualTo(2);
     }
 
@@ -102,7 +97,6 @@ class BaseWordsApiTest {
         save("fr", "parlons", "learning", "parler");
         save("fr", "parlez", "ignored", "parler");
         save("fr", "zorbons", "learning", "zorber");
-        assertThat(forms("?language=fr")).isEqualTo(1);
         assertThat(baseWords("?language=fr")).isEqualTo(1);
     }
 
@@ -116,7 +110,6 @@ class BaseWordsApiTest {
     @Test
     void aPhraseCountsOnceInBothNumbers() throws Exception {
         known("tout à fait", null);
-        assertThat(forms("?language=fr")).isEqualTo(1);
         assertThat(baseWords("?language=fr")).isEqualTo(1);
     }
 
@@ -152,7 +145,16 @@ class BaseWordsApiTest {
     }
 
     @Test
-    void theDashboardShowsBothNumbersForEachLanguage() throws Exception {
+    void theHeaderHasOneKnownWordsNumber() throws Exception {
+        known("parle", "parler");
+        known("parlons", "parler");
+        JsonNode h = header("?language=fr");
+        assertThat(h.get("knownWords").asLong()).isEqualTo(1);
+        assertThat(h.has("knownBaseWords")).isFalse();
+    }
+
+    @Test
+    void theDashboardShowsBaseWordsForEachLanguage() throws Exception {
         known("parle", "parler");
         known("parlons", "parler");
         JsonNode fr = null;
@@ -162,12 +164,12 @@ class BaseWordsApiTest {
             }
         }
         assertThat(fr).isNotNull();
-        assertThat(fr.get("known").asLong()).isEqualTo(2);
-        assertThat(fr.get("knownBase").asLong()).isEqualTo(1);
+        assertThat(fr.get("known").asLong()).isEqualTo(1);
+        assertThat(fr.has("knownBase")).isFalse();
     }
 
     @Test
-    void aTeacherSeesBothNumbersForEachStudentAndTheClass() throws Exception {
+    void aTeacherSeesBaseWordsForEachStudentAndTheClass() throws Exception {
         String teacher = api.signup();
         api.post(teacher, "/api/me/plan", "{\"tier\":\"CLASSROOM\"}", 200);
         JsonNode cls = api.post(teacher, "/api/classes", "{\"name\":\"Classe\",\"language\":\"fr\"}", 201);
@@ -179,31 +181,17 @@ class BaseWordsApiTest {
         JsonNode progress = api.get(teacher, "/api/classes/" + cls.get("id").asLong() + "/progress", 200);
 
         JsonNode student = progress.get("students").get(0);
-        assertThat(student.get("knownWords").asLong()).isEqualTo(3);
-        assertThat(student.get("knownBaseWords").asLong()).isEqualTo(2);
-        assertThat(progress.get("averageKnownWords").asDouble()).isEqualTo(3.0);
-        assertThat(progress.get("averageKnownBaseWords").asDouble()).isEqualTo(2.0);
+        assertThat(student.get("knownWords").asLong()).isEqualTo(2);
+        assertThat(student.has("knownBaseWords")).isFalse();
+        assertThat(progress.get("averageKnownWords").asDouble()).isEqualTo(2.0);
+        assertThat(progress.has("averageKnownBaseWords")).isFalse();
     }
 
     @Test
-    void theHoneyJarShowsAllFormsByDefault() throws Exception {
-        assertThat(api.get(user, "/api/me", 200).get("honeyJar").asString()).isEqualTo("all_forms");
-    }
-
-    @Test
-    void theHoneyJarChoiceIsSavedToTheAccount() throws Exception {
-        assertThat(api.patch(user, "/api/me", "{\"honeyJar\":\"base_words\"}", 200).get("honeyJar").asString())
-                .isEqualTo("base_words");
-        assertThat(api.get(user, "/api/me", 200).get("honeyJar").asString()).isEqualTo("base_words");
-        api.patch(user, "/api/me", "{\"displayName\":\"Ana\"}", 200);
-        assertThat(api.get(user, "/api/me", 200).get("honeyJar").asString()).isEqualTo("base_words");
-        api.patch(user, "/api/me", "{\"honeyJar\":\"all_forms\"}", 200);
-        assertThat(api.get(user, "/api/me", 200).get("honeyJar").asString()).isEqualTo("all_forms");
-    }
-
-    @Test
-    void anUnknownHoneyJarChoiceIsRefused() throws Exception {
-        api.patch(user, "/api/me", "{\"honeyJar\":\"everything\"}", 400);
-        assertThat(api.get(user, "/api/me", 200).get("honeyJar").asString()).isEqualTo("all_forms");
+    void theAccountNoLongerKeepsAHoneyJarChoice() throws Exception {
+        assertThat(api.get(user, "/api/me", 200).has("honeyJar")).isFalse();
+        JsonNode after = api.patch(user, "/api/me", "{\"honeyJar\":\"all_forms\",\"displayName\":\"Ana\"}", 200);
+        assertThat(after.has("honeyJar")).isFalse();
+        assertThat(after.get("displayName").asString()).isEqualTo("Ana");
     }
 }

@@ -19,9 +19,9 @@ class SkillLevelsTest {
 
     @ParameterizedTest
     @CsvSource({
-            "0, ", "49, ", "50, A1", "1199, A1", "1200, A2", "2499, A2", "2500, B1", "4999, B1", "5000, B2",
-            "8999, B2", "9000, C1", "14999, C1", "15000, C2", "100000, C2"})
-    void readingFromKnownWordsInEuropeanLanguages(long known, String level) {
+            "0, ", "49, ", "50, A1", "999, A1", "1000, A2", "1999, A2", "2000, B1", "3499, B1", "3500, B2",
+            "5999, B2", "6000, C1", "9999, C1", "10000, C2", "100000, C2"})
+    void readingFromKnownBaseWordsInEuropeanLanguages(long known, String level) {
         assertThat(SkillLevels.reading(Language.ES, known, NONE).level()).isEqualTo(level);
         assertThat(SkillLevels.reading(Language.EN, known, NONE).level()).isEqualTo(level);
     }
@@ -89,7 +89,7 @@ class SkillLevelsTest {
 
     @ParameterizedTest
     @CsvSource({"1300, 0, LOW", "1300, 2, LOW", "1300, 3, MEDIUM", "1300, 9, MEDIUM", "1300, 10, HIGH",
-            "2499, 0, LOW", "2500, 0, HIGH"})
+            "1999, 0, LOW", "2000, 0, HIGH"})
     void readingConfidence(long known, int finished, Confidence confidence) {
         Skill r = SkillLevels.reading(Language.ES, known, finished == 0 ? NONE : Map.of("A1", finished));
         assertThat(r.confidence()).isEqualTo(confidence);

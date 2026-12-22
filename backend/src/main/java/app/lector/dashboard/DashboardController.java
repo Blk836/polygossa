@@ -10,7 +10,6 @@ import app.lector.user.CurrentUser;
 import app.lector.user.PlanService;
 import app.lector.user.User;
 import app.lector.vocab.VocabularyRepository;
-import app.lector.vocab.WordStatus;
 import app.lector.vocabmap.KnownBaseWords;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -31,7 +30,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/dashboard")
 public class DashboardController {
 
-    public record LanguageProgress(Language language, long known, long knownBase, long learning, long ignored, long sessions,
+    public record LanguageProgress(Language language, long known, long learning, long ignored, long sessions,
                                    long readingSeconds, long wordsRead, long listenedSeconds) {}
 
     public record DayValue(LocalDate day, long value) {}
@@ -104,17 +103,14 @@ public class DashboardController {
     }
 
     public record Header(int current, int best, boolean activeToday, long secondsLeftToday, long knownWords,
-                         long knownBaseWords, ActivityService.GoalToday goal) {}
+                         ActivityService.GoalToday goal) {}
 
     @GetMapping("/header")
     @Transactional(readOnly = true)
     public Header header(@AuthenticationPrincipal AuthUser principal, @RequestParam(required = false) Language language) {
         User user = currentUser.load(principal);
         ActivityService.StreakNow s = activity.streakNow(user);
-        long known = vocabulary.countByLanguageAndStatus(user.getId()).stream()
-                .filter(c -> c.getStatus() == WordStatus.KNOWN && (language == null || c.getLanguage() == language))
-                .mapToLong(c -> c.getCount()).sum();
-        return new Header(s.current(), s.best(), s.activeToday(), s.secondsLeftToday(), known,
+        return new Header(s.current(), s.best(), s.activeToday(), s.secondsLeftToday(),
                 baseWords.count(user.getId(), language), activity.goalToday(user));
     }
 
@@ -139,7 +135,7 @@ public class DashboardController {
         }
         Map<Language, Long> bases = baseWords.byLanguage(user.getId());
         List<LanguageProgress> languages = new ArrayList<>();
-        counts.forEach((lang, r) -> languages.add(new LanguageProgress(lang, r[0], bases.getOrDefault(lang, 0L),
+        counts.forEach((lang, r) -> languages.add(new LanguageProgress(lang, bases.getOrDefault(lang, 0L),
                 r[1], r[2], r[3], r[4], r[5], r[6])));
         return languages;
     }
@@ -149,10 +145,15 @@ public class DashboardController {
         for (LanguageProgress lp : languages) {
             if (lp.known() > 0) {
                 growth.add(new Growth(lp.language(),
-                        cumulative(vocabulary.findKnownTimestamps(user.getId(), lp.language()), user.zone(), start, end)));
+                        cumulative(firstKnown(user, lp.language()), user.zone(), start, end)));
             }
         }
         return growth;
+    }
+
+    private List<Instant> firstKnown(User user, Language language) {
+        return baseWords.knownAt(user.getId(), language).stream()
+                .filter(KnownBaseWords.KnownAt::firstOfBaseWord).map(KnownBaseWords.KnownAt::at).toList();
     }
 
     private List<DayValue> readingMinutes(User user, LocalDate start, LocalDate end) {

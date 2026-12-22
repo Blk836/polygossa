@@ -8,6 +8,7 @@ import app.lector.user.GoalKind;
 import app.lector.user.PlanService;
 import app.lector.user.User;
 import app.lector.vocab.VocabularyRepository;
+import app.lector.vocabmap.KnownBaseWords;
 import app.lector.writing.WritingTestRepository;
 import java.time.Clock;
 import java.time.Duration;
@@ -30,11 +31,13 @@ public class ActivityService {
     private final WritingTestRepository writing;
     private final WordsReadRepository wordsRead;
     private final PlanService plans;
+    private final KnownBaseWords baseWords;
     private final Clock clock;
 
     public ActivityService(ReadingSessionRepository sessions, VocabularyRepository vocabulary,
                            ReviewLogRepository reviews, WritingTestRepository writing, WordsReadRepository wordsRead,
-                           PlanService plans, Clock clock) {
+                           PlanService plans, KnownBaseWords baseWords, Clock clock) {
+        this.baseWords = baseWords;
         this.sessions = sessions;
         this.plans = plans;
         this.wordsRead = wordsRead;
@@ -62,7 +65,15 @@ public class ActivityService {
         });
         wordsRead.perDaySince(id, first).forEach(w -> tally.wordsRead(w.getDay(), w.getWords()));
         vocabulary.findCreatedSince(id, since).forEach(tally::wordSaved);
-        vocabulary.findKnownSince(id, since).forEach(tally::wordKnown);
+        for (KnownBaseWords.KnownAt k : baseWords.knownAt(id, null)) {
+            if (!k.at().isBefore(since)) {
+                if (k.firstOfBaseWord()) {
+                    tally.wordKnown(k.at());
+                } else {
+                    tally.formKnown(k.at());
+                }
+            }
+        }
         reviews.countPerDaySince(id, first).forEach(r -> tally.reviews(r.getDay(), r.getCount()));
         writing.findSubmittedSince(id, since).forEach(tally::writing);
         return tally;

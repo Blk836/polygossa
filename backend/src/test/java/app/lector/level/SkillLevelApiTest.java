@@ -147,7 +147,7 @@ class SkillLevelApiTest {
 
     @Test
     void onlyTheRequestedLanguageCounts() throws Exception {
-        know(user, Language.FR, 6000);
+        know(user, Language.FR, 4000);
         know(user, Language.ES, 100);
         finish(Language.FR, "C1", "video", 3);
         JsonNode l = levels("es");
@@ -157,6 +157,21 @@ class SkillLevelApiTest {
         JsonNode fr = levels("fr");
         assertThat(level(fr.get("reading"))).isEqualTo("B2");
         assertThat(level(fr.get("listening"))).isEqualTo("C1");
+    }
+
+    @Test
+    void manyFormsOfFewBaseWordsDoNotRaiseTheLevel() throws Exception {
+        List<VocabularyEntry> entries = new ArrayList<>();
+        for (int i = 0; i < 1200; i++) {
+            VocabularyEntry e = new VocabularyEntry(user, Language.FR, "f" + i, "f" + i, EntryKind.WORD);
+            e.setLemma("base" + (i % 900));
+            e.changeStatus(WordStatus.KNOWN);
+            entries.add(e);
+        }
+        vocabulary.saveAll(entries);
+        JsonNode l = levels("fr");
+        assertThat(l.get("knownWords").asLong()).isEqualTo(900);
+        assertThat(level(l.get("reading"))).isEqualTo("A1");
     }
 
     @Test

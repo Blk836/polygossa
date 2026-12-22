@@ -32,7 +32,8 @@ final class ActivityTally {
     private static final int WRITING = 4;
     private static final int WORDS_READ = 5;
     private static final int LISTENED = 6;
-    private static final int COLUMNS = 7;
+    private static final int LEARNED = 7;
+    private static final int COLUMNS = 8;
 
     private final ZoneId zone;
     private final DailyGoal goal;
@@ -66,6 +67,11 @@ final class ActivityTally {
     }
 
     void wordKnown(Instant at) {
+        formKnown(at);
+        add(LocalDate.ofInstant(at, zone), LEARNED, 1);
+    }
+
+    void formKnown(Instant at) {
         add(LocalDate.ofInstant(at, zone), KNOWN, 1);
     }
 
@@ -148,7 +154,7 @@ final class ActivityTally {
             }
             activeDays += isActive(d, c) ? 1 : 0;
         }
-        return new Period(sum[READING], sum[SAVED], sum[KNOWN], sum[REVIEWS], sum[WORDS_READ], sum[LISTENED],
+        return new Period(sum[READING], sum[SAVED], sum[LEARNED], sum[REVIEWS], sum[WORDS_READ], sum[LISTENED],
                 activeDays);
     }
 }
