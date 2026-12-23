@@ -133,14 +133,17 @@ class CategoryApiTest {
     @Test
     void exploreFiltersByCategory() throws Exception {
         String author = api.signupPro();
-        create(author, "it", "food", true);
-        create(author, "it", "news", true);
-        create(author, "it", null, true);
-        assertThat(field(api.get(user, "/api/library?language=it&category=food", 200).get("items"), "category"))
-                .containsExactly("food");
-        assertThat(field(api.get(user, "/api/library?language=it&category=other", 200).get("items"), "category"))
-                .containsExactly("other");
-        assertThat(api.get(user, "/api/library?language=it", 200).get("total").asInt()).isEqualTo(3);
+        long food = create(author, "de", "food", true);
+        long news = create(author, "de", "news", true);
+        long other = create(author, "de", null, true);
+        JsonNode foods = api.get(user, "/api/library?language=de&category=food&size=200", 200).get("items");
+        assertThat(field(foods, "category")).containsOnly("food");
+        assertThat(field(foods, "id")).contains(String.valueOf(food)).doesNotContain(String.valueOf(news),
+                String.valueOf(other));
+        JsonNode others = api.get(user, "/api/library?language=de&category=other&size=200", 200).get("items");
+        assertThat(field(others, "category")).containsOnly("other");
+        assertThat(field(others, "id")).contains(String.valueOf(other)).doesNotContain(String.valueOf(food),
+                String.valueOf(news));
         api.get(user, "/api/library?category=sports", 400);
     }
 
@@ -185,11 +188,11 @@ class CategoryApiTest {
     void shelvesDoNotRunAQueryPerCategory() throws Exception {
         String author = api.signupPro();
         for (Category category : Category.values()) {
-            create(author, "it", category.code(), true);
+            create(author, "de", category.code(), true);
         }
         Statistics stats = entityManagerFactory.unwrap(SessionFactory.class).getStatistics();
         stats.clear();
-        JsonNode shelves = api.get(user, "/api/library/shelves?language=it", 200);
+        JsonNode shelves = api.get(user, "/api/library/shelves?language=de", 200);
         assertThat(shelves).hasSize(Category.values().length);
         assertThat(stats.getQueryExecutionCount()).isLessThan(Category.values().length);
     }

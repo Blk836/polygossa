@@ -118,7 +118,7 @@ describe("visibleImports", () => {
   });
 
   it.each(["queued", "running"] as const)("always shows a %s import, whatever the form says", (state) => {
-    const going = job({ id: 6, state, language: "it" });
+    const going = job({ id: 6, state, language: "pt" });
     expect(visibleImports([going, ...history], { open: true, source: "lingq", language: "de" })).toEqual([going, german]);
     expect(visibleImports([going, ...history], { open: true, source: "readlang", language: "fr" })).toEqual([going, readlang]);
   });

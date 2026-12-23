@@ -367,8 +367,8 @@ class AdminTranslationsApiTest {
     @Test
     void aPairWithNothingLookedUpHasNoCostPerThousand() throws Exception {
         jdbc.update("insert into sentence_meanings (source_language, target_language, term, context_hash, meaning, "
-                + "created_at) values ('IT', 'SV', ?, ?, 'x', now())", fresh(), fresh());
-        JsonNode itSv = pair("it", "sv");
+                + "created_at) values ('PT', 'SV', ?, ?, 'x', now())", fresh(), fresh());
+        JsonNode itSv = pair("pt", "sv");
         assertThat(n(itSv, "lookups")).isZero();
         assertThat(n(itSv, "stored.sentenceMeanings")).isGreaterThanOrEqualTo(1);
         assertThat(itSv.get("costPer1000Lookups").isNull()).isTrue();

@@ -58,7 +58,7 @@ class AiTutorLanguageTest {
 
     @Test
     void writingFeedbackIsExplainedInTheNativeLanguage() {
-        tutor.writingFeedback(Language.IT, NativeLanguage.DE, null, "Ciao");
+        tutor.writingFeedback(Language.PT, NativeLanguage.DE, null, "Olá");
         assertThat(prompt()).contains("Explanations must be in German");
     }
 }

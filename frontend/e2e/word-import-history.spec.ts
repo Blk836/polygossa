@@ -35,7 +35,9 @@ test("the history follows the form's source and language", async ({ page }) => {
   await expect(rows(page)).toContainText("LingQ · German · Done");
   expect(await language.locator("option").evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value)))
     .not.toEqual(expect.arrayContaining(["ja"]));
-  await language.selectOption("it");
+  expect(await language.locator("option").evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value)))
+    .not.toContain("it");
+  await language.selectOption("pt");
   await expect(rows(page)).toHaveCount(0);
   await language.selectOption("");
   await expect(rows(page)).toHaveCount(0);

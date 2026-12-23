@@ -159,7 +159,18 @@ class LearningLanguagesApiTest {
     @Test
     void curatorOptionsListOnlyTheOfferedLanguages() throws Exception {
         assertThat(Language.offered()).extracting(Language::code)
-                .containsExactly("en", "es", "fr", "de", "it", "pt");
+                .containsExactly("en", "es", "fr", "de", "pt");
+    }
+
+    @Test
+    void italianIsRefusedEverywhere() throws Exception {
+        String user = api.signup();
+        api.post(user, "/api/texts", "{\"title\":\"T\",\"language\":\"it\",\"content\":\"Ciao.\",\"isPublic\":false}",
+                400);
+        api.post(user, "/api/vocabulary", "{\"language\":\"it\",\"term\":\"ciao\",\"status\":\"learning\"}", 400);
+        api.get(user, "/api/library?language=it", 400);
+        api.patch(user, "/api/me", "{\"nativeLanguage\":\"it\"}", 400);
+        api.patch(user, "/api/me", "{\"targetLanguage\":\"it\"}", 400);
     }
 
     private static List<Long> ids(JsonNode list) {

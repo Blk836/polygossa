@@ -52,7 +52,7 @@ test("the known-words card follows the language picked in the top bar", async ({
   const real = await (await page.request.get("/api/dashboard")).json();
   const languages = [
     { language: "fr", known: 56, learning: 1, ignored: 0, sessions: 0, readingSeconds: 0 },
-    ...["es", "de", "it", "pt", "ja", "zh", "ko"].map((language, i) => ({ language, known: 1000 + i, learning: 0, ignored: 0, sessions: 0, readingSeconds: 0 })),
+    ...["es", "de", "pt", "ja", "zh", "ko"].map((language, i) => ({ language, known: 1000 + i, learning: 0, ignored: 0, sessions: 0, readingSeconds: 0 })),
   ];
   await page.route("**/api/dashboard*", (route) => route.fulfill({ json: { ...real, languages, growth: [] } }));
   await page.goto("/dashboard");
