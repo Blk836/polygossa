@@ -1,5 +1,6 @@
 package app.lector.vocab;
 
+import app.lector.token.Elisions;
 import app.lector.token.Language;
 import app.lector.token.TokenizationService;
 import app.lector.user.PlanService;
@@ -84,7 +85,7 @@ public class VocabularyImporter {
         }
 
         private VocabularyEntry create(String key, ImportedWord w) {
-            String display = w.term().strip();
+            String display = Elisions.shown(w.term(), key);
             VocabularyEntry entry = new VocabularyEntry(user, language, key, display.substring(0, Math.min(display.length(),
                     MAX_TERM)), key.contains(" ") ? EntryKind.PHRASE : EntryKind.WORD);
             if (w.status() == WordStatus.LEARNING) {

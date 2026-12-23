@@ -6,7 +6,7 @@ import { useMe } from "../me-context";
 import { lookup } from "./lookup-cache";
 import { NEAR_PX, nearWords, type WordBox } from "./near-words";
 import { prefetchQueue } from "./prefetch-queue";
-import { textAround } from "./reader-text";
+import { wordLookup } from "./reader-text";
 
 interface Options {
   articleRef: RefObject<HTMLDivElement | null>;
@@ -37,7 +37,8 @@ export function useNearPrefetch({ articleRef, tokens, language, page, isShown }:
   const queue = useMemo(
     () => prefetchQueue((key) => {
       const i = Number(key);
-      return lookup(language, tokens[i].text, native, textAround(tokens, i, i));
+      const { display, around } = wordLookup(tokens, i);
+      return lookup(language, display, native, around);
     }),
     [tokens, language, native],
   );
