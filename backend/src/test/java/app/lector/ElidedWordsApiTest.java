@@ -94,8 +94,6 @@ class ElidedWordsApiTest {
         return out;
     }
 
-    // --- Reading and saving ---
-
     @Test
     void savingAnElidedFormSavesTheBaseWord() throws Exception {
         JsonNode saved = save("d'écriture", "learning");
@@ -171,8 +169,6 @@ class ElidedWordsApiTest {
         assertThat(words()).containsOnlyKeys("c'est", "d'accord", "m'attendais");
     }
 
-    // --- Texts imported before the change ---
-
     private void makeLegacyKeys(long id) {
         tx.executeWithoutResult(status -> {
             Text text = texts.findById(id).orElseThrow();
@@ -208,8 +204,6 @@ class ElidedWordsApiTest {
         Integer position = tx.execute(s -> progress.findForText(id).getFirst().getPosition());
         assertThat(position).isEqualTo(2);
     }
-
-    // --- Merging words saved before the change ---
 
     private long legacy(String term, String status) {
         return jdbc.queryForObject("""
