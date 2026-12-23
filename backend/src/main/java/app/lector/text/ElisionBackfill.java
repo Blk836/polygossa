@@ -44,7 +44,7 @@ public class ElisionBackfill implements ApplicationRunner {
     @Override
     public void run(ApplicationArguments args) {
         int fixed = 0;
-        Set<Long> ids = new LinkedHashSet<>(repository.findIdsWithSplitElisions(List.of(Language.FR, Language.IT)));
+        Set<Long> ids = new LinkedHashSet<>(repository.findIdsWithSplitElisions(List.of(Language.FR)));
         ids.addAll(repository.findFrenchIdsWithTokensMatching(Elisions.frenchTokenPattern()));
         for (Long id : ids) {
             try {

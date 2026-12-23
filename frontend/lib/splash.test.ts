@@ -28,7 +28,7 @@ describe("splashOrder", () => {
 
   it("never includes the paused languages", () => {
     expect(splashOrder("fr")).not.toContain("ja");
-    expect(splashOrder()).toHaveLength(6);
+    expect(splashOrder()).toHaveLength(5);
   });
 });
 

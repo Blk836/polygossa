@@ -27,11 +27,6 @@ export const DEMOS: Record<LanguageCode, DemoToken[]> = {
     ["wir", "we", "pronoun", K], ["mit", "with, by", "preposition", K], ["dem", "the", "article", K], ["Zug", "train", "noun"],
     ["in", "in, into", "preposition", K], ["die", "the", "article", K], ["Berge", "mountains — plural of Berg", "noun"], ".",
   ]),
-  it: sentence([
-    ["La", "the", "article", K], ["sera", "evening", "noun"], ",", ["mia", "my", "possessive", K], ["nonna", "grandmother", "noun"],
-    ["prepara", "makes, prepares — from preparare", "verb"], ["sempre", "always", "adverb"], ["una", "a, an", "article", K],
-    ["zuppa", "soup", "noun"], ["calda", "hot, warm", "adjective"], ".",
-  ]),
   pt: sentence([
     ["Todos", "all, every", "determiner", K], ["os", "the", "article", K], ["dias", "days", "noun", K], ",", ["o", "the", "article", K],
     ["meu", "my", "possessive", K], ["avô", "grandfather", "noun"], ["lê", "reads — from ler", "verb"], ["o", "the", "article", K],

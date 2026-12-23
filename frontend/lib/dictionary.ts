@@ -11,7 +11,6 @@ export const NATIVE_LANGUAGES: NativeLanguage[] = [
   { code: "es", name: "Spanish", nativeName: "Español" },
   { code: "fr", name: "French", nativeName: "Français" },
   { code: "de", name: "German", nativeName: "Deutsch" },
-  { code: "it", name: "Italian", nativeName: "Italiano" },
   { code: "pt", name: "Portuguese", nativeName: "Português" },
   { code: "nl", name: "Dutch", nativeName: "Nederlands" },
   { code: "pl", name: "Polish", nativeName: "Polski" },
@@ -68,7 +67,7 @@ export function wordTypeLine(type: WordType | null | undefined): string | null {
   return [type.partOfSpeech, type.form, type.lemma && `from ${type.lemma}`].filter(Boolean).join(" · ");
 }
 
-const WORD_REFERENCE_CORE = ["en", "es", "fr", "it", "pt", "de"];
+const WORD_REFERENCE_CORE = ["en", "es", "fr", "pt", "de"];
 const WORD_REFERENCE_ENGLISH = ["nl", "sv", "ru", "pl", "tr", "ar", "ja", "zh", "ko"];
 
 function hasWordReference(from: string, to: string): boolean {

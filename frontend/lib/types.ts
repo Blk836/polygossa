@@ -1,7 +1,7 @@
 import type { Tours } from "./tours";
 import type { GoalKind } from "./dashboard-types";
 
-export type LanguageCode = "en" | "es" | "fr" | "de" | "it" | "pt" | "ja" | "zh" | "ko";
+export type LanguageCode = "en" | "es" | "fr" | "de" | "pt" | "ja" | "zh" | "ko";
 export type WordStatus = "learning" | "known" | "ignored";
 export type EntryKind = "word" | "phrase";
 export type Tier = "FREE" | "PRO" | "CLASSROOM";

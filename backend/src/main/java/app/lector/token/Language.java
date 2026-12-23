@@ -10,7 +10,6 @@ public enum Language {
     ES("es", "Spanish", "es-ES", true, true),
     FR("fr", "French", "fr-FR", true, true),
     DE("de", "German", "de-DE", true, true),
-    IT("it", "Italian", "it-IT", true, true),
     PT("pt", "Portuguese", "pt-PT", true, true),
     JA("ja", "Japanese", "ja-JP", false, false),
     ZH("zh", "Chinese", "zh-CN", false, false),

@@ -22,7 +22,6 @@ public class SpeechClient {
             Language.EN, "en-US-JennyNeural",
             Language.ES, "es-ES-ElviraNeural",
             Language.DE, "de-DE-KatjaNeural",
-            Language.IT, "it-IT-ElsaNeural",
             Language.PT, "pt-PT-RaquelNeural",
             Language.JA, "ja-JP-NanamiNeural",
             Language.ZH, "zh-CN-XiaoxiaoNeural",
