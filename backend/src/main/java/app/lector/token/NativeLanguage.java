@@ -11,7 +11,6 @@ public enum NativeLanguage {
     ES("es", "Spanish", "Español", Script.LATIN),
     FR("fr", "French", "Français", Script.LATIN),
     DE("de", "German", "Deutsch", Script.LATIN),
-    IT("it", "Italian", "Italiano", Script.LATIN),
     PT("pt", "Portuguese", "Português", Script.LATIN),
     NL("nl", "Dutch", "Nederlands", Script.LATIN),
     PL("pl", "Polish", "Polski", Script.LATIN),

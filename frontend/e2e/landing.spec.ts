@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
-const SIGNUP = /^\/signup(\?lang=(en|es|fr|de|it|pt))?$/;
-const NATIVE = ["English", "Español", "Français", "Deutsch", "Italiano", "Português"];
+const SIGNUP = /^\/signup(\?lang=(en|es|fr|de|pt))?$/;
+const NATIVE = ["English", "Español", "Français", "Deutsch", "Português"];
 
 const demo = (page: Page) => page.getByTestId("demo");
 const demoWord = (page: Page, text: string) => demo(page).getByTestId("demo-text").getByRole("button", { name: text, exact: true });

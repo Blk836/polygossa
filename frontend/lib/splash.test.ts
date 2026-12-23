@@ -22,13 +22,13 @@ describe("splashOrder", () => {
   });
 
   it("starts with the language picked, then carries on round the list", () => {
-    expect(splashOrder("fr")).toEqual(["fr", "de", "it", "pt", "en", "es"]);
-    expect(splashOrder("pt")).toEqual(["pt", "en", "es", "fr", "de", "it"]);
+    expect(splashOrder("fr")).toEqual(["fr", "de", "pt", "en", "es"]);
+    expect(splashOrder("pt")).toEqual(["pt", "en", "es", "fr", "de"]);
   });
 
   it("never includes the paused languages", () => {
     expect(splashOrder("fr")).not.toContain("ja");
-    expect(splashOrder()).toHaveLength(6);
+    expect(splashOrder()).toHaveLength(5);
   });
 });
 

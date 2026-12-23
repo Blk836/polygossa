@@ -5,7 +5,7 @@ import type { Token } from "@/lib/types";
 import { fixedDocks } from "./docks";
 import { popupLeft, popupTop } from "./popup-place";
 import { reservedBelow } from "./reader-fit";
-import { MAX_PHRASE_WORDS, normalizePhrase, phraseRange, textAround, type Range } from "./reader-text";
+import { MAX_PHRASE_WORDS, normalizePhrase, phraseRange, textAround, wordLookup, type Range } from "./reader-text";
 import type { PopupTarget } from "./word-popup";
 
 const POPUP_WIDTH = 352;
@@ -99,8 +99,8 @@ export function usePopupOpeners({ tokens, sentences, popup, reveal, autoSave, on
       const t = tokens[i];
       if (!t?.word) return;
       const sentence = sentences.get(t.sentence) ?? "";
-      const around = textAround(tokens, i, i);
-      open({ kind: "word", term: t.normalized!, display: t.text, reading: t.reading, sentence, around, startToken: i, back }, { start: i, end: i });
+      const { display, around } = wordLookup(tokens, i);
+      open({ kind: "word", term: t.normalized!, display, reading: t.reading, sentence, around, startToken: i, back }, { start: i, end: i });
       if (autoSaveWord) autoSave(t, sentence);
     },
     [tokens, sentences, open, autoSave],

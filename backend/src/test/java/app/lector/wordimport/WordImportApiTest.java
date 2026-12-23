@@ -156,7 +156,7 @@ class WordImportApiTest {
         assertThat(words(me, "es")).containsOnlyKeys("casa");
         List<String> asked = YouTubeApiTest.LINGQ.account(key).requests().stream().map(r -> r.substring(8, 10)).distinct()
                 .toList();
-        assertThat(asked).containsExactlyInAnyOrder("en", "es", "fr", "de", "it", "pt");
+        assertThat(asked).containsExactlyInAnyOrder("en", "es", "fr", "de", "pt");
     }
 
     @Test
@@ -309,12 +309,12 @@ class WordImportApiTest {
 
     @Test
     void importsAreListedNewestFirstAndArePrivate() throws Exception {
-        List<String> languages = List.of("fr", "de", "es", "it", "pt", "en");
+        List<String> languages = List.of("fr", "de", "es", "pt", "en");
         for (String language : languages) {
             await(me, startReadlang(me, "mot\n", language, 202));
         }
         JsonNode list = api.get(me, "/api/word-imports", 200);
-        assertThat(list).hasSize(6);
+        assertThat(list).hasSize(5);
         assertThat(list.get(0).get("language").asString()).isEqualTo("en");
         assertThat(list.get(0).get("id").asLong()).isGreaterThan(list.get(1).get("id").asLong());
         long mine = list.get(0).get("id").asLong();

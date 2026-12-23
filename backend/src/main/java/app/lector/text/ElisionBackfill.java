@@ -3,10 +3,14 @@ package app.lector.text;
 import app.lector.progress.ReadingProgress;
 import app.lector.progress.ReadingProgressRepository;
 import app.lector.token.ElisionJoiner;
+import app.lector.token.Elisions;
 import app.lector.token.Language;
 import app.lector.token.Token;
+import app.lector.token.TokenizationService;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.ApplicationArguments;
@@ -40,7 +44,9 @@ public class ElisionBackfill implements ApplicationRunner {
     @Override
     public void run(ApplicationArguments args) {
         int fixed = 0;
-        for (Long id : repository.findIdsWithSplitElisions(List.of(Language.FR, Language.IT))) {
+        Set<Long> ids = new LinkedHashSet<>(repository.findIdsWithSplitElisions(List.of(Language.FR)));
+        ids.addAll(repository.findFrenchIdsWithTokensMatching(Elisions.frenchTokenPattern()));
+        for (Long id : ids) {
             try {
                 if (Boolean.TRUE.equals(tx.execute(status -> fix(id)))) {
                     fixed++;
@@ -60,10 +66,10 @@ public class ElisionBackfill implements ApplicationRunner {
             return false;
         }
         ElisionJoiner.Joined joined = ElisionJoiner.join(text.getLanguage(), texts.tokens(text));
-        if (!joined.changed()) {
+        List<Token> tokens = rekeyed(text.getLanguage(), joined.tokens());
+        if (!joined.changed() && tokens.equals(joined.tokens())) {
             return false;
         }
-        List<Token> tokens = joined.tokens();
         DifficultyEstimator.Estimate estimate = DifficultyEstimator.estimate(text.getLanguage(), tokens);
         text.setTokensJson(json.writeValueAsString(tokens));
         text.setWordsJson(KnownWords.wordsJson(tokens, json));
@@ -77,6 +83,17 @@ public class ElisionBackfill implements ApplicationRunner {
             p.setPosition(position(p.getPosition(), joined));
         }
         return true;
+    }
+
+    private static List<Token> rekeyed(Language language, List<Token> tokens) {
+        List<Token> out = new ArrayList<>(tokens.size());
+        for (Token t : tokens) {
+            boolean stale = t.word() && t.lemma() == null && t.normalized() != null
+                    && !t.normalized().equals(TokenizationService.normalize(t.text(), language));
+            out.add(stale ? new Token(t.index(), t.text(), true, TokenizationService.normalize(t.text(), language),
+                    null, t.reading(), t.sentence()) : t);
+        }
+        return out;
     }
 
     private List<AudioAligner.WordTiming> timings(Text text, int[] newIndex) {

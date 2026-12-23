@@ -44,14 +44,13 @@ public class TokenizationService {
     }
 
     static List<Token> finish(Language language, List<RawToken> raw) {
-        Locale locale = Locale.forLanguageTag(language.code());
         List<Token> out = new ArrayList<>(raw.size());
         int sentence = 0;
         boolean sentenceHasWords = false;
         for (RawToken t : raw) {
             if (t.word()) {
                 String key = t.lemma() != null && !t.lemma().isBlank() ? t.lemma() : t.text();
-                out.add(new Token(out.size(), t.text(), true, normalize(key, locale), t.lemma(), t.reading(), sentence));
+                out.add(new Token(out.size(), t.text(), true, normalize(key, language), t.lemma(), t.reading(), sentence));
                 sentenceHasWords = true;
             } else {
                 out.add(new Token(out.size(), t.text(), false, null, null, null, sentence));
@@ -65,11 +64,11 @@ public class TokenizationService {
     }
 
     public static String normalize(String term, Language language) {
-        return normalize(term, Locale.forLanguageTag(language.code()));
+        return Elisions.base(normalize(term, Locale.forLanguageTag(language.code())), language);
     }
 
     public static String phraseForm(String text, Language language) {
-        return normalize(text, language).replaceAll("(?U)\\s+", " ");
+        return normalize(text, Locale.forLanguageTag(language.code())).replaceAll("(?U)\\s+", " ");
     }
 
     private static String normalize(String term, Locale locale) {

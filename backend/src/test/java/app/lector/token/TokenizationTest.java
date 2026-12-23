@@ -49,11 +49,10 @@ class TokenizationTest {
     }
 
     @Test
-    void keepsFrenchAndItalianElisionsTogether() {
+    void keepsFrenchElisionsTogether() {
         assertThat(words(tokenize(Language.FR, "C'est l'homme qu'il aime, aujourd'hui. L'homme n'aime pas l’eau.")))
                 .containsExactly("C'est", "l'homme", "qu'il", "aime", "aujourd'hui", "L'homme", "n'aime", "pas", "l’eau");
-        assertThat(tokenize(Language.FR, "l’eau").getFirst().normalized()).isEqualTo("l'eau");
-        assertThat(words(tokenize(Language.IT, "dell'anno"))).containsExactly("dell'anno");
+        assertThat(tokenize(Language.FR, "l’eau").getFirst().normalized()).isEqualTo("eau");
     }
 
     @Test

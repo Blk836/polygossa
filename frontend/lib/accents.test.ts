@@ -6,7 +6,7 @@ describe("accentsFor", () => {
     expect(accentsFor("fr")).toEqual(["é", "è", "ê", "ë", "à", "â", "ç", "î", "ï", "ô", "û", "ù", "ü", "œ", "«", "»"]);
     expect(accentsFor("es")).toEqual(["á", "é", "í", "ó", "ú", "ñ", "ü", "¿", "¡"]);
     expect(accentsFor("de")).toEqual(["ä", "ö", "ü", "ß"]);
-    expect(accentsFor("it")).toEqual(["à", "è", "é", "ì", "ò", "ù"]);
+    expect(accentsFor("it")).toEqual([]);
     expect(accentsFor("pt")).toEqual(["á", "â", "ã", "à", "ç", "é", "ê", "í", "ó", "ô", "õ", "ú"]);
   });
 

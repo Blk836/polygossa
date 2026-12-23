@@ -164,6 +164,16 @@ export function textAround(tokens: Token[], start: number, end: number): TextAro
   return { before: join(0, start).trimStart(), after: join(end + 1, tokens.length).trimEnd() };
 }
 
+export function wordLookup(tokens: Token[], i: number): { display: string; around: TextAround } {
+  const t = tokens[i];
+  const around = textAround(tokens, i, i);
+  const key = t.normalized ?? "";
+  const cut = t.text.length - key.length;
+  const elided = cut >= 2 && /['’]/.test(t.text[cut - 1]) && t.text.slice(cut).replace(/’/g, "'").toLowerCase() === key;
+  if (!elided) return { display: t.text, around };
+  return { display: t.text.slice(cut), around: { ...around, before: around.before + t.text.slice(0, cut) } };
+}
+
 export interface ReaderStats {
   total: number;
   known: number;

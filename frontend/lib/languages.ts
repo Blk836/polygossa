@@ -13,7 +13,6 @@ export const LANGUAGES: LanguageInfo[] = [
   { code: "es", name: "Spanish", native: "Español", speechLocale: "es-ES", cjk: false },
   { code: "fr", name: "French", native: "Français", speechLocale: "fr-FR", cjk: false },
   { code: "de", name: "German", native: "Deutsch", speechLocale: "de-DE", cjk: false },
-  { code: "it", name: "Italian", native: "Italiano", speechLocale: "it-IT", cjk: false },
   { code: "pt", name: "Portuguese", native: "Português", speechLocale: "pt-PT", cjk: false },
   { code: "ja", name: "Japanese", native: "日本語", speechLocale: "ja-JP", cjk: true },
   { code: "zh", name: "Chinese", native: "中文", speechLocale: "zh-CN", cjk: true },

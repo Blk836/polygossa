@@ -25,7 +25,7 @@ class ElisionJoinerTest {
         assertThat(joined.tokens()).extracting(Token::text)
                 .containsExactly("C'est", " ", "l’homme", " ", "d'aujourd'hui", ".");
         assertThat(joined.tokens()).extracting(Token::normalized)
-                .containsExactly("c'est", null, "l'homme", null, "d'aujourd'hui", null);
+                .containsExactly("c'est", null, "homme", null, "aujourd'hui", null);
         assertThat(joined.tokens()).extracting(Token::index).containsExactly(0, 1, 2, 3, 4, 5);
         assertThat(joined.newIndex()).containsExactly(0, 0, 1, 2, 2, 3, 4, 4, 4, 5);
         assertThat(joined.changed()).isTrue();

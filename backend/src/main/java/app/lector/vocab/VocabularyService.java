@@ -4,6 +4,7 @@ import app.lector.common.ApiException;
 import app.lector.text.TextWords;
 import app.lector.text.Text;
 import app.lector.text.TextService;
+import app.lector.token.Elisions;
 import app.lector.token.Language;
 import app.lector.token.Token;
 import app.lector.token.TokenizationService;
@@ -70,7 +71,8 @@ public class VocabularyService {
             throw ApiException.badRequest("term must be 1-500 characters");
         }
         VocabularyEntry entry = repo.findByUserIdAndLanguageAndTerm(user.getId(), language, key)
-                .orElseGet(() -> create(user, language, key, displayOrTerm(displayTerm, term), kind, fields.status(), textId));
+                .orElseGet(() -> create(user, language, key, Elisions.shown(displayOrTerm(displayTerm, term), key), kind,
+                        fields.status(), textId));
         changeStatus(user, entry, fields.status());
         applyDetails(entry, fields, user);
         return entry;
@@ -122,7 +124,7 @@ public class VocabularyService {
         Map<String, String> unseen = new LinkedHashMap<>();
         for (Token t : texts.tokens(text)) {
             if (t.word() && t.index() >= fromToken && t.index() <= toToken) {
-                unseen.putIfAbsent(t.normalized(), t.text());
+                unseen.putIfAbsent(t.normalized(), Elisions.shown(t.text(), t.normalized()));
             }
         }
         for (var ts : repo.findTermStatuses(user.getId(), text.getLanguage())) {
@@ -176,7 +178,7 @@ public class VocabularyService {
     @Transactional(readOnly = true)
     public Page<VocabularyDto> search(User user, Language language, WordStatus status, EntryKind kind, String q,
                                       String tag, String sort, int page, int size) {
-        String pattern = q == null || q.isBlank() ? null : "%" + q.strip().toLowerCase(Locale.ROOT) + "%";
+        String pattern = q == null || q.isBlank() ? null : "%" + needle(q, language) + "%";
         String tagPattern = tag == null || tag.isBlank() ? null : "% " + tag.strip().toLowerCase(Locale.ROOT) + " %";
         timesMet.fill(user.getId());
         int number = Math.max(0, page);
@@ -188,6 +190,10 @@ public class VocabularyService {
                         PageRequest.of(number, length, order(sort)));
         Map<Long, VocabularyDto.Met> met = timesMet.of(user.getId(), found.getContent());
         return found.map(e -> VocabularyDto.of(e).withMet(met.get(e.getId())));
+    }
+
+    private static String needle(String q, Language language) {
+        return language == null ? q.strip().toLowerCase(Locale.ROOT) : TokenizationService.normalize(q, language);
     }
 
     private static Sort order(String sort) {

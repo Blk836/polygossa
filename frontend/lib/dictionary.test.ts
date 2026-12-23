@@ -90,7 +90,7 @@ describe("dictionaryLinks", () => {
   });
 
   it.each([
-    ["es", "fr"], ["fr", "es"], ["it", "pt"], ["de", "it"], ["pt", "en"], ["en", "de"],
+    ["es", "fr"], ["fr", "es"], ["pt", "en"], ["en", "de"],
     ["en", "nl"], ["en", "sv"], ["en", "ru"], ["en", "pl"], ["en", "tr"], ["en", "ar"], ["en", "ja"], ["en", "zh"], ["en", "ko"],
   ])("has WordReference for %s to %s", (from, to) => {
     expect(dictionaryLinks(from, to, "x").map((l) => l.name)).toContain("WordReference");
@@ -132,7 +132,7 @@ describe("browserNativeLanguage", () => {
 describe("NATIVE_LANGUAGES (kept in step with the backend's NativeLanguage)", () => {
   it("lists every language with its English and native name", () => {
     expect(NATIVE_LANGUAGES.map((l) => `${l.code} ${l.name} ${l.nativeName}`)).toEqual([
-      "en English English", "es Spanish Español", "fr French Français", "de German Deutsch", "it Italian Italiano",
+      "en English English", "es Spanish Español", "fr French Français", "de German Deutsch",
       "pt Portuguese Português", "nl Dutch Nederlands", "pl Polish Polski", "sv Swedish Svenska", "tr Turkish Türkçe",
       "vi Vietnamese Tiếng Việt", "id Indonesian Bahasa Indonesia", "ru Russian Русский", "uk Ukrainian Українська",
       "ar Arabic العربية", "hi Hindi हिन्दी", "ja Japanese 日本語", "zh Chinese 中文", "ko Korean 한국어",
@@ -141,7 +141,7 @@ describe("NATIVE_LANGUAGES (kept in step with the backend's NativeLanguage)", ()
 
   it("starts with English and includes every learnable language", () => {
     expect(NATIVE_LANGUAGES[0]).toEqual({ code: "en", name: "English", nativeName: "English" });
-    for (const code of ["es", "fr", "de", "it", "pt", "ja", "zh", "ko", "ru", "ar"]) {
+    for (const code of ["es", "fr", "de", "pt", "ja", "zh", "ko", "ru", "ar"]) {
       expect(NATIVE_LANGUAGES.map((l) => l.code)).toContain(code);
     }
   });

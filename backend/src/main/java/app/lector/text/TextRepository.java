@@ -34,6 +34,10 @@ public interface TextRepository extends JpaRepository<Text, Long> {
             + " or t.body.tokensJson like '%’\",\"word\":true%')")
     List<Long> findIdsWithSplitElisions(@Param("languages") Collection<Language> languages);
 
+    @Query(value = "select t.id from texts t join text_bodies b on b.id = t.body_id "
+            + "where t.language = 'FR' and b.tokens_json ~ :pattern", nativeQuery = true)
+    List<Long> findFrenchIdsWithTokensMatching(@Param("pattern") String pattern);
+
     @Query("""
             select t from Text t
             where t.isPublic = true
