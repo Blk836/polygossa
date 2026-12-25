@@ -37,16 +37,16 @@ test("uncommitted changes: refuses, says why, and runs nothing", async () => {
 });
 
 test("the checks are picked from the branch's changes against main", async () => {
-  const { deps, calls } = world({ git: { changedFiles: () => ["infra/lib/x.ts"] } });
+  const { deps, calls } = world({ git: { changedFiles: () => ["backend/Dockerfile", "tools/x.mjs"] } });
   await runChecks([], deps);
-  assert.deepEqual(calls.plan[0], { backend: false, e2e: false, frontend: false, images: false, infra: true, tools: true });
+  assert.deepEqual(calls.plan[0], { backend: false, e2e: false, frontend: false, images: true, tools: true });
 });
 
 test("--all, or changes that can't be listed, pick every check", async () => {
-  for (const [args, files] of [[["--all"], ["infra/x.ts"]], [[], null]]) {
+  for (const [args, files] of [[["--all"], ["tools/x.mjs"]], [[], null]]) {
     const { deps, calls } = world({ git: { changedFiles: () => files } });
     await runChecks(args, deps);
-    assert.deepEqual(calls.plan[0], { backend: true, e2e: true, frontend: true, images: true, infra: true, tools: true });
+    assert.deepEqual(calls.plan[0], { backend: true, e2e: true, frontend: true, images: true, tools: true });
   }
 });
 
@@ -72,12 +72,12 @@ test("a failing suite doesn't stop the others; the commit is marked red naming i
 test("within a suite, every step runs after a failed one, except after a failed install", async () => {
   const suites = [
     { name: "frontend", steps: [{ command: "unit" }, { command: "lint" }] },
-    { name: "infra", steps: [{ command: "install", required: true }, { command: "synth" }] },
+    { name: "e2e", steps: [{ command: "install", required: true }, { command: "playwright" }] },
   ];
   const { deps, calls } = world({ suites, fails: ["unit", "install"], git: { changedFiles: () => null } });
   await runChecks([], deps);
   assert.deepEqual(calls.exec, ["unit", "lint", "install"]);
-  assert.equal(calls.status[0].description, "Failed: frontend, infra");
+  assert.equal(calls.status[0].description, "Failed: frontend, e2e");
 });
 
 test("docs only: nothing runs, no lock is needed, and the commit is marked green", async () => {

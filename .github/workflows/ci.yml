@@ -8,11 +8,6 @@ on:
     types: [opened, synchronize, reopened, labeled]
     paths-ignore: ["docs/**", "**/*.md"]
   workflow_dispatch:
-    inputs:
-      deploy_only:
-        description: "Skip the checks and only deploy main to production"
-        type: boolean
-        default: false
 
 concurrency:
   group: >-
@@ -27,7 +22,7 @@ jobs:
   changes:
     name: pick checks
     if: >-
-      (github.event_name == 'workflow_dispatch' && !inputs.deploy_only)
+      github.event_name == 'workflow_dispatch'
       || (github.event_name == 'pull_request'
       && (github.event.action != 'labeled' || github.event.label.name == 'ci')
       && (vars.CHECKS_ON_GITHUB == 'true' || contains(github.event.pull_request.labels.*.name, 'ci')))
@@ -37,7 +32,6 @@ jobs:
       backend: ${{ steps.pick.outputs.backend }}
       e2e: ${{ steps.pick.outputs.e2e }}
       frontend: ${{ steps.pick.outputs.frontend }}
-      infra: ${{ steps.pick.outputs.infra }}
       tools: ${{ steps.pick.outputs.tools }}
     steps:
       - uses: actions/checkout@v7
@@ -78,16 +72,13 @@ jobs:
           retention-days: 14
 
   quick:
-    name: quick checks (frontend, infra, tools)
+    name: quick checks (frontend, tools)
     needs: changes
-    if: >-
-      needs.changes.outputs.frontend == 'true' || needs.changes.outputs.infra == 'true'
-      || needs.changes.outputs.tools == 'true'
+    if: needs.changes.outputs.frontend == 'true' || needs.changes.outputs.tools == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
       FRONTEND: ${{ needs.changes.outputs.frontend }}
-      INFRA: ${{ needs.changes.outputs.infra }}
       TOOLS: ${{ needs.changes.outputs.tools }}
     steps:
       - uses: actions/checkout@v7
@@ -95,9 +86,7 @@ jobs:
         with:
           node-version: "24"
           cache: npm
-          cache-dependency-path: |
-            frontend/package-lock.json
-            infra/package-lock.json
+          cache-dependency-path: frontend/package-lock.json
       - name: "frontend: install"
         id: frontend-install
         if: env.FRONTEND == 'true' || env.TOOLS == 'true'
@@ -119,26 +108,6 @@ jobs:
         if: ${{ !cancelled() && env.FRONTEND == 'true' && steps.frontend-install.outcome == 'success' }}
         run: npx next build
         working-directory: frontend
-      - name: "infra: install"
-        id: infra-install
-        if: ${{ !cancelled() && env.INFRA == 'true' }}
-        run: npm ci
-        working-directory: infra
-      - name: "infra: type check"
-        if: ${{ !cancelled() && env.INFRA == 'true' && steps.infra-install.outcome == 'success' }}
-        run: npm run typecheck
-        working-directory: infra
-      - name: "infra: tests"
-        if: ${{ !cancelled() && env.INFRA == 'true' && steps.infra-install.outcome == 'success' }}
-        run: npm test
-        working-directory: infra
-      - name: "infra: synth"
-        if: ${{ !cancelled() && env.INFRA == 'true' && steps.infra-install.outcome == 'success' }}
-        run: npx cdk synth --quiet
-        working-directory: infra
-        env:
-          CDK_DEFAULT_ACCOUNT: ${{ vars.AWS_ACCOUNT_ID }}
-          CDK_DEFAULT_REGION: eu-west-1
       - name: "tools: tests"
         if: ${{ !cancelled() && env.TOOLS == 'true' }}
         run: node --test "tools/**/*.test.mjs"
@@ -182,41 +151,3 @@ jobs:
             frontend/playwright-report
             frontend/e2e-logs
           retention-days: 14
-
-  deploy:
-    name: deploy production
-    if: >-
-      github.ref == 'refs/heads/main'
-      && ((github.event_name == 'push' && vars.DEPLOY_ON_GITHUB == 'true')
-      || (github.event_name == 'workflow_dispatch' && inputs.deploy_only))
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    permissions:
-      contents: read
-      id-token: write
-    concurrency:
-      group: deploy-production
-      cancel-in-progress: false
-    defaults: { run: { working-directory: infra } }
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with: { node-version: "24", cache: npm, cache-dependency-path: infra/package-lock.json }
-      - uses: aws-actions/configure-aws-credentials@v6
-        with:
-          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
-          aws-region: eu-west-1
-      - run: npm ci
-      - run: npx cdk deploy PolygossaStaging PolygossaQa --require-approval never --progress events -c owner-email="${{ secrets.OWNER_EMAIL }}"
-      - name: The site answers
-        run: |
-          url=$(aws cloudformation describe-stacks --stack-name PolygossaStaging \
-            --query "Stacks[0].Outputs[?OutputKey=='SiteUrl'].OutputValue" --output text)
-          echo "Production: $url" >> "$GITHUB_STEP_SUMMARY"
-          curl --fail --silent --show-error --retry 20 --retry-delay 15 --retry-all-errors -o /dev/null "$url/login"
-      - name: The backend answers through the site
-        run: |
-          url=$(aws cloudformation describe-stacks --stack-name PolygossaStaging \
-            --query "Stacks[0].Outputs[?OutputKey=='SiteUrl'].OutputValue" --output text)
-          curl --fail --silent --show-error --retry 20 --retry-delay 15 --retry-all-errors "$url/api/languages" \
-            | grep -q '"code"'

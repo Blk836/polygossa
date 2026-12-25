@@ -2,9 +2,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { suitesFor } from "./suites.mjs";
 
-const none = { backend: false, e2e: false, frontend: false, images: false, infra: false, tools: false };
-const all = { backend: true, e2e: true, frontend: true, images: true, infra: true, tools: true };
-const installed = { win: false, needsInstall: () => false, cdkAccount: "123456789012" };
+const none = { backend: false, e2e: false, frontend: false, images: false, tools: false };
+const all = { backend: true, e2e: true, frontend: true, images: true, tools: true };
+const installed = { win: false, needsInstall: () => false };
 const names = (plan) => plan.map((suite) => suite.name);
 const commands = (suite) => suite.steps.map((step) => step.command);
 
@@ -13,7 +13,7 @@ test("nothing picked, nothing to run", () => {
 });
 
 test("every suite, quick ones first and the end-to-end suite last", () => {
-  assert.deepEqual(names(suitesFor(all, installed)), ["tools", "infra", "frontend", "backend", "images", "e2e"]);
+  assert.deepEqual(names(suitesFor(all, installed)), ["tools", "frontend", "backend", "images", "e2e"]);
 });
 
 test("the images suite builds both production images for linux/amd64 from the contexts the deploy uses", () => {
@@ -30,7 +30,7 @@ test("the images suite needs no npm packages", () => {
 });
 
 test("only the picked suites run", () => {
-  assert.deepEqual(names(suitesFor({ ...none, infra: true, backend: true }, installed)), ["infra", "backend"]);
+  assert.deepEqual(names(suitesFor({ ...none, images: true, backend: true }, installed)), ["backend", "images"]);
 });
 
 test("the backend runs the gauntlet's Gradle tasks, through the wrapper for the platform", () => {
@@ -54,13 +54,6 @@ test("the end-to-end suite runs npm run e2e in frontend/", () => {
   assert.deepEqual(e2e.steps.map((s) => [s.command, s.cwd]), [["npm run e2e", "frontend"]]);
 });
 
-test("infra type-checks, tests and synthesizes with the account and region the deploy uses", () => {
-  const [infra] = suitesFor({ ...none, infra: true }, installed);
-  assert.deepEqual(commands(infra), ["npm run typecheck", "npm test", "npx cdk synth --quiet"]);
-  assert.ok(infra.steps.every((step) => step.cwd === "infra"));
-  assert.deepEqual(infra.steps[2].env, { CDK_DEFAULT_ACCOUNT: "123456789012", CDK_DEFAULT_REGION: "eu-west-1" });
-});
-
 test("tools run their tests and the complexity lint with the frontend's ESLint", () => {
   const [tools] = suitesFor({ ...none, tools: true }, installed);
   assert.deepEqual(commands(tools), [
@@ -77,12 +70,12 @@ test("on Windows the tools lint names ESLint with backslashes, which cmd.exe nee
 });
 
 test("packages are installed first where missing or out of date, once per folder, and nothing runs without them", () => {
-  const plan = suitesFor(all, { ...installed, needsInstall: (dir) => dir === "frontend" || dir === "infra" });
+  const plan = suitesFor(all, { ...installed, needsInstall: (dir) => dir === "frontend" });
   const installs = plan.flatMap((suite) => suite.steps.filter((s) => s.command === "npm ci")
     .map((s) => `${suite.name}:${s.cwd}:${s.required}`));
-  assert.deepEqual(installs, ["tools:frontend:true", "infra:infra:true"]);
+  assert.deepEqual(installs, ["tools:frontend:true"]);
   assert.equal(plan[0].steps[0].command, "npm ci");
-  assert.equal(plan[1].steps[0].command, "npm ci");
+  assert.notEqual(plan[1].steps[0].command, "npm ci");
 });
 
 test("the frontend's packages are installed by whichever picked suite needs them first", () => {

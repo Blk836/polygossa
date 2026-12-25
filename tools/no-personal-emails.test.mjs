@@ -40,10 +40,3 @@ test("no tracked file holds a personal email address", () => {
   });
   assert.deepEqual(found, []);
 });
-
-test("GitHub's deploy gives CDK the owner's email from a secret", () => {
-  const workflow = readFileSync(join(root, ".github", "workflows", "ci.yml"), "utf8");
-  const deploys = workflow.split(/\r?\n/).filter((line) => line.includes("cdk deploy"));
-  assert.ok(deploys.length > 0);
-  for (const line of deploys) assert.match(line, /-c owner-email="\$\{\{ secrets\.OWNER_EMAIL \}\}"/);
-});

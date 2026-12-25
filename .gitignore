@@ -24,7 +24,6 @@ out/
 .springBeans
 .sts4-cache
 bin/
-!infra/bin/
 !**/src/main/**/bin/
 !**/src/test/**/bin/
 

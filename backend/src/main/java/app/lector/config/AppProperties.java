@@ -19,9 +19,7 @@ public record AppProperties(
 
     public record Tokenizer(@DefaultValue("") String url, @DefaultValue("5s") Duration timeout) {}
 
-    public record Storage(@DefaultValue("./data/uploads") String dir, @DefaultValue("50MB") String maxAudioSize,
-                          @DefaultValue("") String s3Bucket, @DefaultValue("eu-west-1") String s3Region,
-                          @DefaultValue("") String s3Endpoint) {}
+    public record Storage(@DefaultValue("./data/uploads") String dir, @DefaultValue("50MB") String maxAudioSize) {}
 
     public record OpenAi(
             @DefaultValue("") String apiKey,

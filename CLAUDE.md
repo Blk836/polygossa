@@ -1,7 +1,8 @@
 # Polygossa — language learning reader
 
-A web app for learning languages by reading authentic content: import texts, click words for definitions, build a
-personal vocabulary, review it with spaced repetition, and watch your known-word count grow.
+A web app for learning French by reading authentic content: import texts, click words for definitions, build a
+personal vocabulary, review it with spaced repetition, and watch your known-word count grow. It is not sold: friends
+and family use it, run from the owner's PC, with open sign-up, no plans and one shared daily AI allowance.
 
 ## Where the truth lives
 - The code is the only description of what the product does and how it is built; read it, not prose about it.
@@ -44,7 +45,7 @@ The user is the product manager and doesn't read the code line by line, so the c
    run, passes alone (`--repeat-each=3`), and the branch doesn't touch it. Then merge anyway, add it to the list
    below, and say so in the report. `gh pr merge` can't merge a workflow-file change without the CLI's `workflow`
    scope: merge locally with `git merge --no-ff` and push.
-   Merging is the end: deploy only when the user asks (the `production` skill).
+   Merging is the end: there is nothing to deploy. The app runs from the user's IntelliJ dev servers.
 
 ### Flaky tests (tech debt)
 End-to-end tests that fail in a full run on a loaded PC but pass alone. Each run usually fails at most one, a
@@ -96,16 +97,15 @@ is (the `verify` skill says which browser). If it can't be reproduced, say so an
 - Text is split into words only through `TokenizationService`.
 - Backend layering: controllers → services → repositories/entities. Controllers load texts through
   `TextService.loadReadable`/`loadOwned`, never a repository; no package depends on a controller.
-- External services (OpenAI, YouTube, Amazon Translate, Azure Speech) only through `AiClient`, `YouTubeClient`,
-  `TranslationClient` and `SpeechClient`, and every feature using one keeps working without it.
+- External services (OpenAI, YouTube, Azure Speech) only through `AiClient`, `YouTubeClient` and `SpeechClient`, and
+  every feature using one keeps working without it.
 
-## Production
-Production is not being worked on (since 2026-10-25); the local app is the only environment that matters. Don't
-deploy, run jobs or cleanups against it, or plan work or costs for it, unless the user asks; then use the
-`production` skill. Filling Explore with videos has the `import-videos` skill.
+## Running it
+There is no production or cloud hosting (AWS, Stripe and Cognito were removed on 2026-12-25): the app on the user's
+PC is the only environment. Filling Explore with videos has the `import-videos` skill.
 
 ## Tests
-Tests never hit the network or call OpenAI (stubs: `OpenAiStub`, `YouTubeStub`, `TranslateStub`, `SpeechStub`).
+Tests never hit the network or call OpenAI (stubs: `OpenAiStub`, `YouTubeStub`, `SpeechStub`).
 The brand name is never hard-coded: it is `BRAND_NAME` (`lib/brand.ts`, `config/Brand`). Internal identifiers
 (`app.lector`, `lector_*` cookies, `@lector.local`) deliberately aren't tied to it.
 
@@ -117,7 +117,7 @@ The brand name is never hard-coded: it is `BRAND_NAME` (`lib/brand.ts`, `config/
 - `AppProperties` nested records need `@DefaultValue` or they bind as null when absent from YAML.
 - Errors: throw `ApiException`; `GlobalExceptionHandler` maps them to `{code, message}`.
 - Deadlines use the injected `Clock` bean, never `Instant.now()`, so tests can move time.
-- Plan gating goes through `PlanService`.
+- AI spending is capped by `AiAllowance`: one daily allowance shared by everyone, resetting at midnight UTC.
 - API tests share a booted app: use `@ApiTest`, `@ClockApiTest` or `@YouTubeApiTest`. Give a class its own
   `@SpringBootTest`, `@DynamicPropertySource`, `@MockitoBean` or `@TestConfiguration` only when it needs settings the
   shared ones can't have, or its results depend on everything in the database. Test classes run in parallel JVMs.
@@ -136,7 +136,8 @@ The brand name is never hard-coded: it is `BRAND_NAME` (`lib/brand.ts`, `config/
   `lib/server-api.ts`. API response types in `lib/types.ts` stay in sync with backend DTOs.
 - Colours come only from the theme tokens in `app/globals.css`, so both themes keep working: no Tailwind `dark:`
   variant or raw palette colours.
-- Lists follow the language picked in the top bar: pass it with `withLanguage()` and key the page body by it.
+- Lists follow the learner's target language (French for everyone): pass it with `withLanguage()` and key the page
+  body by it.
 - E2E tests run as `test@lector.local` against the e2e backend's own database, shared by parallel tests: create the
   data a test needs through `page.request` and delete it afterwards, scroll an element into view before measuring it,
   and use `test.info().project.use.baseURL` rather than a hard-coded port. Never change the test account's target
