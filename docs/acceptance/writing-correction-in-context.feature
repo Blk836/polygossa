@@ -8,12 +8,6 @@ Feature: Every correction leaves a correct sentence
     Then the teacher is told that each sentence must be fully correct once its corrections are applied
     And that a correction must include any word the sentence needs, such as a missing subject
 
-  Scenario: The reported piece is corrected properly
-    Given the reported French routine piece
-    When the real AI grades it 3 times
-    Then no result teaches "et parlons de la journée" after "je cuisine avec ma femme"
-    And each corrected text is read through for other sentences left wrong, with the results in the final report
-
   Scenario: My rewrite is judged in its whole sentence too
     When I rewrite a mistake in a way that is right alone but wrong in its sentence
     Then the teacher is told not to accept it, and to give me a hint

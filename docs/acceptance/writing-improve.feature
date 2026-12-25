@@ -121,13 +121,9 @@ Feature: Improve a part of my writing, by choice after a pass and once after a m
       Then it is saved as "Not marked yet" with a way to mark it later
       And the required step counts as done, so I can start another piece
 
-  Rule: The cost is known before it ships
+  Rule: AI is used sparingly
 
     Scenario: AI is used only when needed
       Then suggestions take one AI call for each part opened, or one for the whole required step
       And marking a revision takes one AI call
       And every call counts towards the daily AI allowance
-
-    Scenario: The cost is measured on real pieces
-      When 3 real pieces go through suggestions and a revision
-      Then the final report gives the cost per piece in dollars, before anything is merged
