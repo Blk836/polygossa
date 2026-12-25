@@ -39,7 +39,7 @@ export function ReviseBox({ piece, autoFocus, onDone }: { piece: WritingPiece; a
   return (
     <section aria-label="Revise your writing" className="space-y-3 rounded-xl border border-line bg-card p-5">
       <h2 className="font-display text-lg font-semibold">Revise your writing</h2>
-      <p className="text-sm text-muted">This starts from your corrected text. Your changes are saved as you type.</p>
+      <p className="text-sm text-muted">This starts from your {piece.improve?.revision ? "latest revision" : "corrected text"}. Your changes are saved as you type.</p>
       <WritingArea language={piece.language} label="Your revision" text={draft.text} autoFocus={autoFocus} onChange={draft.change} />
       <div className="flex flex-wrap items-center gap-3">
         <Button onClick={() => void handIn()} disabled={!enough}>Hand in revision</Button>

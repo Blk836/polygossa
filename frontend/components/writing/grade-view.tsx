@@ -174,7 +174,7 @@ function Grade({ grade, test, onChanged }: { grade: WritingGrade; test: WritingP
           </ul>
         </section>
       )}
-      <div className="grid gap-3 md:grid-cols-2">
+      <div className={`grid gap-3 ${test.improve?.revision ? "" : "md:grid-cols-2"}`}>
         {!test.improve?.revision && <TextBlock title="What you wrote" text={test.content ?? ""} language={test.language} />}
         {test.status === "finished"
           ? <Listen piece={test} text={grade.correctedText ?? ""} />
