@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { useMe } from "@/components/me-context";
 import { WritingSkeleton } from "@/components/skeletons/pages";
 import { Bone, RowsBone, SectionLoading } from "@/components/skeletons/parts";
@@ -72,19 +72,26 @@ function viewFor(piece: WritingPiece): View {
   return { kind: "result", piece };
 }
 
+function withNewer(pieces: WritingPiece[], newer: WritingPiece[]): WritingPiece[] {
+  return [...newer, ...pieces.filter((p) => !newer.some((n) => n.id === p.id))];
+}
+
 function Writing({ language }: { language: string }) {
   const [history, setHistory] = useState<WritingPiece[] | null>(null);
   const [ladder, setLadder] = useState<WritingLadder | null>(null);
   const [view, setView] = useState<View>({ kind: "start" });
   const [error, setError] = useState<string | null>(null);
   const [round, setRound] = useState(0);
+  const sinceAsked = useRef<WritingPiece[]>([]);
   const requested = useSearchParams().get("piece");
 
   useEffect(() => {
     let cancelled = false;
+    sinceAsked.current = [];
     api<WritingPiece[]>(`writing/tests?language=${language}`)
-      .then((list) => {
+      .then((answer) => {
         if (cancelled) return;
+        const list = withNewer(answer, sinceAsked.current);
         setHistory(list);
         const pending = list.find(unfinished);
         if (round > 0) return;
@@ -102,7 +109,10 @@ function Writing({ language }: { language: string }) {
     };
   }, [language, round, requested]);
 
-  const record = (t: WritingPiece) => setHistory((h) => [t, ...(h ?? []).filter((x) => x.id !== t.id)]);
+  const record = (t: WritingPiece) => {
+    sinceAsked.current = withNewer(sinceAsked.current, [t]);
+    setHistory((h) => withNewer(h ?? [], [t]));
+  };
   const show = (t: WritingPiece) => {
     record(t);
     setView(viewFor(t));
