@@ -56,7 +56,7 @@ export function RevisionResult({ piece, revision, onChanged }: {
           <p>{grade.summary}</p>
         </>
       ) : <NotMarked piece={piece} revision={revision} onChanged={onChanged} />}
-      <p className="text-sm text-muted">Your first score, {piece.points} / {piece.outOf}, is the one that counts.</p>
+      <RevisionVerdict piece={piece} />
       <div className="grid gap-3 md:grid-cols-2">
         <TextBlock title="What you wrote" text={piece.content ?? ""} language={piece.language} />
         <TextBlock title="Your latest revision" text={revision.content} language={piece.language} />
@@ -75,6 +75,18 @@ export function RevisionResult({ piece, revision, onChanged }: {
         </div>
       )}
     </section>
+  );
+}
+
+function RevisionVerdict({ piece }: { piece: WritingPiece }) {
+  const reasons = piece.improve?.passReasons;
+  if (piece.kind !== "topic") return null;
+  return (
+    <div className="text-sm">
+      {reasons?.length === 0 && <p className="font-medium text-good">This revision passes.</p>}
+      {!!reasons?.length && !piece.passed && <p className="font-medium">This revision doesn&apos;t pass yet: {reasons.join("; ")}. You can revise it again.</p>}
+      <p className="text-muted">Your Writing level still uses your first score, {piece.points} / {piece.outOf}.</p>
+    </div>
   );
 }
 

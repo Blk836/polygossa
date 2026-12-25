@@ -45,7 +45,10 @@ The user is the product manager and doesn't read the code line by line, so the c
    run, passes alone (`--repeat-each=3`), and the branch doesn't touch it. Then merge anyway, add it to the list
    below, and say so in the report. `gh pr merge` can't merge a workflow-file change without the CLI's `workflow`
    scope: merge locally with `git merge --no-ff` and push.
-   Merging is the end: there is nothing to deploy. The app runs from the user's IntelliJ dev servers.
+   After merging, leave the worktree and update the main folder with `git pull --ff-only origin main`, only if it is
+   on main; if it isn't, or git refuses, leave it alone and say so. Never restart the user's servers: they do that
+   themselves, so say when a merge needs a restart or `npm ci`.
+   Merging is the end: deploy only when the user asks (the `production` skill).
 
 ### Flaky tests (tech debt)
 End-to-end tests that fail in a full run on a loaded PC but pass alone. Each run usually fails at most one, a
@@ -77,8 +80,8 @@ when its test is fixed.
 Several Claude sessions work on this repository at once, and in one shared folder they would switch branches under
 each other. So a session that changes files first moves into its own worktree (`EnterWorktree`, a new branch from
 `origin/main` under `.claude/worktrees/`) and works, commits and pushes only there. The main folder belongs to the
-user and the IntelliJ dev servers: don't switch, check out, reset, rebase or stash there (the commands that discard
-work are also denied in `.claude/settings.json`). Even when only answering questions, read the latest main
+user and the IntelliJ dev servers: apart from the pull after a merge (step 7), don't switch, check out, reset, rebase
+or stash there (the commands that discard work are also denied in `.claude/settings.json`). Even when only answering questions, read the latest main
 (`git fetch`, then `git show origin/main:<path>`), since the main folder is often stale.
 - Delete your worktree when done (merged or abandoned): `ExitWorktree` with remove, or `git worktree remove` from the
   main folder, never forcing one with uncommitted changes. Leftovers each keep `node_modules`, build output and

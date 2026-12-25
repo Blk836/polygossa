@@ -17,7 +17,7 @@ class WritingPassTest {
 
     @Test
     void aSolidPieceAtItsLevelPasses() {
-        WritingPass.Result r = WritingPass.judge("B1", grade("B1", 4, 4, 4, 3));
+        WritingPass.Result r = WritingPass.judge("B1", grade("B1", 4, 4, 4, 4));
         assertThat(r.passed()).isTrue();
         assertThat(r.reasons()).isEmpty();
     }
@@ -26,14 +26,14 @@ class WritingPassTest {
     void strongScoresCantCarryAWeakPart() {
         WritingPass.Result r = WritingPass.judge("B1", grade("B1", 5, 2, 4, 4));
         assertThat(r.passed()).isFalse();
-        assertThat(r.reasons()).containsExactly("grammar needs at least 3 / 5");
+        assertThat(r.reasons()).containsExactly("grammar needs at least 4 / 5");
     }
 
     @Test
-    void theTotalStillHasToReachFifteen() {
-        WritingPass.Result r = WritingPass.judge("B1", grade("B1", 3, 4, 3, 4));
+    void aThreeInAnyPartIsNotAPassWhateverTheTotal() {
+        WritingPass.Result r = WritingPass.judge("B1", grade("B1", 5, 3, 5, 5));
         assertThat(r.passed()).isFalse();
-        assertThat(r.reasons()).containsExactly("a pass needs 15 / 20");
+        assertThat(r.reasons()).containsExactly("grammar needs at least 4 / 5");
     }
 
     @Test
@@ -63,7 +63,7 @@ class WritingPassTest {
     void everyReasonIsListed() {
         WritingPass.Result r = WritingPass.judge("B1", grade("A2", 4, 2, 4, 3));
         assertThat(r.passed()).isFalse();
-        assertThat(r.reasons()).containsExactly("a pass needs 15 / 20", "grammar needs at least 3 / 5",
+        assertThat(r.reasons()).containsExactly("grammar needs at least 4 / 5", "coherence needs at least 4 / 5",
                 "this is a B1 topic and your writing reads at about A2");
     }
 

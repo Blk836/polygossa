@@ -43,6 +43,10 @@ export function Situation({ piece }: { piece: WritingPiece }) {
 }
 
 function passLine(test: WritingPiece) {
+  if (test.revisedPoints !== undefined) {
+    const change = `${test.points} → ${test.revisedPoints}`;
+    return test.review ? `Review passed after revision: ${change}` : `Passed after revision: ${change}, counts towards “${test.skill}”`;
+  }
   if (test.passed) return test.review ? "Review passed" : `Pass: counts towards “${test.skill}”`;
   return `${test.review ? "Review not passed" : "Not a pass yet"}: ${(test.passReasons ?? []).join("; ")}`;
 }
@@ -152,7 +156,9 @@ function ImprovableScore({ grade, test, onChanged }: { grade: WritingGrade; test
       <ScoreCard grade={grade} test={test} partAction={(r) => r.score < 5
         && <ImprovePart piece={test} part={r.criterion} onChanged={onChanged} onRevise={revising ? undefined : revise} />} />
       {revising && <ReviseBox piece={test} onDone={revised} />}
-      {!revising && improve.draft !== undefined && <Button variant="secondary" onClick={revise}>Continue your revision</Button>}
+      {!revising && (improve.draft !== undefined || improve.revision) && (
+        <Button variant="secondary" onClick={revise}>{improve.draft !== undefined ? "Continue your revision" : "Revise again"}</Button>
+      )}
     </>
   );
 }

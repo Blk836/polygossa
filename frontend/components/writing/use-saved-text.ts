@@ -29,5 +29,5 @@ export function useSavedText(path: string, initial: string) {
     timer.current = setTimeout(save, SAVE_AFTER_MS);
   }
 
-  return { text, change, save, discard };
+  return { text, change, discard };
 }

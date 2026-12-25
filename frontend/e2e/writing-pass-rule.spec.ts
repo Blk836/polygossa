@@ -27,16 +27,16 @@ test.describe("writing pass rule", () => {
     const { context, page } = await writingLearner(browser);
     await submitWith(page, "topic", () => ({
       passed: false,
-      passReasons: ["a pass needs 15 / 20", "grammar needs at least 3 / 5"],
+      passReasons: ["grammar needs at least 4 / 5", "coherence needs at least 4 / 5"],
     }));
-    await expect(passLine(page)).toHaveText("Not a pass yet: a pass needs 15 / 20; grammar needs at least 3 / 5");
+    await expect(passLine(page)).toHaveText("Not a pass yet: grammar needs at least 4 / 5; coherence needs at least 4 / 5");
     await context.close();
   });
 
   test("a review says whether it passed", async ({ browser }) => {
     const { context, page } = await writingLearner(browser);
-    await submitWith(page, "topic", () => ({ review: true, passed: false, passReasons: ["grammar needs at least 3 / 5"] }));
-    await expect(passLine(page)).toHaveText("Review not passed: grammar needs at least 3 / 5");
+    await submitWith(page, "topic", () => ({ review: true, passed: false, passReasons: ["grammar needs at least 4 / 5"] }));
+    await expect(passLine(page)).toHaveText("Review not passed: grammar needs at least 4 / 5");
     await context.close();
   });
 
@@ -52,7 +52,7 @@ test.describe("writing pass rule", () => {
     const { context, page } = await writingLearner(browser);
     await page.goto("/writing");
     await expect(page.getByText(
-      "Score 15/20, with at least 3 in every part and writing at the topic's level, twice in every skill to move up.",
+      "Score 16/20, with at least 4 in every part and writing at the topic's level, twice in every skill to move up. A piece that misses can still pass with a revision.",
     )).toBeVisible();
     await context.close();
   });
