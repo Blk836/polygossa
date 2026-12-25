@@ -71,7 +71,8 @@ public class WritingImproveService {
             throw ApiException.badRequest("Change something before handing in your revision");
         }
         Instant now = clock.instant();
-        piece.improve(views.write(improvement.revised(mark(piece, text, count, now))));
+        Revision revision = mark(piece, text, count, now);
+        piece.improve(views.write(improvement.revised(revision).marked(revision, passes(piece, revision))));
         if (piece.awaitsRevision()) {
             piece.finish(now);
         }
@@ -87,8 +88,12 @@ public class WritingImproveService {
             throw ApiException.conflict(revision == null ? "Hand in a revision first" : "Already marked");
         }
         Revision marked = mark(piece, revision.content(), revision.wordCount(), revision.at());
-        piece.improve(views.write(new WritingImprovement(improvement.suggestions(), improvement.draft(), marked)));
+        piece.improve(views.write(improvement.marked(marked, passes(piece, marked))));
         return views.dto(piece);
+    }
+
+    private static boolean passes(WritingTest piece, Revision revision) {
+        return WritingViews.passes(piece, revision.grade());
     }
 
     private Revision mark(WritingTest piece, String text, int count, Instant at) {
