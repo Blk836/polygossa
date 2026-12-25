@@ -80,9 +80,9 @@ function PartRow({ part, before, suggestions }: { part: RubricScore; before?: nu
   const name = criterionName(part.criterion);
   return (
     <li className="py-3">
-      <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-        <span className="w-24 font-medium">{name}</span>
-        <span className="flex w-24 gap-1 self-center" aria-hidden>
+      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 sm:gap-x-4">
+        <span className="w-22 font-medium sm:w-24">{name}</span>
+        <span className="flex w-14 gap-1 self-center sm:w-24" aria-hidden>
           {[1, 2, 3, 4, 5].map((n) => <span key={n} className={`h-1.5 flex-1 rounded-full ${n <= part.score ? "bg-accent" : "bg-line"}`} />)}
         </span>
         <span className="w-16 text-sm tabular-nums">{part.score} / 5<Change by={part.score - (before ?? part.score)} /></span>

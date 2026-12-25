@@ -108,6 +108,10 @@ test("the result shows one version: the latest text once, its mistakes in place,
   await page.getByText("Tips (1)").click();
   await expect(page.getByText("buenísimo")).toBeVisible();
   await page.setViewportSize({ width: 375, height: 800 });
+  const grammar = scores(page).nth(1);
+  const name = (await grammar.getByText("Grammar", { exact: true }).boundingBox())!;
+  const improve = (await improveButton(page, "Grammar").boundingBox())!;
+  expect(Math.abs(improve.y - name.y)).toBeLessThan(10);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
   await context.close();
 });
