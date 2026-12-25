@@ -5,7 +5,7 @@ import { Suspense, useEffect, useState } from "react";
 import { useMe } from "@/components/me-context";
 import { WritingSkeleton } from "@/components/skeletons/pages";
 import { Bone, RowsBone, SectionLoading } from "@/components/skeletons/parts";
-import { Empty, ErrorNote, PageHeader, UpgradeNote } from "@/components/ui";
+import { Button, Empty, ErrorNote, PageHeader, UpgradeNote } from "@/components/ui";
 import { CorrectionStep } from "@/components/writing/corrections";
 import { GradeView } from "@/components/writing/grade-view";
 import { StrengthenStep } from "@/components/writing/strengthen";
@@ -13,6 +13,7 @@ import { StartPanel, WritingHistory } from "@/components/writing/start-panel";
 import { WritingEditor } from "@/components/writing/writing-editor";
 import { api, errorMessage } from "@/lib/api";
 import { languageName } from "@/lib/languages";
+import { unfinished } from "@/lib/writing";
 import type { WritingLadder, WritingPiece } from "@/lib/writing-types";
 
 export default function WritingPage() {
@@ -47,6 +48,23 @@ type View =
   | { kind: "strengthen"; piece: WritingPiece }
   | { kind: "result"; piece: WritingPiece };
 
+function OpenPiece({ view, onChanged, onBack }: {
+  view: Exclude<View, { kind: "start" }>;
+  onChanged: (t: WritingPiece) => void;
+  onBack: () => void;
+}) {
+  const { kind, piece } = view;
+  return (
+    <>
+      <Button variant="secondary" className="mb-4" onClick={onBack}><span aria-hidden>←</span>Back</Button>
+      {kind === "write" && <WritingEditor key={piece.id} piece={piece} onDone={onChanged} />}
+      {kind === "correct" && <CorrectionStep key={piece.id} piece={piece} onChanged={onChanged} />}
+      {kind === "strengthen" && <StrengthenStep key={piece.id} piece={piece} onChanged={onChanged} />}
+      {kind === "result" && <GradeView key={piece.id} piece={piece} onChanged={onChanged} onNew={onBack} />}
+    </>
+  );
+}
+
 function viewFor(piece: WritingPiece): View {
   if (piece.status === "draft") return { kind: "write", piece };
   if (piece.status === "correcting") return { kind: "correct", piece };
@@ -68,9 +86,10 @@ function Writing({ language }: { language: string }) {
       .then((list) => {
         if (cancelled) return;
         setHistory(list);
-        const pending = list.find((t) => t.status === "correcting" || t.status === "strengthening");
+        const pending = list.find(unfinished);
+        if (round > 0) return;
         if (pending) setView(viewFor(pending));
-        else if (requested && round === 0) {
+        else if (requested) {
           void api<WritingPiece>(`writing/tests/${requested}`).then((t) => !cancelled && setView(viewFor(t))).catch(() => {});
         }
       })
@@ -88,6 +107,10 @@ function Writing({ language }: { language: string }) {
     record(t);
     setView(viewFor(t));
   };
+  const update = (t: WritingPiece) => {
+    record(t);
+    setView((v) => (v.kind !== "start" && v.piece.id === t.id ? viewFor(t) : v));
+  };
   const backToStart = () => {
     setView({ kind: "start" });
     setRound((r) => r + 1);
@@ -97,10 +120,7 @@ function Writing({ language }: { language: string }) {
     <div className="mx-auto max-w-3xl">
       <PageHeader title="Writing" subtitle={`Write in ${languageName(language)}. AI marks it, and you fix every mistake.`} />
       <ErrorNote message={error} />
-      {view.kind === "write" && <WritingEditor key={view.piece.id} piece={view.piece} onDone={show} onBack={backToStart} />}
-      {view.kind === "correct" && <CorrectionStep key={view.piece.id} piece={view.piece} onChanged={show} />}
-      {view.kind === "strengthen" && <StrengthenStep key={view.piece.id} piece={view.piece} onChanged={show} />}
-      {view.kind === "result" && <GradeView key={view.piece.id} piece={view.piece} onChanged={show} onNew={backToStart} />}
+      {view.kind !== "start" && <OpenPiece view={view} onChanged={update} onBack={backToStart} />}
       {view.kind === "start" && (
         <>
           <StartPanel language={language} history={history ?? []} ladder={ladder} onStarted={show} />

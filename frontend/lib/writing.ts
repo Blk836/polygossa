@@ -75,11 +75,14 @@ const STATUS: Record<WritingPiece["status"], string> = {
 
 const KIND: Record<WritingPiece["kind"], string> = { free: "Free", topic: "Topic", test: "Test" };
 
-export function historyLabel(piece: Pick<WritingPiece, "kind" | "level" | "startedAt" | "status" | "review">): string {
+export const unfinished = (piece: WritingPiece) => piece.status === "correcting" || piece.status === "strengthening";
+
+export function historyLabel(piece: Pick<WritingPiece, "kind" | "level" | "startedAt" | "status" | "review" | "revisedPoints">): string {
   const parts = [piece.review ? "Review" : KIND[piece.kind]];
   if (piece.kind !== "free" && piece.level) parts.push(piece.level);
   parts.push(new Date(piece.startedAt).toLocaleDateString());
   if (STATUS[piece.status]) parts.push(STATUS[piece.status]);
+  if (piece.revisedPoints !== undefined) parts.push("Passed after revision");
   return parts.join(" · ");
 }
 

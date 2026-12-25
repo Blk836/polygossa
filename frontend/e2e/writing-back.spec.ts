@@ -11,7 +11,9 @@ test.describe("the way back", () => {
   test("from corrections it leads to the start page, where Continue returns to them", async ({ browser }) => {
     const { context, page } = await proLearner(browser);
     const t = await startPiece(page, "topic");
-    await history(page, () => [correcting(t, `la perro. yo soy ido. ${answerFor(t)}`)]);
+    const piece = correcting(t, `la perro. yo soy ido. ${answerFor(t)}`);
+    await history(page, () => [piece]);
+    await page.route(`**/api/writing/tests/${t.id}`, (route) => route.fulfill({ json: piece }));
     await page.goto("/writing");
     const step = page.getByRole("heading", { name: `Corrections to do: ${MISTAKES.length}` });
     await expect(step).toBeVisible();

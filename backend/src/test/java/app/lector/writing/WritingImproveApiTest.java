@@ -153,7 +153,7 @@ class WritingImproveApiTest extends WritingApiBase {
 
     @Test
     void aMissWithNoMistakesGoesStraightToStrengtheningAndGetsAllItsSuggestionsInOneCall() throws Exception {
-        long id = submitted("topic", scores(3, 2, 2, 5, ""));
+        long id = submitted("topic", scores(4, 2, 2, 5, ""));
         assertThat(piece(id).get("status").asString()).isEqualTo("strengthening");
         coach();
         int calls = AI.requests().size();

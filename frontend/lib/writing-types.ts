@@ -48,6 +48,7 @@ export interface WritingImprove {
   suggestions: Record<string, WritingSuggestion[]>;
   draft?: string;
   revision?: WritingRevision;
+  passReasons?: string[];
 }
 
 export interface WritingPiece {
@@ -77,6 +78,7 @@ export interface WritingPiece {
   correctionsLeft?: number;
   checkError?: string;
   improve?: WritingImprove;
+  revisedPoints?: number;
 }
 
 export interface WritingSkillProgress {
