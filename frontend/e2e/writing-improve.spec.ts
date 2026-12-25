@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import type { WritingImprove, WritingPiece } from "../lib/writing-types";
-import { answerFor, finished, proLearner, results, startPiece, writingBox } from "./writing-helpers";
+import { MISTAKES, answerFor, correcting, finished, proLearner, results, startPiece, writingBox } from "./writing-helpers";
 
 const revisionBox = (page: Page) => page.getByRole("textbox", { name: "Your revision" });
 const handIn = (page: Page) => page.getByRole("button", { name: "Hand in revision" });
@@ -184,6 +184,41 @@ test.describe("strengthening a piece that didn't pass", () => {
     await expect(page.getByText("Change something before handing in your revision")).toBeVisible();
     await expect(revisionBox(page)).toHaveValue(answerFor(t));
     await expect(writingBox(page)).toHaveCount(0);
+    await context.close();
+  });
+});
+
+test.describe("suggestions while corrections are pending", () => {
+  const pending = (t: WritingPiece, scores: [number, number, number, number], extra: Partial<WritingPiece>): WritingPiece => {
+    const base = correcting(t, `la perro come. yo soy ido. ${answerFor(t)}`);
+    return { ...base, points: scores.reduce((a, b) => a + b), outOf: 20, ...extra, grade: { ...base.grade!, rubric: rubric(...scores) } };
+  };
+
+  test("after a miss, parts open at once and the screen says what comes next", async ({ browser }) => {
+    const { context, page } = await proLearner(browser);
+    const t = await startPiece(page, "topic");
+    const state = await open(page, pending(t, [5, 2, 4, 4], { passed: false, passReasons: ["grammar needs at least 3 / 5"], improve: { required: ["grammar"], suggestions: {} } }));
+    await routeSuggestions(page, state, { vocabulary: TIPS.vocabulary });
+    await page.goto("/writing");
+    await expect(page.getByText("Next: strengthen grammar.")).toBeVisible();
+    await expect(page.getByText("You'll revise this next")).toHaveCount(1);
+    for (const name of ["Grammar", "Vocabulary", "Coherence"]) await expect(improveButton(page, name)).toBeVisible();
+    await expect(improveButton(page, "Task")).toHaveCount(0);
+    await improveButton(page, "Vocabulary").click();
+    await expect(part(page, "Vocabulary").getByText("Say what the dog eats.")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Revise my writing" })).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: `Corrections to do: ${MISTAKES.length}` })).toBeVisible();
+    expect(state.suggestionCalls).toBe(1);
+    await context.close();
+  });
+
+  test("after a pass, the screen says revising comes after the fixes", async ({ browser }) => {
+    const { context, page } = await proLearner(browser);
+    const t = await startPiece(page, "topic");
+    await open(page, pending(t, [5, 3, 4, 4], { passed: true, passReasons: [], improve: { suggestions: {} } }));
+    await page.goto("/writing");
+    await expect(page.getByText("Fix these first, then you can revise to improve any part below 5.")).toBeVisible();
+    await expect(page.getByText("You'll revise this next")).toHaveCount(0);
     await context.close();
   });
 });
