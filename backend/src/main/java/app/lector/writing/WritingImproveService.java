@@ -37,14 +37,17 @@ public class WritingImproveService {
 
     @Transactional(noRollbackFor = ApiException.class)
     public PieceDto suggest(User user, Long id, String part) {
-        WritingTest piece = improvable(user, id);
+        WritingTest piece = tests.ownedForUpdate(user, id);
+        if (!WritingViews.marked(piece)) {
+            throw ApiException.conflict("Only a marked piece can be improved");
+        }
         Grade grade = views.grade(piece);
         List<String> parts = piece.awaitsRevision() ? WritingPass.toStrengthen(grade) : List.of(chosen(grade, part));
         WritingImprovement improvement = views.improvement(piece);
         List<String> missing = parts.stream().filter(p -> !improvement.suggestions().containsKey(p)).toList();
         if (!missing.isEmpty()) {
             piece.improve(views.write(improvement.suggested(allowance.call(piece.getUser(), () -> coach.suggest(
-                    piece.getLanguage(), piece.getLevel(), piece.getSituation(), grade, missing)))));
+                    views.coached(piece, grade), missing)))));
         }
         return views.dto(piece);
     }

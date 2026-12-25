@@ -59,8 +59,10 @@ export function useCorrections(first: WritingPiece) {
     }
   }
 
+  const suggested = (t: WritingPiece) => setPiece((p) => ({ ...p, improve: t.improve }));
+
   return {
-    piece, fixes, rewrites, busy, error, openAt, change, quiet, check,
+    suggested, piece, fixes, rewrites, busy, error, openAt, change, quiet, check,
     markRef: (i: number, el: HTMLElement | null) => { marks.current[i] = el; },
     shown: open && !fixes[open.index]?.fixed ? open : null,
     done: fixes.length > 0 && fixes.every((f) => f.fixed),

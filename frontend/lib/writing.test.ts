@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countWriting, highlightParts, historyLabel, ladderText, revisionStart, scoreBand, scoreBreakdown, scoreChanges } from "./writing";
+import { afterCorrections, countWriting, highlightParts, historyLabel, ladderText, revisionStart, scoreBand, scoreBreakdown, scoreChanges } from "./writing";
 import type { RubricScore } from "./types";
 
 describe("countWriting (mirrors the server's WritingRules.count)", () => {
@@ -101,5 +101,15 @@ describe("revisionStart", () => {
     expect(revisionStart({ content: "mine", grade, improve: { suggestions: {}, revision } })).toBe("revised");
     expect(revisionStart({ content: "mine", grade, improve: { suggestions: {} } })).toBe("fixed");
     expect(revisionStart({ content: "mine" })).toBe("mine");
+  });
+});
+
+describe("afterCorrections", () => {
+  const grade = (score: number) => ({ score: 60, level: null, rubric: [{ criterion: "grammar", score, comment: "" }] as RubricScore[], corrections: [], summary: "" });
+  it("names every part to strengthen, or offers improving, or says nothing", () => {
+    expect(afterCorrections({ grade: grade(2), improve: { required: ["task", "grammar", "vocabulary"], suggestions: {} } })).toBe("Next: strengthen task, grammar, and vocabulary.");
+    expect(afterCorrections({ grade: grade(4), improve: { suggestions: {} } })).toBe("Fix these first, then you can revise to improve any part below 5.");
+    expect(afterCorrections({ grade: grade(5), improve: { suggestions: {} } })).toBeNull();
+    expect(afterCorrections({ grade: grade(2) })).toBeNull();
   });
 });
