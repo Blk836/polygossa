@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import type { WritingCorrection, WritingFix, WritingPiece } from "../lib/writing-types";
-import { correcting, finished, proLearner, startPiece } from "./writing-helpers";
+import { correcting, finished, writingLearner, startPiece } from "./writing-helpers";
 import { fixBox, mistake, rewrite } from "./writing-inline-helpers";
 
 const ELEVEN: WritingCorrection[] = Array.from({ length: 11 }, (_, i) => ({
@@ -45,7 +45,7 @@ const fixedAt = (indexes: number[], extra: Record<number, WritingFix> = {}) =>
 
 test.describe("fixing mistakes inside the essay", () => {
   test("the essay shows every mistake in red, with no list of boxes, and hovering says what's wrong", async ({ browser }) => {
-    const { context, page } = await proLearner(browser);
+    const { context, page } = await writingLearner(browser);
     await open(page);
     await expect(page.locator("mark.bg-bad-soft")).toHaveCount(11);
     await expect(page.getByRole("textbox")).toHaveCount(0);
@@ -54,7 +54,7 @@ test.describe("fixing mistakes inside the essay", () => {
   });
 
   test("clicking a mistake opens one box under it, with its words to edit and the accented letters", async ({ browser }) => {
-    const { context, page } = await proLearner(browser);
+    const { context, page } = await writingLearner(browser);
     await open(page);
     await mistake(page, ELEVEN[3].original).click();
     await expect(fixBox(page)).toHaveCount(1);
@@ -75,7 +75,7 @@ test.describe("fixing mistakes inside the essay", () => {
   });
 
   test("Tab opens the next red mistake and Escape closes the box", async ({ browser }) => {
-    const { context, page } = await proLearner(browser);
+    const { context, page } = await writingLearner(browser);
     await open(page, fixedAt([1]));
     await mistake(page, ELEVEN[0].original).click();
     await page.keyboard.press("Tab");
@@ -86,7 +86,7 @@ test.describe("fixing mistakes inside the essay", () => {
   });
 
   test("a right fix turns green in the text by itself, counts down and moves on", async ({ browser }) => {
-    const { context, page } = await proLearner(browser);
+    const { context, page } = await writingLearner(browser);
     const piece = await open(page);
     const sent = await routeFixes(page, () => pending(piece, fixedAt([0])));
     await mistake(page, ELEVEN[0].original).click();
@@ -100,7 +100,7 @@ test.describe("fixing mistakes inside the essay", () => {
   });
 
   test("a wrong fix stays red with no warning, and the same text isn't sent twice", async ({ browser }) => {
-    const { context, page } = await proLearner(browser);
+    const { context, page } = await writingLearner(browser);
     const piece = await open(page);
     const sent = await routeFixes(page, (b) => pending(piece, fixedAt([], { 0: { fixed: false, attempts: 0, rewrite: b.rewrites[0].text } })));
     await mistake(page, ELEVEN[0].original).click();
@@ -115,7 +115,7 @@ test.describe("fixing mistakes inside the essay", () => {
   });
 
   test("a typed fix not yet accepted is still there when I come back", async ({ browser }) => {
-    const { context, page } = await proLearner(browser);
+    const { context, page } = await writingLearner(browser);
     await open(page, fixedAt([], { 2: { fixed: false, attempts: 0, rewrite: "palabra2 casi" } }));
     await mistake(page, ELEVEN[2].original).click();
     await expect(rewrite(page, ELEVEN[2].original)).toHaveValue("palabra2 casi");
@@ -123,7 +123,7 @@ test.describe("fixing mistakes inside the essay", () => {
   });
 
   test("Check reviews typed fixes still red, marking wrong ones Not quite", async ({ browser }) => {
-    const { context, page } = await proLearner(browser);
+    const { context, page } = await writingLearner(browser);
     const piece = await open(page);
     const sent = await routeFixes(page, (b) => b.quiet
       ? pending(piece, fixedAt([], Object.fromEntries(b.rewrites.map((r) => [r.index, { fixed: false, attempts: 0, rewrite: r.text }]))))
@@ -144,7 +144,7 @@ test.describe("fixing mistakes inside the essay", () => {
   });
 
   test("when every mistake is green the button reads Finish and shows the finished piece", async ({ browser }) => {
-    const { context, page } = await proLearner(browser);
+    const { context, page } = await writingLearner(browser);
     const piece = await open(page, fixedAt([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]));
     const done = finished(piece, CONTENT);
     await routeFixes(page, () => ({ ...done, fixes: fixedAt(ELEVEN.map((_, i) => i)), grade: { ...done.grade!, corrections: ELEVEN } }));
@@ -161,7 +161,7 @@ test.describe("fixing mistakes inside the essay", () => {
   });
 
   test("a mistake not found in the text is listed under it and opens the same box", async ({ browser }) => {
-    const { context, page } = await proLearner(browser);
+    const { context, page } = await writingLearner(browser);
     const odd: WritingCorrection[] = [...ELEVEN.slice(0, 10), { original: "no aparece", corrected: "no aparecía", explanation: "Use the imperfect." }];
     await open(page, none(), odd);
     const also = page.getByRole("button", { name: "Also fix: “no aparece”" });
@@ -173,7 +173,7 @@ test.describe("fixing mistakes inside the essay", () => {
   });
 
   test("on a phone the box fits the screen and the field has the cursor", async ({ browser }) => {
-    const { context, page } = await proLearner(browser);
+    const { context, page } = await writingLearner(browser);
     await page.setViewportSize({ width: 390, height: 800 });
     await open(page);
     await mistake(page, ELEVEN[4].original).click();

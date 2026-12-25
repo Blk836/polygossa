@@ -33,7 +33,7 @@ class CardListsTest {
     @BeforeEach
     void setUp() throws Exception {
         api = new TestApi(mvc, json);
-        me = api.signupPro();
+        me = api.signup();
         text = api.createText(me, "fr", "Bonjour à tous. Le chat dort.", true);
         playlist = api.post(me, "/api/playlists", "{\"title\":\"P\",\"language\":\"fr\"}", 201).get("id").asLong();
         api.put(me, "/api/playlists/" + playlist + "/items/" + text, "", 204);

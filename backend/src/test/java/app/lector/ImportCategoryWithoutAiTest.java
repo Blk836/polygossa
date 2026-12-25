@@ -50,7 +50,7 @@ class ImportCategoryWithoutAiTest {
     @Test
     void importsAreFiledUnderOtherWithoutCallingTheAi() throws Exception {
         TestApi api = new TestApi(mvc, json);
-        String user = api.signupPro();
+        String user = api.signup();
         AI.reply("{\"category\":\"food\"}");
         String category = api.post(user, "/api/texts",
                 "{\"title\":\"Pain\",\"language\":\"fr\",\"content\":\"Farine.\",\"isPublic\":false}", 201)
@@ -62,7 +62,7 @@ class ImportCategoryWithoutAiTest {
     @Test
     void importsGetTheFormulasLevelWithoutCallingTheAi() throws Exception {
         TestApi api = new TestApi(mvc, json);
-        String user = api.signupPro();
+        String user = api.signup();
         AI.reply("{\"level\":\"C2\"}");
         String level = api.post(user, "/api/texts",
                 "{\"title\":\"Chat\",\"language\":\"fr\",\"content\":\"Le chat mange.\",\"isPublic\":false}", 201)
@@ -74,7 +74,7 @@ class ImportCategoryWithoutAiTest {
     @Test
     void sharedImportsAreNotChecked() throws Exception {
         TestApi api = new TestApi(mvc, json);
-        String user = api.signupPro();
+        String user = api.signup();
         AI.reply("{\"appropriate\":false,\"reason\":\"x\"}");
         boolean shared = api.post(user, "/api/texts",
                 "{\"title\":\"Pain\",\"language\":\"fr\",\"content\":\"Farine.\",\"isPublic\":true}", 201)

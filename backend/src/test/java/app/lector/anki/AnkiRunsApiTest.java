@@ -36,7 +36,7 @@ class AnkiRunsApiTest {
     void setUp() throws Exception {
         api = new TestApi(mvc, json);
         anki = new AnkiApi(api, json);
-        me = api.signupPro();
+        me = api.signup();
         anki.chooseSpanish(me);
     }
 
@@ -143,7 +143,7 @@ class AnkiRunsApiTest {
     }
 
     @Test
-    void aPreviewCountsThePlanLimitAcrossBatches() throws Exception {
+    void aPreviewAddsEveryLearningWordAcrossBatches() throws Exception {
         String free = api.signup();
         anki.chooseSpanish(free);
         long run = anki.start(free, true);
@@ -155,7 +155,7 @@ class AnkiRunsApiTest {
         cards.replaceAll(c -> young("b" + c.get("word")));
         anki.send(free, run, DECK, cards, 200);
         JsonNode done = anki.finish(free, run, List.of(DECK));
-        assertThat(AnkiApi.counts(done)).containsAllEntriesOf(Map.of("addedLearning", 500, "overLimit", 100));
+        assertThat(AnkiApi.counts(done)).containsAllEntriesOf(Map.of("addedLearning", 600, "overLimit", 0));
     }
 
     @Test
@@ -197,7 +197,7 @@ class AnkiRunsApiTest {
     @Test
     void othersCantSeeOrUseMyRunsOrDecks() throws Exception {
         long run = anki.sync(me, mature("perro")).get("id").asLong();
-        String other = api.signupPro();
+        String other = api.signup();
         api.get(other, "/api/anki/runs/" + run + "/words?outcome=added_known", 404);
         anki.send(other, run, DECK, List.of(mature("gato")), 404);
         api.post(other, "/api/anki/runs/" + run + "/finish", "{\"ankiDeckIds\":[]}", 404);
@@ -219,7 +219,7 @@ class AnkiRunsApiTest {
         anki.send(me, run, DECK, List.of(mature("gato")), 409);
         api.post(me, "/api/anki/runs/" + run + "/stop", "", 409);
         anki.start(me, false);
-        api.post(api.signupPro(), "/api/anki/runs/" + run + "/stop", "", 404);
+        api.post(api.signup(), "/api/anki/runs/" + run + "/stop", "", 404);
     }
 
     @Test
@@ -229,12 +229,12 @@ class AnkiRunsApiTest {
         assertThat(api.get(me, "/api/me", 200).get("ankiConnected").asBoolean()).isFalse();
         anki.chooseDecks(me, List.of(deck(3, "fr")), 200);
         assertThat(api.get(me, "/api/me", 200).get("ankiConnected").asBoolean()).isTrue();
-        assertThat(api.get(api.signupPro(), "/api/me", 200).get("ankiConnected").asBoolean()).isFalse();
+        assertThat(api.get(api.signup(), "/api/me", 200).get("ankiConnected").asBoolean()).isFalse();
     }
 
     @Test
     void aSyncWithoutDecksIsRejected() throws Exception {
-        String other = api.signupPro();
+        String other = api.signup();
         api.post(other, "/api/anki/runs", "{\"dryRun\":false}", 400);
     }
 }

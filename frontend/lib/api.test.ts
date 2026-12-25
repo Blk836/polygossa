@@ -55,12 +55,11 @@ describe("api", () => {
   });
 
   it("turns error responses into ApiError with the server's code and message", async () => {
-    mockFetch(402, '{"code":"upgrade_required","message":"Upgrade"}');
+    mockFetch(409, '{"code":"conflict","message":"Already there"}');
     const err = await failure(api("x"));
-    expect(err.status).toBe(402);
-    expect(err.code).toBe("upgrade_required");
-    expect(err.message).toBe("Upgrade");
-    expect(err.upgradeRequired).toBe(true);
+    expect(err.status).toBe(409);
+    expect(err.code).toBe("conflict");
+    expect(err.message).toBe("Already there");
   });
 
   it("falls back to a generic error when the body has no details", async () => {
@@ -68,7 +67,6 @@ describe("api", () => {
     const err = await failure(api("x"));
     expect(err.code).toBe("error");
     expect(err.message).toBe("Request failed (500)");
-    expect(err.upgradeRequired).toBe(false);
   });
 
   it("does not redirect auth calls on 401 (no window in tests either way)", async () => {

@@ -56,7 +56,7 @@ class LongVideoApiTest {
     void setUp() throws Exception {
         STUB.reset();
         api = new TestApi(mvc, json);
-        user = api.signupPro();
+        user = api.signup();
         tx.executeWithoutResult(s -> libraryVideos().forEach(texts::delete));
     }
 

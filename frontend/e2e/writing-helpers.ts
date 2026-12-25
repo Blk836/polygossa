@@ -1,12 +1,11 @@
 import { expect, test, type Browser, type BrowserContext, type Locator, type Page } from "@playwright/test";
 import type { WritingCorrection, WritingFix, WritingPiece } from "../lib/writing-types";
 
-export async function proLearner(browser: Browser): Promise<{ context: BrowserContext; page: Page }> {
+export async function writingLearner(browser: Browser): Promise<{ context: BrowserContext; page: Page }> {
   const context = await browser.newContext({ baseURL: test.info().project.use.baseURL, viewport: { width: 1280, height: 900 } });
   const email = `writing-${Date.now()}-${Math.random().toString(36).slice(2)}@test.co`;
   const signup = await context.request.post("/api/auth/signup", { data: { email, password: "password123", displayName: "Writer" } });
   expect(signup.ok(), await signup.text()).toBe(true);
-  expect((await context.request.post("/api/me/plan", { data: { tier: "PRO" } })).ok()).toBe(true);
   expect((await context.request.patch("/api/me", { data: { targetLanguage: "es", tours: false } })).ok()).toBe(true);
   return { context, page: await context.newPage() };
 }

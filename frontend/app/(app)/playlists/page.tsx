@@ -9,7 +9,7 @@ import { loadPlaylists, saveable } from "@/components/playlists/playlist-shelf";
 import { Button, Empty, ErrorNote, PageHeader, Spinner, inputClass, selectClass } from "@/components/ui";
 import { api, errorMessage } from "@/lib/api";
 import { cardGridClass } from "@/lib/card-layout";
-import { languageName, LEARNING_LANGUAGES } from "@/lib/languages";
+import { languageName, LEARNING_LANGUAGE, LEARNING_LANGUAGES } from "@/lib/languages";
 import type { PlaylistSummary } from "@/lib/playlist-types";
 import type { LanguageCode } from "@/lib/types";
 
@@ -52,7 +52,7 @@ function Playlists({ language }: { language: string }) {
 
 function CreateForm({ language, onCreated }: { language: string; onCreated: (p: PlaylistSummary) => void }) {
   const [title, setTitle] = useState("");
-  const [lang, setLang] = useState<LanguageCode>((language || "es") as LanguageCode);
+  const [lang, setLang] = useState<LanguageCode>((language || LEARNING_LANGUAGE) as LanguageCode);
   const [error, setError] = useState<string | null>(null);
 
   async function submit(e: FormEvent) {

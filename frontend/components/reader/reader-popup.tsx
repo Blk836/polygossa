@@ -12,8 +12,6 @@ interface Props {
   statuses: Record<string, WordStatus>;
   onOpenWord: (index: number) => void;
   onBack: () => void;
-  isPro: boolean;
-  notice: string | null;
   hasAudio: boolean;
   onStatus: (status: WordStatus | null) => void;
   onLookup: (lookup: WordLookup) => void;

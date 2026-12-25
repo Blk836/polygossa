@@ -27,7 +27,6 @@ class CuratedVideoImportApiTest {
     static final String HEADER = "X-Curator-Token";
     private static final String FR = "AAAAAAAAAAA";
     private static final String ES = "BBBBBBBBBBB";
-    private static final int FREE_LIMIT = 5;
     private static final YouTubeStub YOUTUBE = YouTubeApiTest.STUB;
 
     @Autowired
@@ -137,7 +136,7 @@ class CuratedVideoImportApiTest {
 
     @Test
     void aLearnersOwnCopyDoesNotCountAsAlreadyImported() throws Exception {
-        String learner = api.signupPro();
+        String learner = api.signup();
         api.send(multipart("/api/texts/import-youtube").param("url", "https://youtu.be/" + FR).param("language", "fr"),
                 learner, 201);
         assertThat(curate("https://youtu.be/" + FR, "fr", null, 201).get("outcome").asString()).isEqualTo("imported");
@@ -167,15 +166,6 @@ class CuratedVideoImportApiTest {
         curate("https://youtu.be/" + FR, "fr", "nonsense", 400);
         curate("https://youtu.be/" + FR, null, null, 400);
         assertThat(libraryVideos()).isEmpty();
-    }
-
-    @Test
-    void planLimitsDoNotApplyToTheLibraryAccount() throws Exception {
-        List<String> ids = moreFrenchVideos(FREE_LIMIT + 1);
-        for (String id : ids) {
-            curate("https://youtu.be/" + id, "fr", null, 201);
-        }
-        assertThat(libraryVideos()).hasSize(FREE_LIMIT + 1);
     }
 
     @Test
@@ -211,7 +201,7 @@ class CuratedVideoImportApiTest {
 
     @Test
     void aSignedInLearnerCannotUseTheEndpoint() throws Exception {
-        String learner = api.signupPro();
+        String learner = api.signup();
         api.send(MockMvcRequestBuilders.post("/api/curator/videos").contentType(MediaType.APPLICATION_JSON)
                 .content(body("https://youtu.be/" + FR, "fr", null, false)), learner, 401);
         api.send(MockMvcRequestBuilders.get("/api/curator/options"), learner, 401);
@@ -219,15 +209,13 @@ class CuratedVideoImportApiTest {
     }
 
     @Test
-    void theNormalLibraryImportIsStillPrivateAndLimited() throws Exception {
+    void theNormalLibraryImportIsStillPrivate() throws Exception {
         String learner = api.signup();
-        List<String> ids = moreFrenchVideos(FREE_LIMIT + 1);
-        for (String id : ids.subList(0, FREE_LIMIT)) {
+        for (String id : moreFrenchVideos(6)) {
             JsonNode imported = learnerImport(learner, id, 201);
             assertThat(imported.get("isPublic").asBoolean()).isFalse();
             assertThat(imported.get("mine").asBoolean()).isTrue();
         }
-        learnerImport(learner, ids.getLast(), 402);
         assertThat(libraryVideos()).isEmpty();
     }
 

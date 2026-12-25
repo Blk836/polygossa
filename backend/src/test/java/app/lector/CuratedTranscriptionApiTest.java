@@ -165,7 +165,7 @@ class CuratedTranscriptionApiTest {
         String content = tx.execute(s -> texts.findById(saved.getFirst().getId()).orElseThrow().getContent());
         assertThat(content).isEqualTo("Hola, ¿qué tal?\nMuy bien.");
         assertThat(saved.getFirst().isPublic()).isTrue();
-        String learner = api.signupPro();
+        String learner = api.signup();
         JsonNode timings = api.get(learner, "/api/texts/" + r.get("id").asLong(), 200).get("video").get("timings");
         assertThat(timings.size()).isEqualTo(5);
         assertThat(timings.findValuesAsString("s")).containsExactly("1000", "1900", "2150", "2600", "3100");
@@ -301,7 +301,7 @@ class CuratedTranscriptionApiTest {
         long copied = api.send(MockMvcRequestBuilders.post("/api/curator/copies").contentType(MediaType.APPLICATION_JSON)
                 .header(CuratedVideoImportApiTest.HEADER, CuratedVideoImportApiTest.TOKEN)
                 .content(exported.toString()), null, 201).get("id").asLong();
-        JsonNode timings = api.get(api.signupPro(), "/api/texts/" + copied, 200).get("video").get("timings");
+        JsonNode timings = api.get(api.signup(), "/api/texts/" + copied, 200).get("video").get("timings");
         assertThat(timings.findValuesAsString("s")).containsExactly("1000", "1900", "2150", "2600", "3100");
         assertThat(AI.transcriptionRequests()).hasSize(whisperCalls);
     }

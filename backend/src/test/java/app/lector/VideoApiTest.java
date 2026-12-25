@@ -50,7 +50,7 @@ class VideoApiTest {
         STUB.reset();
         STUB.add(ID, YouTubeStub.Video.withCaptions("Comida en Madrid", 120, "es", CAPTIONS));
         api = new TestApi(mvc, json);
-        user = api.signupPro();
+        user = api.signup();
     }
 
     private MockMultipartHttpServletRequestBuilder importReq(String url, String language) {
@@ -235,20 +235,6 @@ class VideoApiTest {
     }
 
     @Test
-    void freePlanLimitCountsTextsAndVideosTogether() throws Exception {
-        String free = api.signup();
-        for (int i = 0; i < 4; i++) {
-            api.createText(free, "es", "Hola " + i + ".", false);
-        }
-        importOk(free, false);
-        assertThat(countMine(free)).isEqualTo(5);
-        JsonNode err = importVideo(free, importReq(URL, "es"), 402);
-        assertThat(err.get("message").asString()).contains("texts and videos");
-        api.post(free, "/api/texts", "{\"title\":\"T\",\"language\":\"es\",\"content\":\"Hola.\"}", 402);
-        assertThat(countMine(free)).isEqualTo(5);
-    }
-
-    @Test
     void japaneseVideosAreRefused() throws Exception {
         STUB.add(ID, YouTubeStub.Video.withCaptions("日本", 30, "ja", YouTubeStub.srv3("0|3000|今日は天気がいいです。")));
         JsonNode error = importVideo(user, importReq(URL, "ja"), 400);
@@ -343,7 +329,7 @@ class VideoApiTest {
 
     @Test
     void sharedVideosAppearInExploreAndCanBeFilteredLikedAndBookmarked() throws Exception {
-        String owner = api.signupPro();
+        String owner = api.signup();
         long video = importOk(owner, false);
         api.post(owner, "/api/texts", "{\"title\":\"Texto público\",\"language\":\"es\",\"content\":\"Hola amigos.\","
                 + "\"isPublic\":true}", 201);
@@ -400,19 +386,6 @@ class VideoApiTest {
         api.get(other, "/api/texts/" + video, 404);
         api.send(put("/api/library/" + video + "/like"), other, 404);
         api.send(put("/api/library/" + video + "/bookmark"), other, 404);
-    }
-
-    @Test
-    void teacherCanAssignAVideoToTheirClass() throws Exception {
-        String teacher = api.signup();
-        api.post(teacher, "/api/me/plan", "{\"tier\":\"CLASSROOM\"}", 200);
-        long video = importOk(teacher, false);
-        JsonNode cls = api.post(teacher, "/api/classes", "{\"name\":\"Clase\",\"language\":\"es\"}", 201);
-        String student = api.signup();
-        api.get(student, "/api/texts/" + video, 404);
-        api.post(student, "/api/classes/join", "{\"code\":\"" + cls.get("joinCode").asString() + "\"}", 200);
-        api.post(teacher, "/api/classes/" + cls.get("id").asLong() + "/assignments", "{\"textId\":" + video + "}", 201);
-        assertThat(api.get(student, "/api/texts/" + video, 200).get("video").get("videoId").asString()).isEqualTo(ID);
     }
 
     @Test

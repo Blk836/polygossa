@@ -111,7 +111,7 @@ test("Sync now reads a big collection in batches, showing its progress", async (
     await expect(syncNow(page)).toBeEnabled({ timeout: 30_000 });
     expect(anki.calls.filter((c) => c.action === "cardsInfo").length).toBe(3);
     await expect(changesSummary(page)).toHaveText("1200 words added");
-    expect(await statusOf(page, "es", "grande1199")).toBe("known");
+    expect(await statusOf(page, "fr", "grande1199")).toBe("known");
   } finally {
     await context.close();
   }
@@ -130,14 +130,14 @@ test("when Anki closes in the middle of a sync, the bar says the next sync carri
     anki.closeAfterCardsInfo = 1;
     await syncNow(page).click();
     await expect(bar(page)).toContainText("Sync stopped: Anki closed. The next sync carries on.", { timeout: 30_000 });
-    expect(await statusOf(page, "es", "medio0")).toBe("known");
-    expect(await statusOf(page, "es", "medio699")).toBeNull();
+    expect(await statusOf(page, "fr", "medio0")).toBe("known");
+    expect(await statusOf(page, "fr", "medio699")).toBeNull();
     anki.closed = false;
     anki.closeAfterCardsInfo = null;
     await syncNow(page).click();
     await expect(bar(page)).toContainText("synced just now", { timeout: 30_000 });
     await expect(bar(page)).not.toContainText("Sync stopped");
-    await expect.poll(() => statusOf(page, "es", "medio699"), { timeout: 30_000 }).toBe("known");
+    await expect.poll(() => statusOf(page, "fr", "medio699"), { timeout: 30_000 }).toBe("known");
     await expect(syncNow(page)).toBeEnabled();
   } finally {
     await context.close();

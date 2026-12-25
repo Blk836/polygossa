@@ -26,12 +26,6 @@ public final class TestApi {
         return "Bearer " + r.get("token").asString();
     }
 
-    public String signupPro() throws Exception {
-        String token = signup();
-        post(token, "/api/me/plan", "{\"tier\":\"PRO\"}", 200);
-        return token;
-    }
-
     public JsonNode post(String token, String path, String body, int expectedStatus) throws Exception {
         return send(MockMvcRequestBuilders.post(path).contentType(MediaType.APPLICATION_JSON).content(body), token, expectedStatus);
     }

@@ -71,7 +71,6 @@ class AdminApiTest {
             assertThat(api.get(l.token(), path, 403).get("code").asString()).isEqualTo("forbidden");
         }
         api.post(l.token(), "/api/admin/users/" + l.id() + "/suspend", "{\"reason\":\"x\"}", 403);
-        api.delete(l.token(), "/api/admin/users/" + l.id() + "/posts", 403);
         assertThat(api.get(l.token(), "/api/me", 200).get("admin").asBoolean()).isFalse();
         assertThat(api.get(admin, "/api/me", 200).get("admin").asBoolean()).isTrue();
     }
@@ -85,19 +84,16 @@ class AdminApiTest {
     }
 
     @Test
-    void usersPerPlanSignUpsAndActiveUsers() throws Exception {
+    void usersSignUpsAndActiveUsers() throws Exception {
         JsonNode before = stats();
-        Learner free = learner("free");
-        Learner pro = learner("pro");
-        api.post(pro.token(), "/api/me/plan", "{\"tier\":\"PRO\"}", 200);
-        api.get(free.token(), "/api/me", 200);
+        Learner one = learner("one");
+        Learner two = learner("two");
+        api.get(one.token(), "/api/me", 200);
+        api.get(two.token(), "/api/me", 200);
         JsonNode after = stats();
 
         assertThat(after.get("users").get("total").asLong()).isEqualTo(before.get("users").get("total").asLong() + 2);
-        assertThat(after.get("users").get("perPlan").get("free").asLong())
-                .isEqualTo(before.get("users").get("perPlan").get("free").asLong() + 1);
-        assertThat(after.get("users").get("perPlan").get("pro").asLong())
-                .isEqualTo(before.get("users").get("perPlan").get("pro").asLong() + 1);
+        assertThat(after.get("users").has("perPlan")).isFalse();
         assertThat(after.get("users").get("newToday").asLong())
                 .isEqualTo(before.get("users").get("newToday").asLong() + 2);
         assertThat(after.get("activeToday").asLong()).isEqualTo(before.get("activeToday").asLong() + 2);
@@ -120,16 +116,13 @@ class AdminApiTest {
         api.patch(l.token(), "/api/me", "{\"targetLanguage\":\"de\"}", 200);
         api.createText(l.token(), "de", "Hallo Welt.", true);
         api.createText(l.token(), "de", "Privat.", false);
-        api.post(l.token(), "/api/forum/threads",
-                "{\"category\":\"general\",\"title\":\"Hello all\",\"body\":\"Hello\"}", 201);
         api.post(l.token(), "/api/vocabulary", "{\"language\":\"de\",\"term\":\"hallo\"}", 201);
         JsonNode after = stats();
         JsonNode c0 = before.get("content");
         JsonNode c1 = after.get("content");
         assertThat(c1.get("texts").asLong()).isEqualTo(c0.get("texts").asLong() + 2);
         assertThat(c1.get("publicTexts").asLong()).isEqualTo(c0.get("publicTexts").asLong() + 1);
-        assertThat(c1.get("forumThreads").asLong()).isEqualTo(c0.get("forumThreads").asLong() + 1);
-        assertThat(c1.get("forumPosts").asLong()).isEqualTo(c0.get("forumPosts").asLong() + 1);
+        assertThat(c1.has("forumThreads")).isFalse();
         assertThat(c1.get("savedWords").asLong()).isEqualTo(c0.get("savedWords").asLong() + 1);
         for (String field : List.of("videos", "playlists", "reviewsToday", "wordsReadToday", "aiCallsToday")) {
             assertThat(c1.has(field)).as(field).isTrue();
@@ -162,12 +155,11 @@ class AdminApiTest {
         JsonNode row = found.get("items").get(0);
         assertThat(row.get("id").asLong()).isEqualTo(a.id());
         assertThat(row.get("email").asString()).isEqualTo(a.email());
-        assertThat(row.get("plan").asString()).isEqualTo("FREE");
+        assertThat(row.has("plan")).isFalse();
         assertThat(row.get("suspended").asBoolean()).isFalse();
         assertThat(row.get("admin").asBoolean()).isFalse();
         assertThat(row.get("texts").asLong()).isEqualTo(1);
         assertThat(row.get("playlists").asLong()).isEqualTo(1);
-        assertThat(row.get("posts").asLong()).isZero();
         assertThat(row.has("createdAt")).isTrue();
         assertThat(row.get("lastActive").asString()).isNotBlank();
 
@@ -221,26 +213,6 @@ class AdminApiTest {
     }
 
     @Test
-    void removingAllForumPostsByAUser() throws Exception {
-        Learner troll = learner("troll");
-        Learner other = learner("other");
-        long own = api.post(troll.token(), "/api/forum/threads",
-                "{\"category\":\"general\",\"title\":\"Mine\",\"body\":\"Bad\"}", 201).get("id").asLong();
-        api.post(other.token(), "/api/forum/threads/" + own + "/posts", "{\"body\":\"A reply\"}", 201);
-        long theirs = api.post(other.token(), "/api/forum/threads",
-                "{\"category\":\"general\",\"title\":\"Theirs\",\"body\":\"Good\"}", 201).get("id").asLong();
-        api.post(troll.token(), "/api/forum/threads/" + theirs + "/posts", "{\"body\":\"Bad reply\"}", 201);
-
-        JsonNode removed = api.delete(admin, "/api/admin/users/" + troll.id() + "/posts", 200);
-        assertThat(removed.get("posts").asInt()).isEqualTo(2);
-        assertThat(removed.get("threads").asInt()).isEqualTo(1);
-        api.get(other.token(), "/api/forum/threads/" + own, 404);
-        JsonNode kept = api.get(other.token(), "/api/forum/threads/" + theirs, 200);
-        assertThat(kept.get("posts")).hasSize(1);
-        assertThat(kept.get("thread").get("replies").asInt()).isZero();
-    }
-
-    @Test
     void removingAllPlaylistsAndAllContentByAUser() throws Exception {
         Learner l = learner("uploader");
         Learner reader = learner("reader");
@@ -288,11 +260,9 @@ class AdminApiTest {
     }
 
     @Test
-    void changingAPlanAndTheRecordOfActions() throws Exception {
-        Learner l = learner("upgrade");
-        assertThat(api.post(admin, "/api/admin/users/" + l.id() + "/plan", "{\"tier\":\"PRO\"}", 200)
-                .get("plan").asString()).isEqualTo("PRO");
-        assertThat(api.get(l.token(), "/api/me", 200).get("plan").get("tier").asString()).isEqualTo("PRO");
+    void theRecordOfActions() throws Exception {
+        Learner l = learner("recorded");
+        api.post(admin, "/api/admin/users/" + l.id() + "/unsuspend", "", 200);
         api.post(admin, "/api/admin/users/" + l.id() + "/suspend", "{\"reason\":\"testing\"}", 200);
 
         List<JsonNode> actions = api.get(admin, "/api/admin/actions", 200).valueStream().toList();
@@ -302,7 +272,8 @@ class AdminApiTest {
         assertThat(latest.get("target").asString()).isEqualTo(l.email());
         assertThat(latest.get("detail").asString()).isEqualTo("testing");
         assertThat(latest.has("at")).isTrue();
-        assertThat(actions.get(1).get("action").asString()).isEqualTo("plan");
-        assertThat(actions.get(1).get("detail").asString()).isEqualTo("PRO");
+        assertThat(actions.get(1).get("action").asString()).isEqualTo("unsuspend");
+        assertThat(actions.get(1).get("target").asString()).isEqualTo(l.email());
+        api.post(admin, "/api/admin/users/" + l.id() + "/plan", "{\"tier\":\"PRO\"}", 404);
     }
 }

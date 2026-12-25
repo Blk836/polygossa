@@ -1,10 +1,10 @@
 import { expect, test } from "@playwright/test";
-import { answerFor, proLearner, results, startPiece } from "./writing-helpers";
+import { answerFor, writingLearner, results, startPiece } from "./writing-helpers";
 import { firstTry, handIn, improveButton, marked, missed, open, part, revisionBox, routeSuggestions, rubric, scores, TIPS, yourText } from "./writing-improve-helpers";
 
 test.describe("passing with a revision", () => {
   test("a missed piece passes after revision, and says so everywhere", async ({ browser }) => {
-    const { context, page } = await proLearner(browser);
+    const { context, page } = await writingLearner(browser);
     const t = await startPiece(page, "topic");
     const state = await open(page, missed(t));
     await routeSuggestions(page, state, { grammar: TIPS.grammar });
@@ -26,7 +26,7 @@ test.describe("passing with a revision", () => {
   });
 
   test("a revision that still misses says why and can be revised again", async ({ browser }) => {
-    const { context, page } = await proLearner(browser);
+    const { context, page } = await writingLearner(browser);
     const t = await startPiece(page, "topic");
     const piece = missed(t);
     await open(page, {
@@ -42,7 +42,7 @@ test.describe("passing with a revision", () => {
 });
 
 test("after a revision the parts to improve and their suggestions are the revision's", async ({ browser }) => {
-  const { context, page } = await proLearner(browser);
+  const { context, page } = await writingLearner(browser);
   const t = await startPiece(page, "topic");
   const state = await open(page, marked(t, [5, 4, 4, 4], { improve: { suggestions: { vocabulary: TIPS.vocabulary } } }));
   await page.route("**/revision", (route) => {
@@ -75,7 +75,7 @@ test("after a revision the parts to improve and their suggestions are the revisi
 });
 
 test("the result shows one version: the latest text once, its mistakes in place, the rest folded", async ({ browser }) => {
-  const { context, page } = await proLearner(browser);
+  const { context, page } = await writingLearner(browser);
   const t = await startPiece(page, "topic");
   const piece = missed(t);
   const tips = [{ original: "muy bueno", better: "buenísimo", explanation: "More natural here." }];

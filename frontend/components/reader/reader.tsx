@@ -47,7 +47,7 @@ export function Reader({ initial, initialSettings, playlist }: {
   initialSettings: ReaderSettings;
   playlist: ReaderPlaylist | null;
 }) {
-  const { me, isPro, refresh } = useMe();
+  const { me, refresh } = useMe();
   const { text, tokens, video } = initial;
   const language = text.language;
 
@@ -74,7 +74,6 @@ export function Reader({ initial, initialSettings, playlist }: {
     names: initial.setAside,
     onSaved,
     onKnownWord: flyFromWord,
-    onNotice: popup.setNotice,
     onError: setError,
   });
   const { autoSave, markRemainingKnown } = vocab;
@@ -176,7 +175,7 @@ export function Reader({ initial, initialSettings, playlist }: {
   const sentenceText = sentenceOf(sentences, paging.paragraphs);
   const { pauseEach } = mode;
   const note = pageNote(settings.pageKnown, page, paging.count, unseenHere, mode.unit);
-  const listening = listenStage(listen, <SentenceTranslation key={page} text={sentenceText} language={language} isPro={isPro} cache={translations} />, settings.pauseEach);
+  const listening = listenStage(listen, <SentenceTranslation key={page} text={sentenceText} language={language} cache={translations} />, settings.pauseEach);
 
   return (
     <ListenContext.Provider value={session.listen}>
@@ -224,8 +223,6 @@ export function Reader({ initial, initialSettings, playlist }: {
               statuses={vocab.shown}
               onOpenWord={openWordOfPhrase}
               onBack={backToPhrase}
-              isPro={isPro}
-              notice={popup.notice}
               hasAudio={media.synced}
               onStatus={actions.setStatus}
               onLookup={actions.onLookup}
@@ -243,7 +240,7 @@ export function Reader({ initial, initialSettings, playlist }: {
         </ReaderNav>
 
         <FinishPanel
-          visible={page >= paging.count} textId={text.id} language={language} isPro={isPro} unseen={stats.unseen}
+          visible={page >= paging.count} textId={text.id} language={language} unseen={stats.unseen}
           learning={stats.learning} finished={actions.finished} finishing={actions.finishing} onFinish={actions.finish} playlist={playlist}
         />
       </div>
@@ -255,7 +252,6 @@ export function Reader({ initial, initialSettings, playlist }: {
           audio={audio}
           tokens={tokens}
           isOwner={isOwner}
-          isPro={isPro}
           onSpoken={setSpoken}
           onJumpToToken={jumpToToken}
           onAudioChanged={setAudio}

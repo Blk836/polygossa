@@ -1,7 +1,6 @@
 package app.lector.anki;
 
 import app.lector.anki.AnkiSyncService.CardRequest;
-import app.lector.user.PlanService;
 import app.lector.user.User;
 import app.lector.vocab.EntryKind;
 import app.lector.vocab.VocabularyEntry;
@@ -29,15 +28,13 @@ public class AnkiMerge {
     private final VocabularyRepository vocabulary;
     private final AnkiLinkRepository links;
     private final AnkiSyncRunWordRepository runWords;
-    private final PlanService plans;
     private final Clock clock;
 
     public AnkiMerge(VocabularyRepository vocabulary, AnkiLinkRepository links, AnkiSyncRunWordRepository runWords,
-                     PlanService plans, Clock clock) {
+                     Clock clock) {
         this.vocabulary = vocabulary;
         this.links = links;
         this.runWords = runWords;
-        this.plans = plans;
         this.clock = clock;
     }
 
@@ -69,15 +66,12 @@ public class AnkiMerge {
         private final AnkiDeck deck;
         private final Instant knownAt;
         private final List<AnkiSyncRunWord> words = new ArrayList<>();
-        private long budget;
 
         Batch(User user, AnkiSyncRun run, AnkiDeck deck) {
             this.user = user;
             this.run = run;
             this.deck = deck;
             this.knownAt = deck.neverSynced() ? user.getCreatedAt() : clock.instant();
-            long left = plans.savedWordsLeft(user);
-            this.budget = run.isDryRun() && left != Long.MAX_VALUE ? Math.max(0, left - run.getAddedLearning()) : left;
         }
 
         Map<String, Found> read(List<CardRequest> cards) {
@@ -100,10 +94,7 @@ public class AnkiMerge {
             if (f.state() == AnkiCardState.MATURE) {
                 record(AnkiOutcome.ADDED_KNOWN, f.display());
                 create(term, f, true);
-            } else if (f.state() == AnkiCardState.YOUNG && budget <= 0) {
-                record(AnkiOutcome.OVER_LIMIT, f.display());
             } else if (f.state() == AnkiCardState.YOUNG) {
-                budget--;
                 record(AnkiOutcome.ADDED_LEARNING, f.display());
                 create(term, f, false);
             }

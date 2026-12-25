@@ -138,16 +138,16 @@ test.describe("word colours", () => {
     expect(writes).toEqual([]);
   });
 
-  test("if saving fails the word goes back to blue and the notice is shown", async ({ page }) => {
+  test("if saving fails the word goes back to blue and says why", async ({ page }) => {
     created = await createText(page, 120);
     await page.route("**/api/vocabulary", (route) =>
       route.request().method() === "POST"
-        ? route.fulfill({ status: 402, contentType: "application/json", body: '{"code":"upgrade_required","message":"Free accounts can save 500 words."}' })
+        ? route.fulfill({ status: 500, contentType: "application/json", body: '{"code":"error","message":"Saving is down."}' })
         : route.continue(),
     );
     await openReader(page, `/read/${created.id}`);
     await wordAt(page, 2).click();
-    await expect(page.getByText("Free accounts can save 500 words.")).toBeVisible();
+    await expect(page.getByText("Saving is down.")).toBeVisible();
     await popupClose(page).click();
     await expect(wordAt(page, 2)).toHaveClass(/w-new/);
     await expectBackground(page, wordAt(page, 2), "--w-new");

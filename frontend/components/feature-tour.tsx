@@ -14,8 +14,8 @@ const TICK_MS = 150;
 
 export function FeatureTour() {
   const pathname = usePathname();
-  const { me, isPro } = useMe();
-  const tour = pendingTour(pathname, me.tours, { pro: isPro, language: me.targetLanguage !== null, flashcards: !me.reviewInAnki });
+  const { me } = useMe();
+  const tour = pendingTour(pathname, me.tours, { language: me.targetLanguage !== null, flashcards: !me.reviewInAnki });
   return tour ? <TourCard key={tour.key} tour={tour} /> : null;
 }
 

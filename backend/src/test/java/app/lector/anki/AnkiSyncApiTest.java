@@ -43,7 +43,7 @@ class AnkiSyncApiTest {
     void setUp() throws Exception {
         api = new TestApi(mvc, json);
         anki = new AnkiApi(api, json);
-        me = api.signupPro();
+        me = api.signup();
         anki.chooseSpanish(me);
     }
 
@@ -153,7 +153,7 @@ class AnkiSyncApiTest {
     }
 
     @Test
-    void theFreePlansLimitStopsLearningWordsButNotKnownOnes() throws Exception {
+    void thereIsNoLimitOnLearningWords() throws Exception {
         String free = api.signup();
         anki.chooseSpanish(free);
         java.util.List<Map<String, Object>> first = new java.util.ArrayList<>();
@@ -174,7 +174,7 @@ class AnkiSyncApiTest {
         anki.send(free, run, AnkiApi.DECK, cards, 200);
         JsonNode done = anki.finish(free, run, java.util.List.of(AnkiApi.DECK));
         assertThat(AnkiApi.counts(done)).containsAllEntriesOf(Map.of(
-                "addedLearning", 10, "overLimit", 20, "addedKnown", 50));
-        assertThat(anki.words(free, run, "over_limit")).hasSize(20);
+                "addedLearning", 30, "overLimit", 0, "addedKnown", 50));
+        assertThat(anki.words(free, run, "over_limit")).isEmpty();
     }
 }

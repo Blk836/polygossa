@@ -37,15 +37,6 @@ function needsInstall(dir) {
   return !existsSync(installed) || statSync(installed).mtimeMs < statSync(join(root, dir, "package-lock.json")).mtimeMs;
 }
 
-function cdkAccount() {
-  if (process.env.CDK_DEFAULT_ACCOUNT) return process.env.CDK_DEFAULT_ACCOUNT;
-  try {
-    return execFileSync(GH, ["variable", "get", "AWS_ACCOUNT_ID"], { encoding: "utf8", cwd: root }).trim();
-  } catch {
-    return undefined;
-  }
-}
-
 function isAlive(pid) {
   try {
     process.kill(pid, 0);
@@ -100,7 +91,7 @@ async function lock(holder) {
 
 process.exitCode = await runChecks(process.argv.slice(2), {
   git: repo,
-  plan: (checks) => suitesFor(checks, { win: WIN, needsInstall, cdkAccount: checks.infra ? cdkAccount() : undefined }),
+  plan: (checks) => suitesFor(checks, { win: WIN, needsInstall }),
   lock,
   exec,
   postStatus,

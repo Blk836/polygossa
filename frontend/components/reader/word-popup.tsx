@@ -5,7 +5,6 @@ import { api, errorMessage } from "@/lib/api";
 import { withMeaningFirst } from "@/lib/dictionary";
 import type { DictionaryResult, LanguageCode, WordLookup, WordStatus } from "@/lib/types";
 import { useMe } from "../me-context";
-import { UpgradeNote } from "../ui";
 import { AnkiNote } from "./anki-note";
 import { cacheKey, forgetUnlessFromTheAi, lookup, pickEverywhere, rememberPicked } from "./lookup-cache";
 import { BackToPhrase, PhraseWords } from "./phrase-words";
@@ -42,8 +41,6 @@ interface Props {
   statuses: Record<string, WordStatus>;
   onOpenWord: (index: number) => void;
   onBack: () => void;
-  isPro: boolean;
-  notice: string | null;
   hasAudio: boolean;
   onStatus: (status: WordStatus | null) => void;
   onLookup: (lookup: WordLookup) => void;
@@ -157,7 +154,6 @@ export function WordPopup(props: Props) {
           {translation && <p className="mt-1 text-xs text-muted">{translation}</p>}
         </div>
         {ai.error && <p className="text-xs text-danger">{ai.error}</p>}
-        {props.notice && <UpgradeNote message={props.notice} />}
       </div>
       <div className="space-y-2 border-t border-line p-3">
         <AnkiNote language={language} term={lookupTerm(target)} status={props.status} />
@@ -165,7 +161,6 @@ export function WordPopup(props: Props) {
         <ExtraActions
           sentenceState={sentenceState}
           onSaveSentence={saveSentence}
-          isPro={props.isPro}
           aiBusy={ai.busy}
           onExplain={explain}
           onTranslate={translateSentence}

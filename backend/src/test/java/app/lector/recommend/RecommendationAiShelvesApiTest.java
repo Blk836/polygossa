@@ -69,9 +69,9 @@ class RecommendationAiShelvesApiTest {
         AI.reply(tags("other"));
         api = new TestApi(mvc, json);
         fx = new RecommendFixture(api);
-        learner = api.signupPro();
-        author = api.signupPro();
-        author2 = api.signupPro();
+        learner = api.signup();
+        author = api.signup();
+        author2 = api.signup();
         fx.learnWords(learner);
     }
 

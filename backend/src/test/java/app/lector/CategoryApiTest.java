@@ -42,7 +42,7 @@ class CategoryApiTest {
         STUB.reset();
         STUB.add(VIDEO, YouTubeStub.Video.withCaptions("Clase", 60, "es", YouTubeStub.srv3("0|2000|Hola amigos.")));
         api = new TestApi(mvc, json);
-        user = api.signupPro();
+        user = api.signup();
     }
 
     private long create(String token, String lang, String category, boolean isPublic) throws Exception {
@@ -88,7 +88,7 @@ class CategoryApiTest {
 
     @Test
     void othersCannotRecategorise() throws Exception {
-        String other = api.signupPro();
+        String other = api.signup();
         long id = create(other, "es", "food", true);
         api.send(patch("/api/texts/" + id).contentType(MediaType.APPLICATION_JSON).content("{\"category\":\"news\"}"), user, 403);
         assertThat(api.get(other, "/api/texts/" + id, 200).get("text").get("category").asString()).isEqualTo("food");
@@ -132,7 +132,7 @@ class CategoryApiTest {
 
     @Test
     void exploreFiltersByCategory() throws Exception {
-        String author = api.signupPro();
+        String author = api.signup();
         long food = create(author, "de", "food", true);
         long news = create(author, "de", "news", true);
         long other = create(author, "de", null, true);
@@ -156,7 +156,7 @@ class CategoryApiTest {
 
     @Test
     void shelvesGroupPublicContentByCategoryInAFixedOrder() throws Exception {
-        String author = api.signupPro();
+        String author = api.signup();
         for (int i = 0; i < 10; i++) {
             create(author, "pt", "food", true);
         }
@@ -176,7 +176,7 @@ class CategoryApiTest {
 
     @Test
     void shelvesHonourLevelAndKindFilters() throws Exception {
-        String author = api.signupPro();
+        String author = api.signup();
         create(author, "en", "food", true);
         assertThat(api.get(user, "/api/library/shelves?language=en&kind=video", 200)).isEmpty();
         assertThat(api.get(user, "/api/library/shelves?language=en&kind=text", 200)).hasSize(1);
@@ -186,7 +186,7 @@ class CategoryApiTest {
 
     @Test
     void shelvesDoNotRunAQueryPerCategory() throws Exception {
-        String author = api.signupPro();
+        String author = api.signup();
         for (Category category : Category.values()) {
             create(author, "de", category.code(), true);
         }
@@ -199,7 +199,7 @@ class CategoryApiTest {
 
     @Test
     void shelvesShowViewerStatsAndReactions() throws Exception {
-        String author = api.signupPro();
+        String author = api.signup();
         create(author, "de", "culture", true);
         JsonNode item = api.get(user, "/api/library/shelves?language=de", 200).get(0).get("items").get(0);
         assertThat(item.has("stats")).isTrue();

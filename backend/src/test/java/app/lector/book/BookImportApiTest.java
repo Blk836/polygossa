@@ -50,7 +50,7 @@ class BookImportApiTest {
 
     @Test
     void anEpubBecomesAPrivatePlaylistOfChapters() throws Exception {
-        String token = api.signupPro();
+        String token = api.signup();
         JsonNode r = upload(token, book(2), "viaje.epub", 201);
         assertThat(r.get("title").asString()).isEqualTo("El viaje");
         List<Long> ids = r.get("textIds").valueStream().map(JsonNode::asLong).toList();
@@ -70,7 +70,7 @@ class BookImportApiTest {
 
     @Test
     void aChapterCantBeSharedButCanStillBeEdited() throws Exception {
-        String token = api.signupPro();
+        String token = api.signup();
         long id = upload(token, book(2), "viaje.epub", 201).get("textIds").get(0).asLong();
         JsonNode refused = api.patch(token, "/api/texts/" + id, "{\"isPublic\":true}", 400);
         assertThat(refused.get("message").asString()).contains("imported from a book").contains("can't be shared");
@@ -86,7 +86,7 @@ class BookImportApiTest {
 
     @Test
     void aPastedTextIsNotFromABookAndCanBeShared() throws Exception {
-        String token = api.signupPro();
+        String token = api.signup();
         long id = api.createText(token, "es", "Un texto pegado.", false);
         assertThat(api.get(token, "/api/texts/" + id, 200).get("text").get("fromBook").asBoolean()).isFalse();
         assertThat(api.patch(token, "/api/texts/" + id, "{\"isPublic\":true}", 200).get("isPublic").asBoolean()).isTrue();
@@ -94,7 +94,7 @@ class BookImportApiTest {
 
     @Test
     void aSharedBookPlaylistCountsItsChaptersApartFromOtherPrivateItems() throws Exception {
-        String token = api.signupPro();
+        String token = api.signup();
         JsonNode r = upload(token, book(2), "viaje.epub", 201);
         long playlist = r.get("playlistId").asLong();
         api.patch(token, "/api/playlists/" + playlist, "{\"isPublic\":true}", 200);
@@ -111,7 +111,7 @@ class BookImportApiTest {
 
     @Test
     void aPdfImportsToo() throws Exception {
-        String token = api.signupPro();
+        String token = api.signup();
         byte[] pdf = BookFiles.pdf("Apuntes", List.of(List.of("Una pagina de apuntes en espanol.")), Map.of());
         JsonNode r = upload(token, pdf, "apuntes.pdf", 201);
         assertThat(r.get("title").asString()).isEqualTo("Apuntes");
@@ -120,23 +120,10 @@ class BookImportApiTest {
 
     @Test
     void filesThatCantBeImported() throws Exception {
-        String token = api.signupPro();
+        String token = api.signup();
         assertThat(upload(token, "hola".getBytes(), "notes.txt", 400).get("message").asString())
                 .contains("Upload an EPUB or a PDF");
         assertThat(api.get(token, "/api/texts", 200)).isEmpty();
         assertThat(api.get(token, "/api/playlists", 200)).isEmpty();
-    }
-
-    @Test
-    void theFreePlansTextLimitCoversTheWholeBook() throws Exception {
-        String token = api.signup();
-        for (int i = 0; i < 3; i++) {
-            api.createText(token, "es", "Texto " + i + ".", false);
-        }
-        JsonNode error = upload(token, book(4), "viaje.epub", 402);
-        assertThat(error.get("message").asString()).contains("4 texts").contains("2 left");
-        assertThat(api.get(token, "/api/texts", 200)).hasSize(3);
-        assertThat(api.get(token, "/api/playlists", 200)).isEmpty();
-        upload(token, book(2), "viaje.epub", 201);
     }
 }

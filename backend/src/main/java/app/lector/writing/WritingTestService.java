@@ -4,7 +4,6 @@ import app.lector.ai.WritingGrader;
 import app.lector.ai.WritingGrader.Grade;
 import app.lector.common.ApiException;
 import app.lector.token.Language;
-import app.lector.user.PlanService;
 import app.lector.user.User;
 import app.lector.writing.WritingViews.Fix;
 import app.lector.writing.WritingViews.PieceDto;
@@ -21,24 +20,21 @@ public class WritingTestService {
     private final WritingTestRepository tests;
     private final WritingGrader grader;
     private final WritingMarker marker;
-    private final PlanService plans;
     private final WritingViews views;
     private final Clock clock;
     private final PromptBank bank = PromptBank.load();
 
     public WritingTestService(WritingTestRepository tests, WritingGrader grader, WritingMarker marker,
-                              PlanService plans, WritingViews views, Clock clock) {
+                              WritingViews views, Clock clock) {
         this.tests = tests;
         this.grader = grader;
         this.marker = marker;
-        this.plans = plans;
         this.views = views;
         this.clock = clock;
     }
 
     @Transactional
     public PieceDto start(User user, Language language, WritingKind kind) {
-        plans.require(user, PlanService.Feature.AI);
         if (tests.existsByUserIdAndLanguageAndStrengtheningTrueAndFinishedAtIsNull(user.getId(), language)) {
             throw ApiException.conflict("Strengthen your last piece first");
         }

@@ -20,57 +20,13 @@ node tools/local-checks.mjs --run -- <cmd>   # one heavy command (a test class, 
 Only one run holds the PC at a time, across every worktree: the lock file is `polygossa-checks.lock` in the main
 checkout's `.git` folder and names its holder, so a waiting run says whom it waits for. A lock whose process has died is
 taken over. Backend and end-to-end runs need `JAVA_HOME`; missing or outdated `node_modules` are installed with
-`npm ci` first; infra's synth gets the AWS account from the `AWS_ACCOUNT_ID` repository variable (or
-`CDK_DEFAULT_ACCOUNT`). `GH` overrides where the GitHub CLI is. The images suite (production's Docker images, run
-when a Dockerfile, ignore file or dependency manifest changes) needs Docker Desktop running.
-
-## stripe-setup.mjs: the prices and the webhook in Stripe
-
-Sets up a Stripe account for the app (`docs/acceptance/stripe-billing.feature`): the three prices (€8 a month and €60
-a year for Pro, €4 per student a month for Classroom, VAT included), found by their lookup keys, and the webhook for
-subscription events at production's address. It reads the secret key from Secrets Manager
-(`polygossa/stripe-secret-key`) and saves the webhook's signing secret there (`polygossa/stripe-webhook-secret`);
-neither is printed. Safe to run again: prices already there are kept, and the webhook is replaced (Stripe shows a
-signing secret only once). Needs the AWS CLI signed in to the app's account.
-
-```bash
-node tools/stripe-setup.mjs                      # test mode, production's address
-node tools/stripe-setup.mjs --site https://…     # another address
-node tools/stripe-setup.mjs --live               # only with a live key, on purpose
-```
-
-## local-deploy.mjs: deploy main to production from this PC
-
-Run it when production should get the latest main (`docs/acceptance/local-deploy.feature`). Merges are not deployed by
-default ("cheap" mode, to save costs), and GitHub no longer deploys on merge.
-
-```bash
-node tools/local-deploy.mjs           # deploy the latest main on GitHub, unless it is already live
-node tools/local-deploy.mjs --again   # deploy it even so (say, to retry after AWS had a problem)
-```
-
-It deploys from the PC's own checkout of main (`polygossa-deploy` in the main checkout's `.git` folder), so no
-session's worktree changes, and takes the same turn as the local checks. It needs Docker Desktop running and the
-`polygossa` AWS profile signed in (`aws login --profile polygossa`, 12 hours), and refuses if that profile is another
-account than the `AWS_ACCOUNT_ID` repository variable. Production's alert email and admin come from
-`{ "context": { "owner-email": "…" } }` in `~/.cdk.json` (outside the repository; GitHub's deploy uses the
-`OWNER_EMAIL` secret), and it refuses without it. It runs `cdk deploy PolygossaStaging PolygossaQa`, then checks
-the sign-in page and the languages list through the site, and marks main's commit "deploy production" on GitHub
-(pending, then green or red); a green mark is how it knows main is already live. `AWS_CLI` and `GH` override where the
-AWS and GitHub CLIs are.
-
-**Pausing production** (`docs/acceptance/pause-production.feature`): merge `"paused": true` in `infra/cdk.json` and
-deploy. The site becomes a coming-soon page, checked instead of the sign-in page. The database leaves a final snapshot:
-find its name with `aws rds describe-db-snapshots --profile polygossa --snapshot-type manual`. To unpause, set
-`"paused": false` and `"database-snapshot"` to that name, deploy, and leave the setting in place afterwards. The tool
-refuses an unpause with no new snapshot named, and a changed snapshot under a running database, before touching
-anything.
+`npm ci` first. `GH` overrides where the GitHub CLI is. The images suite (the Docker images `docker-compose.yml`
+builds, run when a Dockerfile, ignore file or dependency manifest changes) needs Docker Desktop running.
 
 ## import-videos.mjs: bulk-import curated YouTube videos
 
 Fills Explore (and so the recommendations) with videos found across YouTube. Each video is imported into the
-**community library**: owned by the library account that also owns the starter texts, shared publicly, with no plan
-limits. Apart from that it's the same import as the Library form: captions, levelling, word timings, the AI category
+**community library**: owned by the library account that also owns the starter texts, shared publicly. Apart from that it's the same import as the Library form: captions, levelling, word timings, the AI category
 and the AI check that it's fine to share.
 
 ```bash
@@ -112,23 +68,13 @@ files next to the list: `<list>.results.txt` has every line with its outcome as 
 the skipped, failed and not-run lines. Both are list files, so they can be fed straight back in.
 
 **Copy mode: from one backend to another** (`docs/acceptance/copy-videos.feature`). `--copy-from <url>` copies videos
-already imported on another backend (say, local) instead of asking YouTube, which often blocks cloud servers. For
+already imported on another backend instead of asking YouTube. For
 each line the tool reads the video's finished transcript, captions, title, category and length from the source (any
 owner's copy there, a public one first, then the newest) and sends it to the target (`--backend`), which saves it in
 its community library. The target works out words, level and timings itself and still runs the AI sharing check.
 The source's token is `--from-token` (default `$SOURCE_CURATOR_TOKEN`). Outcomes read "copied" / "would copy"; a
 video the source doesn't have in that language is "skipped". Messages that stop the run start with "source:" or
 "target:".
-
-Production has a curator token too: CDK generates it as the Secrets Manager entry `polygossa/curator-token`, and
-the tool reaches production's backend through the website (`--backend https://<site>`). Pass it straight from the
-AWS CLI so it is never shown:
-
-```bash
-SOURCE_CURATOR_TOKEN=local-secret \
-CURATOR_TOKEN="$(aws secretsmanager get-secret-value --profile polygossa --secret-id polygossa/curator-token --query SecretString --output text)" \
-node tools/import-videos.mjs list.txt --copy-from http://localhost:8080 --backend https://polygossa.com --dry-run
-```
 
 **Playlist mode** (`docs/acceptance/copy-playlist.feature`). `--playlist "<title>"` (with an optional
 `--description`) imports nothing: it puts the list's videos, already in the community library, into a public playlist
@@ -144,7 +90,7 @@ started with `CURATOR_TOKEN` and `OPENAI_API_KEY`, and [yt-dlp](https://github.c
 (`winget install yt-dlp.yt-dlp`). For each line the tool first asks the backend for a quote. A video with captions is
 imported from them as usual. One without captions has its audio downloaded on this PC by yt-dlp (small Opus audio,
 about 0.4 MB a minute) and sent to the backend, which has Whisper transcribe it. The backend never downloads from
-YouTube itself. Afterwards, `--copy-from` takes the finished video to production like any other.
+YouTube itself.
 
 YouTube now asks yt-dlp to sign in, so pass a browser that's signed in to YouTube: `--cookies-from-browser firefox`.
 Chrome's and Edge's sign-ins can't be read on Windows; a `cookies.txt` export (`--cookies <file>`) works instead.
@@ -174,14 +120,3 @@ subtitles comes in as German. Check that the video is actually spoken in the lan
 Tests: `node --test "tools/**/*.test.mjs"`. Mutation testing uses the frontend's Stryker:
 `frontend/node_modules/.bin/stryker run tools/stryker.config.mjs`, run from the repo root (in Git Bash, append
 `/c/Windows/System32` to `PATH` first, as for `npm run mutate`).
-
-## check-aws-signin.mjs: the AWS sign-in before the local backend starts
-
-IntelliJ's Backend run configuration runs it first ("Check AWS sign-in", `docs/acceptance/aws-signin-before-launch.feature`):
-when the `polygossa` profile isn't signed in, it opens the AWS sign-in in the browser and lets the backend start once
-it succeeds. To add the step to your own Backend run configuration (git doesn't track that file's changes): Edit
-Configurations → Backend → Before launch → + → Run Another Configuration → Check AWS sign-in.
-
-```bash
-node tools/check-aws-signin.mjs
-```

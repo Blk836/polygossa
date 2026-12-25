@@ -28,8 +28,8 @@ class PlaylistBookmarkApiTest {
     @BeforeEach
     void setUp() throws Exception {
         api = new TestApi(mvc, json);
-        me = api.signupPro();
-        owner = api.signupPro();
+        me = api.signup();
+        owner = api.signup();
     }
 
     private long shared(String title, String language) throws Exception {

@@ -1,4 +1,4 @@
-import { Bone, ButtonBone, CardFrame, PageLoading, RowsBone, SectionLoading, SkeletonHeader } from "./parts";
+import { Bone, ButtonBone, CardFrame, PageLoading, RowsBone, SkeletonHeader } from "./parts";
 
 export function GoalBarBone() {
   return (
@@ -56,7 +56,7 @@ export function WordRowsBone({ count = 6 }: { count?: number }) {
 export function VocabularySkeleton() {
   return (
     <PageLoading label="Words">
-      <SkeletonHeader title="Vocabulary" actions={<><ButtonBone className="h-[2.375rem] w-28" /><ButtonBone className="h-[2.375rem] w-28" /><ButtonBone className="h-[2.375rem] w-32" /></>} />
+      <SkeletonHeader title="Vocabulary" subtitle={false} actions={<><ButtonBone className="h-[2.375rem] w-28" /><ButtonBone className="h-[2.375rem] w-28" /><ButtonBone className="h-[2.375rem] w-32" /></>} />
       <div data-skeleton="switch" className="mb-4 flex gap-1 rounded-lg border border-line bg-card p-1 sm:w-fit">
         <Bone className="h-[1.875rem] w-24" /><Bone className="h-[1.875rem] w-28" />
       </div>
@@ -128,35 +128,6 @@ export function ProgressSkeleton() {
           <CardFrame><Bone className="h-6 w-48" /><Bone className="mt-4 h-40 rounded-lg" /></CardFrame>
         </div>
       </div>
-    </PageLoading>
-  );
-}
-
-export function ForumThreadsLoading() {
-  return <SectionLoading label="threads"><RowsBone count={6} /></SectionLoading>;
-}
-
-export function ForumSkeleton() {
-  return (
-    <PageLoading label="Forum">
-      <SkeletonHeader title="Forum" actions={<ButtonBone className="w-28" />} />
-      <div data-skeleton="tabs" className="mb-4 flex gap-1 overflow-hidden rounded-lg border border-line bg-card p-1 sm:w-fit">
-        {["w-10", "w-24", "w-20", "w-24", "w-16"].map((w, i) => <Bone key={i} className={`h-[1.875rem] shrink-0 ${w}`} />)}
-      </div>
-      <RowsBone count={6} />
-    </PageLoading>
-  );
-}
-
-export function ClassesSkeleton() {
-  return (
-    <PageLoading label="Classes">
-      <SkeletonHeader title="Classes" />
-      <div data-skeleton="forms" className="mt-4 grid gap-4 md:grid-cols-2">
-        <Bone className="h-48 rounded-xl" />
-        <Bone className="h-48 rounded-xl" />
-      </div>
-      <RowsBone count={3} className="mt-8" />
     </PageLoading>
   );
 }

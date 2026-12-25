@@ -7,7 +7,6 @@ import app.lector.token.TokenizationService;
 import app.lector.translation.InContext;
 import app.lector.user.AuthUser;
 import app.lector.user.CurrentUser;
-import app.lector.user.PlanService;
 import app.lector.user.User;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -32,15 +31,12 @@ public class DictionaryController {
     private final OwnLanguageMeanings meanings;
     private final AiTutor ai;
     private final AiAllowance allowance;
-    private final PlanService plans;
     private final CurrentUser currentUser;
 
-    public DictionaryController(OwnLanguageMeanings meanings, AiTutor ai, AiAllowance allowance, PlanService plans,
-                                CurrentUser currentUser) {
+    public DictionaryController(OwnLanguageMeanings meanings, AiTutor ai, AiAllowance allowance, CurrentUser currentUser) {
         this.meanings = meanings;
         this.ai = ai;
         this.allowance = allowance;
-        this.plans = plans;
         this.currentUser = currentUser;
     }
 
@@ -65,7 +61,6 @@ public class DictionaryController {
                                     @RequestParam(required = false) String context) {
         String surface = checked(term);
         User user = currentUser.load(principal);
-        plans.require(user, PlanService.Feature.AI);
         return allowance.call(user, () -> ai.define(language, user.getNativeLanguage(), surface, context));
     }
 
@@ -83,7 +78,6 @@ public class DictionaryController {
                                    @RequestParam String term,
                                    @RequestParam(required = false) String definition) {
         User user = currentUser.load(principal);
-        plans.require(user, PlanService.Feature.AI);
         return allowance.call(user, () -> ai.example(language, user.getNativeLanguage(), term, definition));
     }
 
@@ -91,7 +85,6 @@ public class DictionaryController {
     public TranslateResponse translate(@AuthenticationPrincipal AuthUser principal,
                                        @Valid @RequestBody TranslateRequest req) {
         User user = currentUser.load(principal);
-        plans.require(user, PlanService.Feature.AI);
         return new TranslateResponse(allowance.call(user,
                 () -> ai.translate(req.language(), user.getNativeLanguage(), req.text())));
     }

@@ -48,7 +48,7 @@ async function libraryCard(page: Page): Promise<Locator> {
   return card;
 }
 
-for (const path of ["/vocabulary", "/community", "/playlists", "/import", "/settings"]) {
+for (const path of ["/vocabulary", "/community", "/import", "/settings"]) {
   test(`dropdowns on ${path} are rounded with the app's chevron`, async ({ page }) => {
     await page.goto(path);
     await expect(page.locator("main select").first()).toBeVisible();

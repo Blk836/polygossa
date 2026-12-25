@@ -36,7 +36,7 @@ class ConcurrentProgressApiTest {
     void theDaysFirstProgressSavesArrivingTogetherAllSucceedAndAllCount() throws Exception {
         TestApi api = new TestApi(mvc, json);
         for (int round = 0; round < 5; round++) {
-            String token = api.signupPro();
+            String token = api.signup();
             List<Long> texts = new ArrayList<>();
             for (int i = 0; i < SAVES; i++) {
                 texts.add(api.createText(token, "es", "uno dos tres cuatro cinco.", false));

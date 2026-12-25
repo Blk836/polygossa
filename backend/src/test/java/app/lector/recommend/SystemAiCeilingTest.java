@@ -97,7 +97,7 @@ class SystemAiCeilingTest {
         AI.reply(TextFeatureJobTest.TAGS);
         TestApi api = new TestApi(mvc, json);
         fx = new RecommendFixture(api);
-        author = api.signupPro();
+        author = api.signup();
         while (job.runOnce() > 0) {
             CLOCK.advance(Duration.ofSeconds(1));
         }

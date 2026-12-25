@@ -253,10 +253,10 @@ class WritingPracticeApiTest extends WritingApiBase {
     }
 
     @Test
-    void unknownKindsJapaneseAndFreeAccountsAreRefused() throws Exception {
+    void unknownKindsAndJapaneseAreRefused() throws Exception {
         start(user, "fr", "timed", 400);
         assertThat(start(user, "ja", "free", 400).get("code").asString()).isEqualTo("language_not_offered");
-        start(api.signup(), "fr", "free", 402);
+        start(api.signup(), "fr", "free", 201);
     }
 
     @Test

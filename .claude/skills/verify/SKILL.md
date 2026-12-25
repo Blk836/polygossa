@@ -11,7 +11,7 @@ description: Run this project's app and its tests on this PC, reproduce a report
 - `java` isn't on PATH and Windows' own `JAVA_HOME` is Java 11, too old for Gradle. Gradle and the end-to-end suite
   need `JAVA_HOME=~/.jdks/openjdk-26.0.1`. Sessions started in the main folder get it from
   `.claude/settings.local.json` there; elsewhere set it first.
-- A new worktree has no `node_modules`: run `npm ci` in `frontend/` (and `infra/`) before using them.
+- A new worktree has no `node_modules`: run `npm ci` in `frontend/` before using it.
 
 ## The dev servers
 Check what is listening first: `Get-NetTCPConnection -State Listen -LocalPort 8080,3000`.
@@ -22,8 +22,9 @@ Check what is listening first: `Get-NetTCPConnection -State Listen -LocalPort 80
 - Don't stop servers you didn't start, except duplicates: more than one frontend or backend overloads the 16 GB
   machine, so keep the one in use (IntelliJ's, if any) and stop the others. The e2e servers (:3210, :8210) aren't
   duplicates while a Playwright run uses them.
-- Login goes through the QA Cognito pool (the developer has an account there). `COGNITO_DOMAIN=` (frontend) and
-  `COGNITO_ISSUER=` (backend) set empty go back to auto-login as `test@lector.local`.
+- The dev servers ask for a real sign-in (email and password), since friends and family use them. Start the backend
+  with `DEV_AUTO_LOGIN=true` (and the frontend with `AUTO_LOGIN=true`) to be signed in as `test@lector.local`
+  instead; the test and e2e servers always are.
 
 ## Running tests
 Run only the tests you are writing or changing; GitHub runs the full suites on every pull request.

@@ -5,7 +5,7 @@ test("a note and tags are added on the Words page, and a tag filters the list", 
   const unique = `zqnote${Date.now().toString(36)}`;
   const ids: number[] = [];
   for (const term of [unique, `${unique}b`]) {
-    const res = await page.request.post("/api/vocabulary", { data: { language: "es", term, status: "learning", definition: "something" } });
+    const res = await page.request.post("/api/vocabulary", { data: { language: "fr", term, status: "learning", definition: "something" } });
     expect(res.ok()).toBe(true);
     ids.push((await res.json()).id);
   }

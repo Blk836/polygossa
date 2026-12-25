@@ -11,7 +11,6 @@ import app.lector.text.Text;
 import app.lector.text.TextService;
 import app.lector.token.Language;
 import app.lector.token.Token;
-import app.lector.user.PlanService;
 import app.lector.user.User;
 import app.lector.video.CaptionParser.PlayerInfo;
 import app.lector.video.CaptionParser.Track;
@@ -47,17 +46,15 @@ public class VideoImportService {
     }
 
     private final TextService texts;
-    private final PlanService plans;
     private final YouTubeClient youtube;
     private final ObjectMapper json;
     private final ContentReview review;
     private final TranscriptTidy tidy;
     private final AudioTranscriber audio;
 
-    public VideoImportService(TextService texts, PlanService plans, YouTubeClient youtube, ObjectMapper json,
+    public VideoImportService(TextService texts, YouTubeClient youtube, ObjectMapper json,
                               ContentReview review, TranscriptTidy tidy, AudioTranscriber audio) {
         this.texts = texts;
-        this.plans = plans;
         this.youtube = youtube;
         this.json = json;
         this.review = review;
@@ -67,7 +64,6 @@ public class VideoImportService {
 
     public Text importVideo(User owner, VideoImport req) {
         String videoId = YouTubeUrls.videoId(req.url());
-        plans.checkCanImportText(owner);
         return save(owner, videoId, req);
     }
 

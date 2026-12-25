@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 async function addWord(page: Page, data: Record<string, string>) {
   await page.goto("/library");
   const term = `zqenter${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
-  const res = await page.request.post("/api/vocabulary", { data: { language: "es", term, status: "learning", ...data } });
+  const res = await page.request.post("/api/vocabulary", { data: { language: "fr", term, status: "learning", ...data } });
   expect(res.ok()).toBe(true);
   return { term, id: (await res.json()).id as number };
 }

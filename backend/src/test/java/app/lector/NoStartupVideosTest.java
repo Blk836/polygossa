@@ -69,10 +69,10 @@ class NoStartupVideosTest {
     void startupSeedsTheStarterTextsButNoVideos() throws Exception {
         TestApi api = new TestApi(mvc, json);
         String viewer = api.signup();
-        assertThat(api.get(viewer, "/api/library?kind=text&size=50", 200).get("total").asLong()).isEqualTo(5);
-        assertThat(api.get(viewer, "/api/library?kind=text&language=en&size=50", 200).get("total").asLong()).isEqualTo(1);
+        assertThat(api.get(viewer, "/api/library?kind=text&size=50", 200).get("total").asLong()).isEqualTo(1);
+        assertThat(api.get(viewer, "/api/library?kind=text&language=fr&size=50", 200).get("total").asLong()).isEqualTo(1);
         assertThat(api.get(viewer, "/api/library?kind=text&category=other&size=50", 200).get("total").asLong()).isZero();
-        assertThat(api.get(viewer, "/api/library?kind=text&category=daily-life&size=50", 200).get("total").asLong())
+        assertThat(api.get(viewer, "/api/library?kind=text&category=food&size=50", 200).get("total").asLong())
                 .isEqualTo(1);
 
         long videos = 0;
@@ -88,19 +88,19 @@ class NoStartupVideosTest {
     void anExistingLibraryGainsMissingStartersOnce() throws Exception {
         TestApi api = new TestApi(mvc, json);
         String viewer = api.signup();
-        long english = api.get(viewer, "/api/library?kind=text&language=en&size=50", 200).get("items").get(0).get("id")
+        long french = api.get(viewer, "/api/library?kind=text&language=fr&size=50", 200).get("items").get(0).get("id")
                 .asLong();
         List<Long> before = ids(api, viewer);
-        texts.delete(library.find().orElseThrow(), english);
+        texts.delete(library.find().orElseThrow(), french);
         assertThat(ids(api, viewer)).hasSize(before.size() - 1);
 
         seeder.run(null);
         seeder.run(null);
 
         List<Long> after = ids(api, viewer);
-        assertThat(after).hasSameSizeAs(before).doesNotContain(english);
-        assertThat(after).containsAll(before.stream().filter(id -> id != english).toList());
-        assertThat(api.get(viewer, "/api/library?kind=text&language=en&size=50", 200).get("total").asLong()).isEqualTo(1);
+        assertThat(after).hasSameSizeAs(before).doesNotContain(french);
+        assertThat(after).containsAll(before.stream().filter(id -> id != french).toList());
+        assertThat(api.get(viewer, "/api/library?kind=text&language=fr&size=50", 200).get("total").asLong()).isEqualTo(1);
     }
 
     private static List<Long> ids(TestApi api, String viewer) throws Exception {

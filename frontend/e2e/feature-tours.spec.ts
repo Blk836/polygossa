@@ -13,10 +13,6 @@ async function me(page: Page): Promise<Me> {
   return (await (await page.request.get("/api/me")).json()) as Me;
 }
 
-async function goPro(page: Page) {
-  expect((await page.request.post("/api/me/plan", { data: { tier: "PRO" } })).ok()).toBe(true);
-}
-
 const tip = (page: Page) => page.getByTestId("tour");
 const highlight = (page: Page) => page.getByTestId("tour-highlight");
 
@@ -105,7 +101,7 @@ test.describe("feature tours", () => {
     await expect(tip(page)).toHaveCount(0);
     await expect.poll(async () => (await me(page)).tours.on).toBe(false);
 
-    for (const path of ["/community", "/forum", "/playlists"]) {
+    for (const path of ["/community", "/dashboard", "/playlists"]) {
       await page.goto(path);
       await expect(page.locator("h1").first()).toBeVisible();
       await expect(tip(page)).toHaveCount(0);
@@ -117,8 +113,8 @@ test.describe("feature tours", () => {
 
   test("Settings › Profile turns tours off and shows them again", async ({ browser }) => {
     const { context, page } = await newcomer(browser);
-    await page.goto("/forum");
-    await tip(page).getByRole("button", { name: "Done" }).click();
+    await page.goto("/playlists");
+    await tip(page).getByRole("button", { name: "Close tour" }).click();
     await expect(tip(page)).toHaveCount(0);
 
     await page.goto("/settings");
@@ -133,8 +129,8 @@ test.describe("feature tours", () => {
     await page.goto("/settings");
     await page.getByRole("button", { name: "Show tours again" }).click();
     await expect(page.getByText("Each page shows its tour again on your next visit.")).toBeVisible();
-    await page.goto("/forum");
-    await expect(page.getByRole("dialog", { name: "Talk to us" })).toBeVisible();
+    await page.goto("/dashboard");
+    await expect(page.getByRole("dialog", { name: "Keep your streak" })).toBeVisible();
     await context.close();
   });
 
@@ -158,7 +154,6 @@ test.describe("feature tours", () => {
 
   test("Review's tour points at the daily goal, then the card", async ({ browser }) => {
     const { context, page } = await newcomer(browser);
-    await goPro(page);
     await page.goto("/review");
     await expect(page.getByRole("dialog", { name: "Review before you forget" })).toBeVisible();
     await expect(tip(page)).toContainText("1 of 2");
@@ -172,8 +167,6 @@ test.describe("feature tours", () => {
 
   test("Write's tour points at where writing starts", async ({ browser }) => {
     const { context, page } = await newcomer(browser);
-    await goPro(page);
-    expect((await page.request.patch("/api/me", { data: { targetLanguage: "es" } })).ok()).toBe(true);
     await page.goto("/writing");
     await expect(page.getByRole("dialog", { name: "Practise your writing" })).toBeVisible();
     await expectHighlightAround(page, page.locator("[data-tour=writing-start]"));
@@ -192,7 +185,6 @@ test.describe("feature tours", () => {
 
   test("on a phone, the tip fits the screen and stays above the tab bar", async ({ browser }) => {
     const { context, page } = await newcomer(browser, { width: 390, height: 800 });
-    await goPro(page);
     await page.goto("/review");
     await expect(page.getByRole("dialog", { name: "Review before you forget" })).toBeVisible();
     const card = (await tip(page).boundingBox())!;
@@ -203,24 +195,11 @@ test.describe("feature tours", () => {
     await context.close();
   });
 
-  test("a locked page keeps its tour until it opens up: Review and Write on Free, Write without a language", async ({ browser }) => {
+  test("a new account learns French, so Review and Write show their tours straight away", async ({ browser }) => {
     const { context, page } = await newcomer(browser);
-    await page.goto("/review");
-    await expect(page.getByText("Spaced-repetition review is part of Pro.")).toBeVisible();
-    await expect(tip(page)).toHaveCount(0);
-    await page.goto("/writing");
-    await expect(page.getByText("Writing practice with AI corrections is part of Pro.")).toBeVisible();
-    await expect(tip(page)).toHaveCount(0);
-    expect((await me(page)).tours.seen).toEqual([]);
-
-    await goPro(page);
-    await page.goto("/writing");
-    await expect(page.getByText("Choose a language first")).toBeVisible();
-    await expect(tip(page)).toHaveCount(0);
+    expect((await me(page)).targetLanguage).toBe("fr");
     await page.goto("/review");
     await expect(page.getByRole("dialog", { name: "Review before you forget" })).toBeVisible();
-
-    expect((await page.request.patch("/api/me", { data: { targetLanguage: "es" } })).ok()).toBe(true);
     await page.goto("/writing");
     await expect(page.getByRole("dialog", { name: "Practise your writing" })).toBeVisible();
     await context.close();
@@ -229,8 +208,8 @@ test.describe("feature tours", () => {
   test("when saving fails, the card still goes away for now", async ({ browser }) => {
     const { context, page } = await newcomer(browser);
     await page.route("**/api/me/tours/**", (route) => route.abort());
-    await page.goto("/forum");
-    await expect(page.getByRole("dialog", { name: "Talk to us" })).toBeVisible();
+    await page.goto("/writing");
+    await expect(page.getByRole("dialog", { name: "Practise your writing" })).toBeVisible();
     await tip(page).getByRole("button", { name: "Done" }).click();
     await expect(tip(page)).toHaveCount(0);
     expect((await me(page)).tours.seen).toEqual([]);
@@ -238,7 +217,7 @@ test.describe("feature tours", () => {
   });
 
   test("accounts with tours off, like the test account, see none", async ({ page }) => {
-    for (const path of ["/library", "/vocabulary", "/forum"]) {
+    for (const path of ["/library", "/vocabulary", "/dashboard"]) {
       await page.goto(path);
       await expect(page.locator("h1").first()).toBeVisible();
       await expect(tip(page)).toHaveCount(0);

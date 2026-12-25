@@ -54,7 +54,7 @@ export function AnkiSettings() {
   return (
     <div className="space-y-4">
       <ReviewInAnkiSection />
-      <AnkiHowItWorks open={!synced} freePlan={me.plan.limits.savedWords !== null} />
+      <AnkiHowItWorks open={!synced} />
       <div role="group" aria-label="Connect to Anki" className={box}>
         <h2 className="font-semibold">Anki</h2>
         <AnkiConnectStep connection={connection} accountConnected={decks.length > 0} onConnect={connectToAnki} onConnected={() => setConnection("granted")} />

@@ -96,7 +96,7 @@ test("a rejected start shows the error", async ({ page }) => {
   await expect(panel(page)).toContainText("That doesn't look like a LingQ API key.");
 });
 
-test("a failed import says why, and words over the plan limit link to the plans", async ({ page }) => {
+test("a failed import says why, and an old import shows the words over the old limit", async ({ page }) => {
   await stubList(page, [[
     job({ id: 2, state: "failed", error: "LingQ didn't accept this API key. Copy it again from lingq.com/accounts/apikey." }),
     job({ id: 1, source: "readlang", state: "done", found: 30, added: 10, overLimit: 20 }),
@@ -109,9 +109,9 @@ test("a failed import says why, and words over the plan limit link to the plans"
   await expect(rows.nth(0)).not.toContainText("base words");
   await panel(page).getByRole("button", { name: "Readlang" }).click();
   await expect(rows).toHaveCount(1);
-  await expect(rows.nth(0)).toContainText("20 over the Free plan's limit");
+  await expect(rows.nth(0)).toContainText("20 over the old saved-word limit");
   await expect(rows.nth(0)).not.toContainText("base words");
-  await expect(rows.nth(0).getByRole("link", { name: "See plans" })).toHaveAttribute("href", "/settings/subscription");
+  await expect(rows.nth(0).getByRole("link", { name: "See plans" })).toHaveCount(0);
 });
 
 test("while an import runs, starting another is disabled", async ({ page }) => {

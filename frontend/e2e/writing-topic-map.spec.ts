@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import type { WritingTopicMap } from "../lib/writing-types";
-import { finished, proLearner, startPiece } from "./writing-helpers";
+import { finished, writingLearner, startPiece } from "./writing-helpers";
 
 const LEVELS = ["A1", "A2", "B1", "B2", "C1"] as const;
 
@@ -32,7 +32,7 @@ const panel = (page: Page) => page.getByRole("tabpanel");
 
 test.describe("the topic map", () => {
   test("tabs for every level open on mine, each saying where I am", async ({ browser }) => {
-    const { context, page } = await proLearner(browser);
+    const { context, page } = await writingLearner(browser);
     await page.route("**/api/writing/topics?language=es", (route) => route.fulfill({ json: map(1) }));
     await page.goto("/writing/topics");
     await expect(levelTab(page, "B1")).toHaveAttribute("aria-selected", "true");
@@ -47,7 +47,7 @@ test.describe("the topic map", () => {
   });
 
   test("each topic shows how I did, and only written ones open", async ({ browser }) => {
-    const { context, page } = await proLearner(browser);
+    const { context, page } = await writingLearner(browser);
     await page.route("**/api/writing/topics?language=es", (route) => route.fulfill({ json: map(1) }));
     await page.goto("/writing/topics");
     const opinions = panel(page).getByRole("region", { name: "B1 opinions · 2 of 2" });
@@ -64,7 +64,7 @@ test.describe("the topic map", () => {
   });
 
   test("opening a written topic shows that piece", async ({ browser }) => {
-    const { context, page } = await proLearner(browser);
+    const { context, page } = await writingLearner(browser);
     const piece = await startPiece(page, "free");
     await page.route("**/api/writing/topics?language=es", (route) => route.fulfill({ json: map(piece.id) }));
     await page.route(`**/api/writing/tests/${piece.id}`, (route) => route.fulfill({ json: finished(piece, "Vivo en una ciudad.") }));
@@ -77,7 +77,7 @@ test.describe("the topic map", () => {
   });
 
   test("a level not reached yet can be browsed", async ({ browser }) => {
-    const { context, page } = await proLearner(browser);
+    const { context, page } = await writingLearner(browser);
     await page.route("**/api/writing/topics?language=es", (route) => route.fulfill({ json: map(1) }));
     await page.goto("/writing/topics");
     await levelTab(page, "C1").click();
@@ -87,7 +87,7 @@ test.describe("the topic map", () => {
   });
 
   test("Writing links to the map, which starts at A1 for a new learner", async ({ browser }) => {
-    const { context, page } = await proLearner(browser);
+    const { context, page } = await writingLearner(browser);
     await page.goto("/writing");
     await page.getByRole("link", { name: "See all topics" }).click();
     await expect(page).toHaveURL(/\/writing\/topics$/);

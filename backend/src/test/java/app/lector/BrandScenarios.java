@@ -56,7 +56,7 @@ abstract class BrandScenarios {
         TestApi api = new TestApi(mvc, json);
         String viewer = api.signup();
         List<Long> fresh = starterIds(api, viewer);
-        assertThat(fresh).hasSize(5);
+        assertThat(fresh).hasSize(1);
 
         User library = users.findByEmailIgnoreCase(SampleContentSeeder.LIBRARY_EMAIL).orElseThrow();
         library.setDisplayName("Lector Library");

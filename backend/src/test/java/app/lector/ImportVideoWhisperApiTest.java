@@ -128,7 +128,7 @@ class ImportVideoWhisperApiTest {
         YT_DLP.reset();
         transcriptions.deleteAll();
         api = new TestApi(mvc, json);
-        user = api.signupPro();
+        user = api.signup();
         textsBefore = texts.count();
     }
 
@@ -338,16 +338,5 @@ class ImportVideoWhisperApiTest {
         api.send(importReq(BLOCKED).param("importId", "abc123"), user, 422);
         assertThat(api.get(user, path, 200).get("step").isNull()).isTrue();
         api.get(null, path, 401);
-    }
-
-    @Test
-    void thePlanLimitComesFirst() throws Exception {
-        String free = api.signup();
-        for (int i = 0; i < 5; i++) {
-            api.createText(free, "fr", "Bonjour " + i + ".", false);
-        }
-        api.send(importReq(BLOCKED), free, 402);
-        assertThat(YT_DLP.commands()).isEmpty();
-        assertThat(AI.transcriptionRequests()).isEmpty();
     }
 }

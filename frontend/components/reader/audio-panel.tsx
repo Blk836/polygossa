@@ -13,7 +13,6 @@ interface Props {
   audio: TextDetail["audio"];
   tokens: Token[];
   isOwner: boolean;
-  isPro: boolean;
   onSpoken: (spoken: Spoken) => void;
   onJumpToToken: (tokenIndex: number) => void;
   onAudioChanged: (audio: TextDetail["audio"]) => void;
@@ -94,7 +93,6 @@ export const AudioPanel = forwardRef<MediaHandle, Props>(function AudioPanel(pro
       textId={props.textId}
       audio={audio}
       tokens={tokens}
-      isPro={props.isPro}
       player={controls}
       onJumpToToken={onJumpToToken}
       onAudioChanged={props.onAudioChanged}

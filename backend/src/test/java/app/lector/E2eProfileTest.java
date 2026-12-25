@@ -27,7 +27,7 @@ class E2eProfileTest {
 
     @Test
     void undoesTheBackendTestsOwnSettings() {
-        assertThat(env.getProperty("app.forum.admins")).isEqualTo("test@lector.local");
+        assertThat(env.getProperty("app.admins")).isEqualTo("test@lector.local");
         assertThat(env.getProperty("app.recommend.feature-job")).isEqualTo("true");
         assertThat(env.getProperty("app.youtube.cache-ttl")).isEqualTo("10m");
     }

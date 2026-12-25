@@ -5,8 +5,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.time.Duration;
 import java.util.List;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.config.YamlPropertiesFactoryBean;
-import org.springframework.core.io.ClassPathResource;
 
 class SystemProcessRunnerTest {
 
@@ -32,12 +30,5 @@ class SystemProcessRunnerTest {
     void theLastLineOfAnErrorIsTheReason() {
         assertThat(YtDlpClient.lastLine("WARNING: x\r\nERROR: Video unavailable\n\n")).contains("ERROR: Video unavailable");
         assertThat(YtDlpClient.lastLine(" \n")).isEmpty();
-    }
-
-    @Test
-    void productionNeverDownloadsAudio() {
-        YamlPropertiesFactoryBean yaml = new YamlPropertiesFactoryBean();
-        yaml.setResources(new ClassPathResource("application-prod.yml"));
-        assertThat(yaml.getObject().getProperty("app.youtube.audio.enabled")).isEqualTo("false");
     }
 }

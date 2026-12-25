@@ -103,8 +103,8 @@ test("a change made on a page is kept for the next visit", async ({ page }) => {
 test("a failed refresh keeps the last content and says so", async ({ page }) => {
   await page.goto("/dashboard");
   await expect(page.getByRole("heading", { name: "Progress" })).toBeVisible();
-  await tab(page, "Forum").click();
-  await expect(page.getByRole("heading", { name: "Forum" })).toBeVisible();
+  await tab(page, "Library").click();
+  await expect(page.getByRole("heading", { name: "Explore" })).toBeVisible();
   await page.route("**/api/dashboard?**", (route) =>
     route.fulfill({ status: 500, contentType: "application/json", body: JSON.stringify({ code: "error", message: "Progress is down" }) }),
   );

@@ -3,7 +3,6 @@ package app.lector.text;
 import app.lector.common.ApiException;
 import app.lector.storage.StorageService;
 import app.lector.token.Token;
-import app.lector.user.PlanService;
 import app.lector.user.User;
 import java.util.List;
 import org.springframework.stereotype.Service;
@@ -15,20 +14,17 @@ import tools.jackson.databind.ObjectMapper;
 public class TextAudioService {
 
     private final TextService texts;
-    private final PlanService plans;
     private final StorageService storage;
     private final ObjectMapper json;
 
-    public TextAudioService(TextService texts, PlanService plans, StorageService storage, ObjectMapper json) {
+    public TextAudioService(TextService texts, StorageService storage, ObjectMapper json) {
         this.texts = texts;
-        this.plans = plans;
         this.storage = storage;
         this.json = json;
     }
 
     @Transactional
     public void attachFile(User user, Long id, MultipartFile file) {
-        plans.require(user, PlanService.Feature.AUDIO_SYNC);
         Text text = loadAudioTarget(user, id);
         String stored = storage.saveAudio(file);
         clear(text);
@@ -38,7 +34,6 @@ public class TextAudioService {
 
     @Transactional
     public void attachUrl(User user, Long id, String url) {
-        plans.require(user, PlanService.Feature.AUDIO_SYNC);
         Text text = loadAudioTarget(user, id);
         if (url == null || !url.matches("(?i)https?://\\S+")) {
             throw ApiException.badRequest("Audio link must be an http(s) URL");
@@ -85,7 +80,6 @@ public class TextAudioService {
     }
 
     private Text loadSyncable(User user, Long id) {
-        plans.require(user, PlanService.Feature.AUDIO_SYNC);
         Text text = texts.loadOwned(user, id);
         if (!text.hasAudio()) {
             throw ApiException.badRequest("Attach audio to this text first");

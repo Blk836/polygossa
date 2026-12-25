@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import type { WritingPiece } from "../lib/writing-types";
-import { MISTAKES, answerFor, correcting, finished, holdSubmit, ok, proLearner, startFree, startPiece, startTopic, submitButton, writingBox } from "./writing-helpers";
+import { MISTAKES, answerFor, correcting, finished, holdSubmit, ok, writingLearner, startFree, startPiece, startTopic, submitButton, writingBox } from "./writing-helpers";
 
 const back = (page: Page) => page.getByRole("button", { name: "← Writing", exact: true });
 const pastWriting = (page: Page) => page.getByRole("region", { name: "Past writing" });
@@ -17,7 +17,7 @@ const look = (link: Locator) =>
 
 test.describe("the way back", () => {
   test("it looks like the back link on the All topics page", async ({ browser }) => {
-    const { context, page } = await proLearner(browser);
+    const { context, page } = await writingLearner(browser);
     await page.goto("/writing/topics");
     const link = page.getByRole("link", { name: "← Writing" });
     await expect(link).toBeVisible();
@@ -31,7 +31,7 @@ test.describe("the way back", () => {
   });
 
   test("from corrections it leads to the start page, where Continue returns to them", async ({ browser }) => {
-    const { context, page } = await proLearner(browser);
+    const { context, page } = await writingLearner(browser);
     const t = await startPiece(page, "topic");
     const piece = correcting(t, `la perro. yo soy ido. ${answerFor(t)}`);
     await history(page, () => [piece]);
@@ -53,7 +53,7 @@ test.describe("the way back", () => {
   });
 
   test("from a result and from the writing box it leads to the start page", async ({ browser }) => {
-    const { context, page } = await proLearner(browser);
+    const { context, page } = await writingLearner(browser);
     const t = await startPiece(page, "topic");
     await history(page, () => [finished(t, answerFor(t))]);
     await page.goto("/writing");
@@ -70,7 +70,7 @@ test.describe("the way back", () => {
   });
 
   test("leaving while a piece is marked doesn't pull me back", async ({ browser }) => {
-    const { context, page } = await proLearner(browser);
+    const { context, page } = await writingLearner(browser);
     const t = await startPiece(page, "topic");
     const answer = answerFor(t);
     const submit = holdSubmit(page, [ok(answer)], t);
@@ -87,7 +87,7 @@ test.describe("the way back", () => {
   });
 
   test("a slow list doesn't undo a result that came in first", async ({ browser }) => {
-    const { context, page } = await proLearner(browser);
+    const { context, page } = await writingLearner(browser);
     const t = await startPiece(page, "topic");
     const answer = answerFor(t);
     const submit = holdSubmit(page, [ok(answer)], t);

@@ -1,11 +1,11 @@
 import { expect, test } from "@playwright/test";
 import type { WritingPiece } from "../lib/writing-types";
-import { MISTAKES, answerFor, correcting, proLearner, results, startPiece, writingBox } from "./writing-helpers";
+import { MISTAKES, answerFor, correcting, writingLearner, results, startPiece, writingBox } from "./writing-helpers";
 import { firstTry, handIn, improveButton, marked, missed, open, part, revision, revisionBox, routeRevision, routeSuggestions, rubric, scores, strengthen, TIPS, yourText } from "./writing-improve-helpers";
 
 test.describe("improving a part by choice", () => {
   test("a part below 5 opens its suggestions, a revision shows before and after, and the first score counts", async ({ browser }) => {
-    const { context, page } = await proLearner(browser);
+    const { context, page } = await writingLearner(browser);
     const t = await startPiece(page, "topic");
     const state = await open(page, marked(t, [5, 4, 4, 4], {}));
     await routeSuggestions(page, state, { vocabulary: TIPS.vocabulary });
@@ -42,7 +42,7 @@ test.describe("improving a part by choice", () => {
   });
 
   test("an unfinished revision is saved, pasting is off, and it can be continued", async ({ browser }) => {
-    const { context, page } = await proLearner(browser);
+    const { context, page } = await writingLearner(browser);
     const t = await startPiece(page, "topic");
     const state = await open(page, marked(t, [5, 4, 4, 4], { improve: { suggestions: { vocabulary: TIPS.vocabulary } } }));
     await page.goto(`/writing?piece=${t.id}`);
@@ -66,7 +66,7 @@ test.describe("improving a part by choice", () => {
 
 test.describe("strengthening a piece that didn't pass", () => {
   test("the step opens by itself, survives a reload, and one revision finishes it", async ({ browser }) => {
-    const { context, page } = await proLearner(browser);
+    const { context, page } = await writingLearner(browser);
     const t = await startPiece(page, "topic");
     const state = await open(page, missed(t));
     await routeSuggestions(page, state, { grammar: TIPS.grammar });
@@ -90,7 +90,7 @@ test.describe("strengthening a piece that didn't pass", () => {
   });
 
   test("when suggestions fail I see the teacher's comment, can retry, and can still revise", async ({ browser }) => {
-    const { context, page } = await proLearner(browser);
+    const { context, page } = await writingLearner(browser);
     const t = await startPiece(page, "topic");
     const state = await open(page, missed(t));
     await page.route("**/suggestions", (route) => route.fulfill({ status: 502, json: { code: "ai_error", message: "The AI service is unavailable right now" } }));
@@ -115,7 +115,7 @@ test.describe("strengthening a piece that didn't pass", () => {
   });
 
   test("a revision the server refuses keeps my text and says why", async ({ browser }) => {
-    const { context, page } = await proLearner(browser);
+    const { context, page } = await writingLearner(browser);
     const t = await startPiece(page, "topic");
     const state = await open(page, missed(t));
     await routeSuggestions(page, state, { grammar: TIPS.grammar });
@@ -136,7 +136,7 @@ test.describe("suggestions while corrections are pending", () => {
   };
 
   test("after a miss, parts open at once and the screen says what comes next", async ({ browser }) => {
-    const { context, page } = await proLearner(browser);
+    const { context, page } = await writingLearner(browser);
     const t = await startPiece(page, "topic");
     const state = await open(page, pending(t, [5, 2, 4, 4], { passed: false, passReasons: ["grammar needs at least 4 / 5"], improve: { required: ["grammar"], suggestions: {} } }));
     await routeSuggestions(page, state, { vocabulary: TIPS.vocabulary });
@@ -154,7 +154,7 @@ test.describe("suggestions while corrections are pending", () => {
   });
 
   test("after a pass, the screen says revising comes after the fixes", async ({ browser }) => {
-    const { context, page } = await proLearner(browser);
+    const { context, page } = await writingLearner(browser);
     const t = await startPiece(page, "topic");
     await open(page, pending(t, [5, 4, 4, 4], { passed: true, passReasons: [], improve: { suggestions: {} } }));
     await page.goto("/writing");

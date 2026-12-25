@@ -83,7 +83,7 @@ class ImportCategoryApiTest {
         YOUTUBE.add(VIDEO, YouTubeStub.Video.withCaptions("Clase", 60, "es", YouTubeStub.srv3("0|2000|Hola amigos.")));
         YOUTUBE.setCategory(VIDEO, "Education");
         api = new TestApi(mvc, json);
-        user = api.signupPro();
+        user = api.signup();
     }
 
     private JsonNode paste(String content, String category) throws Exception {

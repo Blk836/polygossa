@@ -2,12 +2,11 @@ import { describe, expect, it } from "vitest";
 import { activeGroup, activeSection, dueBadge, HOME, NAV_GROUPS, navGroups, sectionTourName, SETTINGS_SECTIONS, settingsHashRedirect, settingsSection, tabName } from "./nav";
 
 describe("nav groups", () => {
-  it("has four top-level tabs: Library, Practice, Progress, Forum", () => {
+  it("has three top-level tabs: Library, Practice, Progress", () => {
     expect(NAV_GROUPS.map((g) => [g.label, g.href])).toEqual([
       ["Library", "/community"],
       ["Practice", "/review"],
       ["Progress", "/dashboard"],
-      ["Forum", "/forum"],
     ]);
   });
 
@@ -27,7 +26,6 @@ describe("nav groups", () => {
         ["Words", "/vocabulary"],
         ["Write", "/writing"],
       ],
-      [],
       [],
     ]);
   });
@@ -58,9 +56,6 @@ describe("activeGroup", () => {
     ["/vocabulary", "Practice"],
     ["/writing", "Practice"],
     ["/dashboard", "Progress"],
-    ["/forum", "Forum"],
-    ["/forum/12", "Forum"],
-    ["/forum/new", "Forum"],
   ])("%s belongs to %s", (path, label) => {
     expect(activeGroup(path)?.label).toBe(label);
   });
@@ -69,7 +64,7 @@ describe("activeGroup", () => {
     expect(activeGroup("/library/saved")?.label).toBe("Library");
   });
 
-  it.each(["/settings", "/classes", "/classes/3", "/onboarding", "/", "/libraryx", "/reading", "/forumx"])("%s belongs to no group", (path) => {
+  it.each(["/settings", "/forum", "/classes", "/onboarding", "/", "/libraryx", "/reading"])("%s belongs to no group", (path) => {
     expect(activeGroup(path)).toBeUndefined();
   });
 });
@@ -133,27 +128,23 @@ describe("tabName", () => {
 
 describe("group keys", () => {
   it("name each tab for its icon", () => {
-    expect(NAV_GROUPS.map((g) => g.key)).toEqual(["library", "practice", "progress", "forum"]);
+    expect(NAV_GROUPS.map((g) => g.key)).toEqual(["library", "practice", "progress"]);
   });
 });
 
 describe("settings sections", () => {
-  it("are Profile, Appearance, Subscription, Anki and Privacy", () => {
+  it("are Profile, Appearance and Anki", () => {
     expect(SETTINGS_SECTIONS.map((s) => [s.label, s.href])).toEqual([
       ["Profile", "/settings"],
       ["Appearance", "/settings/appearance"],
-      ["Subscription", "/settings/subscription"],
       ["Anki", "/settings/anki"],
-      ["Privacy", "/settings/privacy"],
     ]);
   });
 
   it.each([
     ["/settings", "Profile"],
     ["/settings/appearance", "Appearance"],
-    ["/settings/subscription", "Subscription"],
     ["/settings/anki", "Anki"],
-    ["/settings/privacy", "Privacy"],
   ])("%s shows the %s settings sub-tab", (path, label) => {
     expect(settingsSection(path)?.label).toBe(label);
   });
@@ -165,13 +156,12 @@ describe("settings sections", () => {
 
 describe("settingsHashRedirect", () => {
   it.each([
-    ["#plan", "/settings/subscription"],
     ["#appearance", "/settings/appearance"],
   ])("%s moves to %s", (hash, href) => {
     expect(settingsHashRedirect(hash)).toBe(href);
   });
 
-  it.each(["", "#", "#other", "plan", "#planx"])("%s stays put", (hash) => {
+  it.each(["", "#", "#other", "#plan", "#planx"])("%s stays put", (hash) => {
     expect(settingsHashRedirect(hash)).toBeUndefined();
   });
 });

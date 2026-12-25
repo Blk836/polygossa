@@ -88,7 +88,7 @@ class WritingTopicMapApiTest extends WritingApiBase {
     @Test
     void onlyMyOwnWritingInTheLanguageShows() throws Exception {
         graded(user, "topic", clean(16));
-        assertThat(topic(map(api.signupPro(), "fr"), "A1", "A1-01").get("status").asString()).isEqualTo("not_tried");
+        assertThat(topic(map(api.signup(), "fr"), "A1", "A1-01").get("status").asString()).isEqualTo("not_tried");
         assertThat(topic(map(user, "es"), "A1", "A1-01").get("status").asString()).isEqualTo("not_tried");
     }
 }

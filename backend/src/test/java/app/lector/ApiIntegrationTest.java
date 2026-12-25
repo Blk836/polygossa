@@ -51,13 +51,11 @@ class ApiIntegrationTest {
     }
 
     @Test
-    void devLoginReturnsTheSameFullyUnlockedTestAccount() throws Exception {
+    void devLoginReturnsTheSameTestAccount() throws Exception {
         JsonNode first = postJson(null, "/api/auth/dev-login", "", 200);
         JsonNode second = postJson(null, "/api/auth/dev-login", "", 200);
         org.assertj.core.api.Assertions.assertThat(first.get("user").get("id").asLong())
                 .isEqualTo(second.get("user").get("id").asLong());
-        org.assertj.core.api.Assertions.assertThat(first.get("user").get("plan").get("tier").asString())
-                .isEqualTo("CLASSROOM");
         mvc.perform(get("/api/me").header("Authorization", "Bearer " + first.get("token").asString()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.email").value("test@lector.local"));
@@ -89,20 +87,6 @@ class ApiIntegrationTest {
         mvc.perform(get("/api/dashboard").header("Authorization", token))
                 .andExpect(jsonPath("$.languages[0].known").value(4))
                 .andExpect(jsonPath("$.languages[0].learning").value(1));
-    }
-
-    @Test
-    void enforcesFreePlanLimitsAndProFeatures() throws Exception {
-        String token = signup();
-        for (int i = 0; i < 5; i++) {
-            postJson(token, "/api/texts", "{\"title\":\"t\",\"language\":\"fr\",\"content\":\"Bonjour.\"}", 201);
-        }
-        postJson(token, "/api/texts", "{\"title\":\"t\",\"language\":\"fr\",\"content\":\"Bonjour.\"}", 402);
-        mvc.perform(get("/api/review/queue").header("Authorization", token)).andExpect(status().isPaymentRequired());
-
-        postJson(token, "/api/me/plan", "{\"tier\":\"PRO\"}", 200);
-        postJson(token, "/api/texts", "{\"title\":\"t\",\"language\":\"fr\",\"content\":\"Bonjour.\"}", 201);
-        mvc.perform(get("/api/review/queue").header("Authorization", token)).andExpect(status().isOk());
     }
 
     @Test

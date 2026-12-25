@@ -1,26 +1,19 @@
-const ORDER = ["tools", "infra", "frontend", "backend", "images", "e2e"];
+const ORDER = ["tools", "frontend", "backend", "images", "e2e"];
 
 const DOCKER_BUILD = "docker build --platform linux/amd64";
 
-const PACKAGES = { tools: "frontend", infra: "infra", frontend: "frontend", e2e: "frontend" };
+const PACKAGES = { tools: "frontend", frontend: "frontend", e2e: "frontend" };
 
 const TOOLS_LINT = ' --no-config-lookup --rule '
   + '"{\\"complexity\\":[\\"error\\",10],\\"max-lines\\":[\\"error\\",300]}" "tools/**/*.mjs"';
 
 const program = (path, win) => (win ? path.replaceAll("/", "\\") : path);
 
-function stepsOf(name, { win, cdkAccount }) {
+function stepsOf(name, { win }) {
   switch (name) {
     case "tools":
       return [{ command: 'node --test "tools/**/*.test.mjs"', cwd: "." },
         { command: program("frontend/node_modules/.bin/eslint", win) + TOOLS_LINT, cwd: "." }];
-    case "infra":
-      return [
-        { command: "npm run typecheck", cwd: "infra" },
-        { command: "npm test", cwd: "infra" },
-        { command: "npx cdk synth --quiet", cwd: "infra",
-          env: { CDK_DEFAULT_ACCOUNT: cdkAccount, CDK_DEFAULT_REGION: "eu-west-1" } },
-      ];
     case "frontend":
       return ["npm test", "npx next typegen && npx tsc --noEmit", "npx eslint .", "npx next build"]
         .map((command) => ({ command, cwd: "frontend" }));

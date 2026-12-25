@@ -1,8 +1,6 @@
 package app.lector.admin;
 
 import app.lector.common.ApiException;
-import app.lector.forum.ForumPostRepository;
-import app.lector.forum.ForumService;
 import app.lector.playlist.Playlist;
 import app.lector.playlist.PlaylistRepository;
 import app.lector.playlist.PlaylistService;
@@ -12,7 +10,6 @@ import app.lector.text.TextService;
 import app.lector.token.Language;
 import app.lector.user.Admins;
 import app.lector.user.LibraryAccount;
-import app.lector.user.Tier;
 import app.lector.user.User;
 import app.lector.user.UserDayRepository;
 import app.lector.user.UserRepository;
@@ -32,9 +29,8 @@ public class AdminUsers {
     static final int PAGE_SIZE = 25;
     private static final List<Language> ALL_LANGUAGES = List.of(Language.values());
 
-    public record UserRow(Long id, String email, String displayName, Tier plan, Instant createdAt,
-                          LocalDate lastActive, boolean suspended, boolean admin, long texts, long playlists,
-                          long posts) {}
+    public record UserRow(Long id, String email, String displayName, Instant createdAt,
+                          LocalDate lastActive, boolean suspended, boolean admin, long texts, long playlists) {}
 
     public record UserPage(List<UserRow> items, long total, int page, int size) {}
 
@@ -43,22 +39,20 @@ public class AdminUsers {
     public record UserDetail(UserRow user, String suspendedReason, List<Item> texts, List<Item> playlists) {}
 
     public record Stores(UserRepository users, UserDayRepository userDays, TextRepository texts,
-                         PlaylistRepository playlists, ForumPostRepository posts) {}
+                         PlaylistRepository playlists) {}
 
     private final Stores stores;
     private final TextService textService;
     private final PlaylistService playlistService;
-    private final ForumService forum;
     private final AdminLog log;
     private final Admins admins;
 
     public AdminUsers(UserRepository users, UserDayRepository userDays, TextRepository texts,
-                      PlaylistRepository playlists, ForumPostRepository posts, TextService textService,
-                      PlaylistService playlistService, ForumService forum, AdminLog log, Admins admins) {
-        this.stores = new Stores(users, userDays, texts, playlists, posts);
+                      PlaylistRepository playlists, TextService textService,
+                      PlaylistService playlistService, AdminLog log, Admins admins) {
+        this.stores = new Stores(users, userDays, texts, playlists);
         this.textService = textService;
         this.playlistService = playlistService;
-        this.forum = forum;
         this.log = log;
         this.admins = admins;
     }
@@ -103,14 +97,6 @@ public class AdminUsers {
     }
 
     @Transactional
-    public ForumService.Removed removePosts(User admin, Long id) {
-        User user = load(id);
-        ForumService.Removed removed = forum.removeAllBy(user);
-        log.record(admin, "posts", user, removed.posts() + " posts, " + removed.threads() + " threads");
-        return removed;
-    }
-
-    @Transactional
     public Map<String, Integer> removePlaylists(User admin, Long id) {
         User user = notLibrary(load(id));
         List<Playlist> mine = stores.playlists().findMine(id, ALL_LANGUAGES);
@@ -150,14 +136,6 @@ public class AdminUsers {
         log.record(admin, "text", owner, title);
     }
 
-    @Transactional
-    public UserRow changePlan(User admin, Long id, Tier tier) {
-        User user = load(id);
-        user.setTier(tier);
-        log.record(admin, "plan", user, tier.name());
-        return row(user);
-    }
-
     private User load(Long id) {
         return stores.users().findById(id).orElseThrow(() -> ApiException.notFound("User"));
     }
@@ -175,8 +153,8 @@ public class AdminUsers {
 
     private UserRow row(User u) {
         Long id = u.getId();
-        return new UserRow(id, u.getEmail(), u.getDisplayName(), u.getTier(), u.getCreatedAt(),
+        return new UserRow(id, u.getEmail(), u.getDisplayName(), u.getCreatedAt(),
                 stores.userDays().lastDay(id), u.isSuspended(), admins.isAdmin(u), stores.texts().countByOwnerId(id),
-                stores.playlists().countByOwnerId(id), stores.posts().countByAuthorId(id));
+                stores.playlists().countByOwnerId(id));
     }
 }

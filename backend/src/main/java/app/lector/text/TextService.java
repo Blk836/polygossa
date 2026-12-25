@@ -1,7 +1,6 @@
 package app.lector.text;
 
 import app.lector.ai.WritingSubmissionRepository;
-import app.lector.classroom.AssignmentRepository;
 import app.lector.common.ApiException;
 import app.lector.library.TextReactionRepository;
 import app.lector.playlist.PlaylistItemRepository;
@@ -17,7 +16,6 @@ import app.lector.text.TextDtos.TextSummary;
 import app.lector.token.Language;
 import app.lector.token.Token;
 import app.lector.token.TokenizationService;
-import app.lector.user.PlanService;
 import app.lector.user.User;
 import app.lector.vocab.EntryKind;
 import app.lector.vocab.VocabularyRepository;
@@ -45,10 +43,8 @@ public class TextService {
     private final ReadingProgressRepository progress;
     private final TextReactionRepository reactions;
     private final PlaylistItemRepository playlistItems;
-    private final AssignmentRepository assignments;
     private final WritingSubmissionRepository writings;
     private final TokenizationService tokenizer;
-    private final PlanService plans;
     private final StorageService storage;
     private final ObjectMapper json;
     private final ApplicationEventPublisher events;
@@ -57,9 +53,7 @@ public class TextService {
     public TextService(TextRepository texts, VocabularyRepository vocabulary,
                        ReadingSessionRepository sessions, ReadingProgressRepository progress,
                        TextReactionRepository reactions, PlaylistItemRepository playlistItems,
-                       AssignmentRepository assignments,
-                       WritingSubmissionRepository writings, TokenizationService tokenizer, PlanService plans,
-                       StorageService storage, ObjectMapper json,
+                       WritingSubmissionRepository writings, TokenizationService tokenizer, StorageService storage, ObjectMapper json,
                        ApplicationEventPublisher events, TextWords textWords) {
         this.texts = texts;
         this.vocabulary = vocabulary;
@@ -67,10 +61,8 @@ public class TextService {
         this.progress = progress;
         this.reactions = reactions;
         this.playlistItems = playlistItems;
-        this.assignments = assignments;
         this.writings = writings;
         this.tokenizer = tokenizer;
-        this.plans = plans;
         this.storage = storage;
         this.json = json;
         this.events = events;
@@ -80,7 +72,6 @@ public class TextService {
     @Transactional
     public Text create(User owner, String title, Language language, String content, String sourceUrl,
                        boolean isPublic, List<SubtitleParser.Cue> cues) {
-        plans.checkCanImportText(owner);
         return createUnchecked(owner, title, language, content, sourceUrl, isPublic, cues);
     }
 
@@ -159,8 +150,7 @@ public class TextService {
     }
 
     public boolean canRead(User user, Text text) {
-        return text.getOwner().getId().equals(user.getId()) || text.isPublic()
-                || assignments.isAssignedTo(text.getId(), user.getId());
+        return text.getOwner().getId().equals(user.getId()) || text.isPublic();
     }
 
     public List<Token> tokens(Text text) {
@@ -276,7 +266,6 @@ public class TextService {
         writings.detachText(id);
         reactions.deleteByTextId(id);
         playlistItems.deleteByTextId(id);
-        assignments.deleteByTextId(id);
         events.publishEvent(new TextDeleted(id));
         storage.delete(text.getAudioFile());
         texts.delete(text);

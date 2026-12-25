@@ -27,7 +27,7 @@ class VocabularyBulkDeleteTest {
     @BeforeEach
     void setUp() throws Exception {
         api = new TestApi(mvc, json);
-        me = api.signupPro();
+        me = api.signup();
     }
 
     private long save(String user, String term) throws Exception {
@@ -58,7 +58,7 @@ class VocabularyBulkDeleteTest {
 
     @Test
     void otherLearnersEntriesAndUnknownIdsAreIgnored() throws Exception {
-        String other = api.signupPro();
+        String other = api.signup();
         long theirs = save(other, "autre");
         long mine = save(me, "mien");
         var reply = api.post(me, "/api/vocabulary/delete", ids(List.of(theirs, mine, 999_999_999L)), 200);

@@ -205,6 +205,6 @@ class CuratedPlaylistApiTest {
         assertThat(playlist("wrong", body, 401).get("code").asString()).isEqualTo("unauthorized");
         playlist(null, body, 401);
         api.send(MockMvcRequestBuilders.post("/api/curator/playlists").contentType(MediaType.APPLICATION_JSON)
-                .content(body), api.signupPro(), 401);
+                .content(body), api.signup(), 401);
     }
 }

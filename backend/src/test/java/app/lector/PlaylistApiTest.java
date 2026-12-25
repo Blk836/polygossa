@@ -47,7 +47,7 @@ class PlaylistApiTest {
     @BeforeEach
     void setUp() throws Exception {
         api = new TestApi(mvc, json);
-        me = api.signupPro();
+        me = api.signup();
     }
 
     static long create(TestApi api, String token, String title, String language) throws Exception {

@@ -43,7 +43,7 @@ class UnknownPathsApiTest {
 
     @Test
     void aMethodThePathDoesNotSupportIsNotAllowed() throws Exception {
-        JsonNode body = api.put(user, "/api/me/export", "{}", 405);
+        JsonNode body = api.put(user, "/api/me", "{}", 405);
         assertThat(body.get("code").asString()).isEqualTo("method_not_allowed");
     }
 

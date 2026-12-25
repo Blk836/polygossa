@@ -35,7 +35,7 @@ class ReadingListeningApiTest {
     void setUp() throws Exception {
         CLOCK.set(Instant.parse("2026-10-01T12:00:00Z"));
         api = new TestApi(mvc, json);
-        token = api.signupPro();
+        token = api.signup();
         text = api.createText(token, "es", CONTENT, false);
     }
 

@@ -168,23 +168,4 @@ test.describe("one known-words number elsewhere", () => {
     await expect(person.page.getByTestId("all-time")).toContainText("2 known words");
     await expect(person.page.getByTestId("all-time")).not.toContainText("base word");
   });
-
-  test("a teacher sees one known-words number for each student and the class", async ({ browser }) => {
-    const student = await learner(browser, "Bee student");
-    const teacher = await learner(browser, "Bee teacher");
-    expect((await teacher.context.request.post("/api/me/plan", { data: { tier: "CLASSROOM" } })).ok()).toBe(true);
-    const cls = await (await teacher.context.request.post("/api/classes", { data: { name: "Abeilles", language: "fr" } })).json();
-    expect((await student.context.request.post("/api/classes/join", { data: { code: cls.joinCode } })).ok()).toBe(true);
-    await knowWords(student, SIX_FORMS_TWO_BASES);
-
-    await teacher.page.goto(`/classes/${cls.id}`);
-    const table = teacher.page.getByRole("table");
-    await expect(table.getByRole("columnheader", { name: "Known" })).toBeVisible();
-    await expect(table.getByRole("columnheader", { name: "Base words" })).toHaveCount(0);
-    const row = table.getByRole("row").filter({ hasText: "Bee student" });
-    await expect(row.getByRole("cell").nth(1)).toHaveText("2");
-    await expect(teacher.page.getByTestId("average-known-words")).toHaveText("2");
-    await expect(teacher.page.getByTestId("average-known-base-words")).toHaveCount(0);
-    await teacher.context.request.delete(`/api/classes/${cls.id}`);
-  });
 });

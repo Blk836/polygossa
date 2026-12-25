@@ -3,7 +3,6 @@ package app.lector.srs;
 import app.lector.common.ApiException;
 import app.lector.text.Text;
 import app.lector.token.Language;
-import app.lector.user.PlanService;
 import app.lector.user.User;
 import app.lector.vocab.VocabularyEntry;
 import app.lector.vocab.VocabularyRepository;
@@ -51,17 +50,14 @@ public class ReviewService {
 
     private final VocabularyRepository vocabulary;
     private final ReviewLogRepository logs;
-    private final PlanService plans;
 
-    public ReviewService(VocabularyRepository vocabulary, ReviewLogRepository logs, PlanService plans) {
+    public ReviewService(VocabularyRepository vocabulary, ReviewLogRepository logs) {
         this.vocabulary = vocabulary;
         this.logs = logs;
-        this.plans = plans;
     }
 
     @Transactional(readOnly = true)
     public List<Card> queue(User user, Language language, int limit, boolean ahead) {
-        plans.require(user, PlanService.Feature.SRS);
         Instant cutoff = ahead ? Instant.now().plus(3650, ChronoUnit.DAYS) : Instant.now();
         var page = PageRequest.of(0, Math.min(Math.max(limit, 1), 200));
         List<Card> cards = new ArrayList<>();
@@ -78,7 +74,6 @@ public class ReviewService {
 
     @Transactional
     public ReviewResult review(User user, String type, Long id, Rating rating, Language statsLanguage) {
-        plans.require(user, PlanService.Feature.SRS);
         if (!"word".equals(type)) {
             throw ApiException.badRequest("Unknown card type: " + type);
         }

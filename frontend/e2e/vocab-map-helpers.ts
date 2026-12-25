@@ -10,19 +10,7 @@ export async function clearWords(page: Page) {
 
 export async function openInFrench(page: Page, path = "/dashboard") {
   await page.goto(path);
-  const me = await (await page.request.get("/api/me")).json();
-  await page.route("**/api/me", (route) => {
-    if (route.request().method() !== "PATCH") return route.continue();
-    const { targetLanguage } = route.request().postDataJSON();
-    return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ...me, targetLanguage }) });
-  });
-  await pickLanguage(page, "Français");
   await expect(map(page).getByTestId("map-overall")).toBeVisible();
-}
-
-export async function pickLanguage(page: Page, native: string) {
-  await page.getByRole("banner").getByRole("button", { name: /Change language/ }).click();
-  await page.getByRole("menu", { name: "Language" }).getByRole("menuitemradio", { name: new RegExp(native) }).click();
 }
 
 export const map = (page: Page) => page.getByTestId("vocab-map");

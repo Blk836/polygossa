@@ -10,10 +10,10 @@ async function stubDue(page: Page, dueWords: number) {
 }
 
 test.describe("top-level tabs", () => {
-  test("the header has just Library, Practice, Progress and Forum", async ({ page }) => {
+  test("the header has just Library, Practice and Progress", async ({ page }) => {
     await page.goto("/library");
-    await expect(topNav(page).getByRole("link")).toHaveText(["Library", /^Practice/, "Progress", "Forum"]);
-    for (const old of ["Explore", "Playlists", "Words", "Review", "Write", "Classes", "Settings"]) {
+    await expect(topNav(page).getByRole("link")).toHaveText(["Library", /^Practice/, "Progress"]);
+    for (const old of ["Explore", "Playlists", "Words", "Review", "Write", "Classes", "Settings", "Forum"]) {
       await expect(topNav(page).getByRole("link", { name: old, exact: true })).toHaveCount(0);
     }
   });
@@ -41,14 +41,6 @@ test.describe("top-level tabs", () => {
     await expect(topNav(page).locator("[aria-current=page]")).toHaveText("Progress");
     await expect(sections(page)).toHaveCount(0);
   });
-
-  for (const path of ["/forum", "/forum/new", "/forum/999999"]) {
-    test(`${path} marks the Forum tab and shows no sub-tabs`, async ({ page }) => {
-      await page.goto(path);
-      await expect(topNav(page).locator("[aria-current=page]")).toHaveText("Forum");
-      await expect(sections(page)).toHaveCount(0);
-    });
-  }
 
   test("importing a text keeps Library marked but shows no sub-tabs", async ({ page }) => {
     await page.goto("/import");
@@ -89,14 +81,13 @@ test.describe("account menu", () => {
   const menuButton = (page: Page) => page.getByRole("button", { name: "Account" });
   const menu = (page: Page) => page.getByRole("menu", { name: "Account" });
 
-  test("holds Settings, Classes and the plan; the plan and the forum are no longer in it", async ({ page }) => {
+  test("holds Settings and Admin, and no plan", async ({ page }) => {
     await page.goto("/library");
-    await expect(page.getByRole("banner").getByText("Classroom", { exact: true })).toHaveCount(0);
     await expect(menu(page)).toHaveCount(0);
     await menuButton(page).click();
     await expect(menuButton(page)).toHaveAttribute("aria-expanded", "true");
-    await expect(menu(page).getByRole("menuitem")).toHaveText(["Settings", "Classes", "Admin"]);
-    await expect(menu(page).getByTestId("account-plan")).toHaveText("Classroom plan");
+    await expect(menu(page).getByRole("menuitem")).toHaveText(["Settings", "Admin"]);
+    await expect(menu(page).getByTestId("account-plan")).toHaveCount(0);
     await expect(menu(page)).toContainText("test@lector.local");
     await expect(menu(page).getByRole("menuitem", { name: "Sign out" })).toHaveCount(0);
   });
@@ -104,8 +95,8 @@ test.describe("account menu", () => {
   test("choosing an item goes there and closes the menu", async ({ page }) => {
     await page.goto("/library");
     await menuButton(page).click();
-    await menu(page).getByRole("menuitem", { name: "Classes" }).click();
-    await page.waitForURL("**/classes");
+    await menu(page).getByRole("menuitem", { name: "Settings" }).click();
+    await page.waitForURL("**/settings");
     await expect(menu(page)).toHaveCount(0);
     await expect(menuButton(page)).toHaveAttribute("aria-current", "page");
   });
@@ -149,7 +140,7 @@ test.describe("due-cards badge", () => {
   test("a failing stats request just hides the badge", async ({ page }) => {
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(e.message));
-    await page.route("**/api/review/stats*", (route) => route.fulfill({ status: 402, json: { code: "upgrade_required", message: "Pro" } }));
+    await page.route("**/api/review/stats*", (route) => route.fulfill({ status: 500, json: { code: "error", message: "Down" } }));
     await page.goto("/library");
     await expect(practice(page)).toHaveAccessibleName("Practice");
     expect(errors).toEqual([]);
@@ -171,11 +162,11 @@ test.describe("due-cards badge", () => {
 test.describe("phones", () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
-  test("the bottom bar has the four tabs, and sub-tabs and the account menu still work", async ({ page }) => {
+  test("the bottom bar has the three tabs, and sub-tabs and the account menu still work", async ({ page }) => {
     await page.goto("/vocabulary");
     const bottom = page.getByRole("navigation", { name: "Main" }).last();
-    await expect(bottom.getByRole("link")).toHaveText(["Library", /^Practice/, "Progress", "Forum"]);
-    await expect(bottom.getByRole("link").locator("svg")).toHaveCount(4);
+    await expect(bottom.getByRole("link")).toHaveText(["Library", /^Practice/, "Progress"]);
+    await expect(bottom.getByRole("link").locator("svg")).toHaveCount(3);
     await expect(bottom.locator("[aria-current=page]")).toHaveText(/^Practice/);
     await expect(sections(page).getByRole("link", { name: "Words" })).toBeVisible();
     await page.getByRole("button", { name: "Account" }).click();

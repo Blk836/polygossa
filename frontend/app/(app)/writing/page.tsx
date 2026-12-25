@@ -5,38 +5,23 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { useMe } from "@/components/me-context";
 import { WritingSkeleton } from "@/components/skeletons/pages";
 import { Bone, RowsBone, SectionLoading } from "@/components/skeletons/parts";
-import { Empty, ErrorNote, PageHeader, UpgradeNote } from "@/components/ui";
+import { ErrorNote, PageHeader } from "@/components/ui";
 import { CorrectionStep } from "@/components/writing/corrections";
 import { GradeView } from "@/components/writing/grade-view";
 import { StrengthenStep } from "@/components/writing/strengthen";
 import { StartPanel, WritingHistory } from "@/components/writing/start-panel";
 import { WritingEditor } from "@/components/writing/writing-editor";
 import { api, errorMessage } from "@/lib/api";
-import { languageName } from "@/lib/languages";
+import { LEARNING_LANGUAGE, languageName } from "@/lib/languages";
 import { unfinished } from "@/lib/writing";
 import type { WritingLadder, WritingPiece } from "@/lib/writing-types";
 
 export default function WritingPage() {
-  const { me, isPro } = useMe();
-  if (!isPro) {
-    return (
-      <div className="mx-auto max-w-3xl">
-        <PageHeader title="Writing" />
-        <UpgradeNote message="Writing practice with AI corrections is part of Pro." />
-      </div>
-    );
-  }
-  if (!me.targetLanguage) {
-    return (
-      <div className="mx-auto max-w-3xl">
-        <PageHeader title="Writing" />
-        <Empty title="Choose a language first" prop="pencil">Pick the language you&apos;re learning in the top bar.</Empty>
-      </div>
-    );
-  }
+  const { me } = useMe();
+  const language = me.targetLanguage ?? LEARNING_LANGUAGE;
   return (
     <Suspense fallback={<WritingSkeleton />}>
-      <Writing key={me.targetLanguage} language={me.targetLanguage} />
+      <Writing key={language} language={language} />
     </Suspense>
   );
 }

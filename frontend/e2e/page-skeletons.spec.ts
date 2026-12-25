@@ -80,18 +80,9 @@ const DESTINATIONS: Destination[] = [
     parts: ["picker", "streak", "goal", "milestone", "wide"],
   },
   {
-    page: "Forum", title: "Forum", path: "/forum", from: "/community", open: (p) => tab(p, "Forum").click(),
-    parts: ["actions", "tabs", "rows"],
-    section: { part: "tabs", real: (p) => p.getByRole("navigation", { name: "Forum categories" }) },
-  },
-  {
     page: "Playlists", title: "Playlists", path: "/playlists", from: "/library",
     open: (p) => p.getByRole("main").getByRole("link", { name: "Playlists", exact: true }).click(),
     parts: ["cards"],
-  },
-  {
-    page: "Classes", title: "Classes", path: "/classes", from: "/community", open: (p) => openAccountItem(p, "Classes"),
-    parts: ["forms", "rows"],
   },
   {
     page: "Import", title: "Import", path: "/import", from: "/library",
@@ -231,7 +222,6 @@ const IN_PAGE: { page: string; path: string; api: RegExp; part: string }[] = [
   { page: "Progress", path: "/dashboard", api: /^\/api\/dashboard$/, part: "streak" },
   { page: "Explore", path: "/community", api: /^\/api\/library\/shelves$/, part: "shelf" },
   { page: "My library", path: "/library", api: /^\/api\/texts$/, part: "cards" },
-  { page: "Forum", path: "/forum", api: /^\/api\/forum\/threads$/, part: "rows" },
   { page: "Words", path: "/vocabulary", api: /^\/api\/vocabulary$/, part: "rows" },
   { page: "Review", path: "/review", api: /^\/api\/review\/queue$/, part: "flashcard" },
 ];

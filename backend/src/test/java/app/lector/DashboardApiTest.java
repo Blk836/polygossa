@@ -62,6 +62,6 @@ class DashboardApiTest {
         assertThat(d.get("growth").get(0).get("known").get(6).get("value").asLong()).isEqualTo(1);
         assertThat(d.get("readingMinutesByDay")).hasSize(30);
         assertThat(d.get("readingMinutesByDay").get(29).get("value").asLong()).as("3 seconds rounds to 0 minutes").isZero();
-        assertThat(d.get("review").isNull()).as("free users get no review stats").isTrue();
+        assertThat(d.get("review").isNull()).as("everyone gets review stats").isFalse();
     }
 }

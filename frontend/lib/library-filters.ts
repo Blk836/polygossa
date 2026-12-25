@@ -63,7 +63,6 @@ export function shownItems<T extends { mine: boolean; category: Category }>(item
   );
 }
 
-export function librarySubtitle(used: number, limit: number | null, language: string): string {
-  if (limit !== null) return `${used} of ${limit} imported texts and videos on the free plan (all languages). Saved items don't count.`;
+export function librarySubtitle(language: string): string {
   return language ? `${languageName(language)} texts and videos you imported or saved` : "Texts and videos you imported or saved";
 }

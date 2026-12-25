@@ -21,7 +21,7 @@ import org.springframework.web.client.RestClient;
 class TidyLinesTest {
 
     private static final TokenizationService TOKENIZER = new TokenizationService(
-            new AppProperties(null, new AppProperties.Tokenizer("", null), null, null, null, List.of(), false, false),
+            new AppProperties(null, new AppProperties.Tokenizer("", null), null, null, List.of(), false, false),
             RestClient.builder());
 
     private static final Function<String, List<Token>> EN = text -> TOKENIZER.tokenize(Language.EN, text);

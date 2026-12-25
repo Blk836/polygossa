@@ -7,7 +7,7 @@ import { Flashcard, GoalBar } from "@/components/review/review-parts";
 import { useReviewSession } from "@/components/review/use-review-session";
 import { FlashcardBone, GoalBarBone } from "@/components/skeletons/pages";
 import { SectionLoading } from "@/components/skeletons/parts";
-import { Button, Empty, FailureNote, PageHeader, UpgradeNote } from "@/components/ui";
+import { Button, Empty, FailureNote, PageHeader } from "@/components/ui";
 import { languageName } from "@/lib/languages";
 import { HOME } from "@/lib/nav";
 
@@ -77,13 +77,7 @@ function ReviewedInAnki() {
 }
 
 export default function ReviewPage() {
-  const { me, isPro } = useMe();
+  const { me } = useMe();
   if (me.reviewInAnki) return <ReviewedInAnki />;
-  if (isPro) return <ReviewSession />;
-  return (
-    <div>
-      <PageHeader title="Review" />
-      <UpgradeNote message="Spaced-repetition review is part of Pro. Your saved words are kept either way — upgrade any time to start reviewing them." />
-    </div>
-  );
+  return <ReviewSession />;
 }

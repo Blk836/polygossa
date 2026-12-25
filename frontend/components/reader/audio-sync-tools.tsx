@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ApiError, api, errorMessage } from "@/lib/api";
 import type { TextDetail, Token, WordTiming } from "@/lib/types";
-import { Button, ErrorNote, UpgradeNote, inputClass } from "../ui";
+import { Button, ErrorNote, inputClass } from "../ui";
 import { firstWordOfSentence } from "./audio-sync";
 
 type Audio = TextDetail["audio"];
@@ -19,7 +19,6 @@ interface Props {
   textId: number;
   audio: Audio;
   tokens: Token[];
-  isPro: boolean;
   player: PlayerControls;
   onJumpToToken: (tokenIndex: number) => void;
   onAudioChanged: (audio: Audio) => void;
@@ -132,7 +131,7 @@ function SyncActions({ hasCues, busy, tapSync, onAutoSync, onSaveTaps, onRemove 
   );
 }
 
-export function AudioSyncTools({ textId, audio, tokens, isPro, player, onJumpToToken, onAudioChanged }: Props) {
+export function AudioSyncTools({ textId, audio, tokens, player, onJumpToToken, onAudioChanged }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ApiError | string | null>(null);
   const tapSync = useTapSync(tokens, player, onJumpToToken);
@@ -171,9 +170,7 @@ export function AudioSyncTools({ textId, audio, tokens, isPro, player, onJumpToT
     onAudioChanged(null);
   }
 
-  if (!isPro) return <div className="mt-3 border-t border-line pt-3"><UpgradeNote message="Audio sync is a Pro feature." /></div>;
   const { marks } = tapSync;
-  const upgrade = error instanceof ApiError && error.upgradeRequired;
   return (
     <div className="mt-3 space-y-3 border-t border-line pt-3 pb-1 text-sm">
       <AttachAudio textId={textId} hasAudio={!!audio} busy={busy} run={run} onAudioChanged={onAudioChanged} />
@@ -181,7 +178,7 @@ export function AudioSyncTools({ textId, audio, tokens, isPro, player, onJumpToT
         <SyncActions hasCues={audio.hasCues} busy={busy} tapSync={tapSync} onAutoSync={autoSync} onSaveTaps={finishTapSync} onRemove={removeAudio} />
       )}
       {marks !== null && <p className="text-xs text-muted">Tap “Next sentence” (or Space) the moment each highlighted sentence begins.</p>}
-      {upgrade ? <UpgradeNote message={error.message} /> : <ErrorNote message={error instanceof ApiError ? error.message : error} />}
+      <ErrorNote message={error instanceof ApiError ? error.message : error} />
     </div>
   );
 }

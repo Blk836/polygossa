@@ -3,22 +3,16 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useMe } from "@/components/me-context";
-import { ErrorNote, PageHeader, UpgradeNote } from "@/components/ui";
+import { ErrorNote, PageHeader } from "@/components/ui";
 import { TopicMap, TopicMapSkeleton } from "@/components/writing/topic-map";
 import { api, errorMessage } from "@/lib/api";
+import { LEARNING_LANGUAGE } from "@/lib/languages";
 import type { WritingTopicMap } from "@/lib/writing-types";
 
 export default function TopicsPage() {
-  const { me, isPro } = useMe();
-  if (!isPro || !me.targetLanguage) {
-    return (
-      <div className="mx-auto max-w-3xl">
-        <PageHeader title="All topics" />
-        <UpgradeNote message="Writing practice with AI corrections is part of Pro." />
-      </div>
-    );
-  }
-  return <Topics key={me.targetLanguage} language={me.targetLanguage} />;
+  const { me } = useMe();
+  const language = me.targetLanguage ?? LEARNING_LANGUAGE;
+  return <Topics key={language} language={language} />;
 }
 
 function Topics({ language }: { language: string }) {

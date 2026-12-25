@@ -26,7 +26,7 @@ class ReviewInAnkiApiTest {
     @BeforeEach
     void setUp() throws Exception {
         api = new TestApi(mvc, json);
-        token = api.signupPro();
+        token = api.signup();
     }
 
     @Test

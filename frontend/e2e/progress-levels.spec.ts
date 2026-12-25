@@ -113,25 +113,6 @@ test("a new learner sees no levels and no overall", async ({ page }) => {
   await expect(card(page).getByTestId("overall-level")).toHaveCount(0);
 });
 
-test("levels follow the language picked in the top bar", async ({ page }) => {
-  const { me, language } = await shownLanguage(page);
-  const other = language === "fr" ? { code: "de", native: "Deutsch" } : { code: "fr", native: "Français" };
-  const asked = await serveLevels(page, FULL, { [other.code]: { ...PARTIAL, reading: { level: "C1", confidence: "high", evidence: 10 } } });
-  await page.route("**/api/me", (route) =>
-    route.request().method() === "PATCH"
-      ? route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ...me, targetLanguage: other.code }) })
-      : route.continue());
-  await page.goto("/dashboard");
-  await expect(skill(page, "Reading").getByTestId("skill-level")).toHaveText("B1");
-
-  await page.getByRole("button", { name: /Change language/ }).click();
-  await page.getByRole("menuitemradio", { name: new RegExp(other.native) }).click();
-  await expect(skill(page, "Reading").getByTestId("skill-level")).toHaveText("C1");
-  expect(asked[0]).toBe(language);
-  expect(asked.at(-1)).toBe(other.code);
-  await expect(page).toHaveURL(/\/dashboard$/);
-});
-
 test("a failure to load levels is shown in the card", async ({ page }) => {
   await shownLanguage(page);
   await page.route("**/api/levels?**", (route) =>

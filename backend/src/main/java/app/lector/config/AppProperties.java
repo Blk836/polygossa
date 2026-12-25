@@ -11,7 +11,6 @@ public record AppProperties(
         @DefaultValue Tokenizer tokenizer,
         @DefaultValue Storage storage,
         @DefaultValue OpenAi openai,
-        @DefaultValue Billing billing,
         @DefaultValue("http://localhost:3000") List<String> corsOrigins,
         @DefaultValue("true") boolean seedSamples,
         @DefaultValue("false") boolean devAutoLogin) {
@@ -20,9 +19,7 @@ public record AppProperties(
 
     public record Tokenizer(@DefaultValue("") String url, @DefaultValue("5s") Duration timeout) {}
 
-    public record Storage(@DefaultValue("./data/uploads") String dir, @DefaultValue("50MB") String maxAudioSize,
-                          @DefaultValue("") String s3Bucket, @DefaultValue("eu-west-1") String s3Region,
-                          @DefaultValue("") String s3Endpoint) {}
+    public record Storage(@DefaultValue("./data/uploads") String dir, @DefaultValue("50MB") String maxAudioSize) {}
 
     public record OpenAi(
             @DefaultValue("") String apiKey,
@@ -33,7 +30,7 @@ public record AppProperties(
             @DefaultValue("text-embedding-3-small") String embeddingModel,
             @DefaultValue("15s") Duration meaningTimeout,
             @DefaultValue("gpt-4.1-mini") String meaningModel,
-            @DefaultValue("500000") long systemDailyTokens,
+            @DefaultValue("2000000") long systemDailyTokens,
             @DefaultValue("gpt-4.1") String notWordsModel,
             @DefaultValue("gpt-4.1") String writingModel) {
 
@@ -41,9 +38,4 @@ public record AppProperties(
             return apiKey != null && !apiKey.isBlank();
         }
     }
-
-    public record Billing(
-            @DefaultValue("true") boolean enforceLimits,
-            @DefaultValue("5") int freeTextLimit,
-            @DefaultValue("500") int freeWordLimit) {}
 }

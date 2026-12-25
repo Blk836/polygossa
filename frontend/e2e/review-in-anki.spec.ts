@@ -21,10 +21,9 @@ async function stubDue(page: Page, dueWords: number) {
   );
 }
 
-async function person(browser: Browser, tier: "FREE" | "PRO" = "PRO", reviewInAnki = false): Promise<Person> {
-  const p = await signUp(browser, `${tier} Anki learner`, TALL);
+async function person(browser: Browser, reviewInAnki = false): Promise<Person> {
+  const p = await signUp(browser, "Anki learner", TALL);
   people.push(p);
-  if (tier === "PRO") expect((await p.context.request.post("/api/me/plan", { data: { tier } })).ok()).toBe(true);
   if (reviewInAnki) expect((await p.context.request.patch("/api/me", { data: { reviewInAnki } })).ok()).toBe(true);
   return p;
 }
@@ -62,7 +61,7 @@ test("turning it on hides Review, the due count and the reviews goal, and it is 
 });
 
 test("opening /review shows no flashcards, only the way back to the setting", async ({ browser }) => {
-  const { page } = await person(browser, "PRO", true);
+  const { page } = await person(browser, true);
   await page.goto("/review");
   await expect(page.locator("[data-tour=review-goal]")).toHaveCount(0);
   await expect(page.locator("[data-tour=review-card]")).toHaveCount(0);
@@ -72,7 +71,7 @@ test("opening /review shows no flashcards, only the way back to the setting", as
 });
 
 test("turning it off brings Review and the reviews goal back", async ({ browser }) => {
-  const { page } = await person(browser, "PRO", true);
+  const { page } = await person(browser, true);
   await stubDue(page, 2);
   await page.goto("/settings/anki");
   await theSwitch(page).uncheck();
@@ -83,7 +82,7 @@ test("turning it off brings Review and the reviews goal back", async ({ browser 
 });
 
 test("finishing a lesson offers See your words, not Review", async ({ browser }) => {
-  const { page } = await person(browser, "PRO", true);
+  const { page } = await person(browser, true);
   const created = await createText(page);
   await openReader(page, `/read/${created.id}?page=4`);
   await page.getByRole("button", { name: "Finish lesson" }).click();
@@ -103,12 +102,4 @@ test("when saving fails, the switch goes back off and Review stays", async ({ br
   await expect(page.getByRole("region", { name: "Review in Anki" }).getByRole("alert")).toBeVisible();
   await expect(theSwitch(page)).not.toBeChecked();
   await expect(practice(page)).toHaveAttribute("href", "/review");
-});
-
-test("on the free plan the switch is there and hides Review too", async ({ browser }) => {
-  const { page } = await person(browser, "FREE");
-  await page.goto("/settings/anki");
-  await theSwitch(page).check();
-  await practice(page).click();
-  await expect(sections(page)).toHaveText(["Words", "Write"]);
 });

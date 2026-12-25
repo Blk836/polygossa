@@ -6,7 +6,6 @@ import {
   label,
   map,
   openInFrench,
-  pickLanguage,
   province,
   restingZoom,
   save,
@@ -22,12 +21,6 @@ cleanUpAfterEach();
 interface ApiMap {
   regions: { id: string; areas: { id: string; words: { band: string }[] }[] }[];
 }
-
-test("without a target language the map asks me to pick one", async ({ page }) => {
-  await page.goto("/dashboard");
-  await expect(map(page)).toContainText("Pick the language you're learning");
-  await expect(world(page)).toHaveCount(0);
-});
 
 test("the map is one continent above the period comparison, with a country per region and a tile per word", async ({ page }) => {
   await openInFrench(page);
@@ -77,7 +70,6 @@ test("tapping glides into a country and a province, and the breadcrumb, Back and
   expect(new URL(page.url()).searchParams.get("map")).toBe("food/fruit-veg");
 
   await page.reload();
-  await pickLanguage(page, "Français");
   await expect(wordTile(page, "pomme")).toBeVisible();
 
   await page.goBack();
@@ -116,7 +108,6 @@ test("an ignored word shows as ignored and leaves its province's total", async (
   const total = Number((await count.textContent())!.split(" / ")[1]);
   await save(page, "je", "ignored");
   await page.reload();
-  await pickLanguage(page, "Français");
   await expect(count).toHaveText(new RegExp(`/ ${total - 1}$`));
   await province(page, "Pronouns").click();
   await expect(wordTile(page, "je")).toHaveAttribute("data-status", "ignored");
@@ -147,16 +138,16 @@ test("I start learning a word from the map, then mark one known, and the tiles c
   await expect(label(page, "area-label", "fruit-veg").getByTestId("tile-learning")).toHaveText("1 learning");
 });
 
-test("the free plan's limit stops Start learning with the reader's upgrade message", async ({ page }) => {
+test("a failed save on Start learning says why and leaves the word new", async ({ page }) => {
   await page.route("**/api/vocabulary", (route) => {
     if (route.request().method() !== "POST") return route.continue();
-    return route.fulfill({ status: 402, contentType: "application/json",
-      body: JSON.stringify({ code: "upgrade_required", message: "You've reached the free plan's 20 saved words." }) });
+    return route.fulfill({ status: 500, contentType: "application/json",
+      body: JSON.stringify({ code: "error", message: "Saving is down." }) });
   });
   await openInFrench(page, "/dashboard?map=food/fruit-veg");
   await wordTile(page, "banane").click();
   await map(page).getByRole("button", { name: "Start learning" }).click();
-  await expect(map(page)).toContainText("You've reached the free plan's 20 saved words.");
+  await expect(map(page)).toContainText("Saving is down.");
   await expect(wordTile(page, "banane")).toHaveAttribute("data-status", "new");
 });
 
@@ -210,7 +201,6 @@ test("the band switch changes what counts and how tiles are coloured, and is rem
   expect(await tileCount(page, "later")).toBe(0);
 
   await page.reload();
-  await pickLanguage(page, "Français");
   await expect(bandButton(page, "C1")).toHaveAttribute("aria-pressed", "true");
 });
 
@@ -282,13 +272,6 @@ test("at A1 a province shows only its A1 words, and provinces with none are left
   await expect(wordTile(page, "miroir")).toHaveAttribute("aria-label", "miroir: known");
   await map(page).getByTestId("map-breadcrumb").getByText("Home").click();
   await expect(province(page, "Household chores")).toHaveAttribute("aria-label", /^Household chores: \d+ of 8 known$/);
-});
-
-test("a language without a list says the map is coming soon", async ({ page }) => {
-  await openInFrench(page);
-  await pickLanguage(page, "Español");
-  await expect(map(page)).toContainText("The vocabulary map is coming soon for Spanish.");
-  await expect(page.getByRole("region", { name: "Skill levels" })).toBeVisible();
 });
 
 test("Beyond the core is the uncharted sea, and opens my known words", async ({ page }) => {

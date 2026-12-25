@@ -78,7 +78,7 @@ class EnumColumnsMigratedTest {
     @Test
     void theEntitiesStoreEnumsAsText() {
         assertThat(enumColumns()).extracting(c -> c.table() + "." + c.column())
-                .contains("texts.language", "texts.category", "users.tier", "users.native_language");
+                .contains("texts.language", "texts.category", "users.target_language", "users.native_language");
     }
 
     @Test

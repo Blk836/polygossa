@@ -2,11 +2,25 @@ import { expect, test, type Page, type Route } from "@playwright/test";
 
 type Json = Record<string, unknown>;
 
+const made: number[] = [];
+
+test.afterEach(async ({ page }) => {
+  for (const id of made.splice(0)) await page.request.delete(`/api/texts/${id}`);
+});
+
 async function realCards(page: Page, count: number): Promise<Json[]> {
   await page.goto("/library");
-  const res = await page.request.get(`/api/library?size=${count}`);
-  const items = (await res.json()).items as Json[];
-  expect(items.length, "the dev database needs some public content").toBeGreaterThanOrEqual(count);
+  const tag = `Reco ${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  for (let i = 0; i < count; i++) {
+    const res = await page.request.post("/api/texts", {
+      data: { title: `${tag} ${i}`, language: "fr", content: "Le chat mange du pain.", isPublic: true },
+    });
+    expect(res.ok(), await res.text()).toBe(true);
+    made.push(((await res.json()) as { id: number }).id);
+  }
+  const res = await page.request.get(`/api/library?size=100&q=${encodeURIComponent(tag)}`);
+  const items = ((await res.json()).items as Json[]).filter((t) => made.includes(t.id as number));
+  expect(items.length).toBe(count);
   return items;
 }
 

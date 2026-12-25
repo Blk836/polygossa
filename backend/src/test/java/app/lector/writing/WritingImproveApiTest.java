@@ -343,7 +343,7 @@ class WritingImproveApiTest extends WritingApiBase {
     @Test
     void otherPeoplesPiecesCantBeImproved() throws Exception {
         long id = missed();
-        user = api.signupPro();
+        user = api.signup();
         suggest(id, null, 404);
         revise(id, words(61), 404);
         draftRevision(id, "x", 404);

@@ -5,8 +5,7 @@ import { usePathname } from "next/navigation";
 import type { ComponentType, SVGProps } from "react";
 import { AccountMenu } from "./account-menu";
 import { HeaderStats } from "./header-stats";
-import { BookIcon, CardsIcon, ChartIcon, ChatIcon } from "./icons";
-import { LanguageSwitcher } from "./language-switcher";
+import { BookIcon, CardsIcon, ChartIcon } from "./icons";
 import { useMe } from "./me-context";
 import { useRestartOnSamePage } from "./page-restart";
 import { useDueCount, useHeaderStats } from "./nav-data";
@@ -30,7 +29,6 @@ const ICONS: Record<NavGroup["key"], ComponentType<SVGProps<SVGSVGElement>>> = {
   library: BookIcon,
   practice: CardsIcon,
   progress: ChartIcon,
-  forum: ChatIcon,
 };
 
 function TabLabel({ group, due }: { group: NavGroup; due: number | null }) {
@@ -83,10 +81,10 @@ function SectionTabs({ pathname, groups }: { pathname: string; groups: NavGroup[
 
 export function AppNav() {
   const pathname = usePathname();
-  const { me, isPro } = useMe();
+  const { me } = useMe();
   const language = me.targetLanguage ?? "";
   const groups = navGroups(!me.reviewInAnki);
-  const due = useDueCount(language, pathname, me, isPro && !me.reviewInAnki);
+  const due = useDueCount(language, pathname, me, !me.reviewInAnki);
   const stats = useHeaderStats(language, pathname, me);
   const active = activeGroup(pathname)?.key;
   const restartOn = useRestartOnSamePage();
@@ -114,7 +112,6 @@ export function AppNav() {
           </nav>
           <div className="ml-auto flex items-center gap-1.5 sm:gap-2 md:ml-0">
             {stats && <HeaderStats key={stats.language} stats={stats} language={stats.language} />}
-            <LanguageSwitcher />
             <AccountMenu />
           </div>
         </div>

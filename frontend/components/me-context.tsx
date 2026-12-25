@@ -6,7 +6,6 @@ import type { Me } from "@/lib/types";
 
 interface MeContextValue {
   me: Me;
-  isPro: boolean;
   refresh: () => Promise<void>;
   setMe: (me: Me) => void;
 }
@@ -17,7 +16,7 @@ export function MeProvider({ initial, children }: { initial: Me; children: React
   const [me, setMe] = useState(initial);
   const refresh = useCallback(async () => setMe(await api<Me>("me")), []);
   return (
-    <MeContext.Provider value={{ me, isPro: me.plan.effectiveTier !== "FREE", refresh, setMe }}>
+    <MeContext.Provider value={{ me, refresh, setMe }}>
       {children}
     </MeContext.Provider>
   );

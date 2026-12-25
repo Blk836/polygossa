@@ -52,12 +52,12 @@ class RecommendationMetricsApiTest {
     void metricsPerShelfAndKnownWordGrowthByExploreUse() throws Exception {
         TestApi api = new TestApi(mvc, json);
         RecommendFixture fx = new RecommendFixture(api);
-        String author = api.signupPro();
+        String author = api.signup();
         List<Long> texts = new ArrayList<>();
         for (int i = 0; i < 6; i++) {
             texts.add(fx.publicText(author, "T" + i, "food"));
         }
-        String reader = api.signupPro();
+        String reader = api.signup();
         for (int i = 0; i < 4; i++) {
             log(api, reader, "impression", "for-you", texts.get(i));
         }
@@ -87,7 +87,7 @@ class RecommendationMetricsApiTest {
         assertThat(metrics.get("growth").get("light").isNull()).isTrue();
 
         for (int u = 0; u < 10; u++) {
-            String user = api.signupPro();
+            String user = api.signup();
             boolean heavy = u < 5;
             long session = api.post(user, "/api/sessions", "{\"textId\":" + texts.get(0) + "}", 201).get("id").asLong();
             api.post(user, "/api/sessions/" + session + "/heartbeat", "{\"seconds\":5}", 200);

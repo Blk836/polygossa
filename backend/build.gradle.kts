@@ -25,18 +25,10 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     implementation("org.springframework.boot:spring-boot-starter-validation")
     implementation("org.springframework.boot:spring-boot-starter-cache")
-    implementation("org.springframework.boot:spring-boot-starter-data-redis")
     implementation("org.springframework.boot:spring-boot-starter-actuator")
     implementation("org.springframework.boot:spring-boot-starter-restclient")
     implementation("org.springframework.boot:spring-boot-starter-flyway")
     runtimeOnly("org.flywaydb:flyway-database-postgresql")
-    implementation(platform("software.amazon.awssdk:bom:2.55.12"))
-    implementation("software.amazon.awssdk:s3") {
-        exclude(group = "software.amazon.awssdk", module = "netty-nio-client")
-    }
-
-    implementation("com.stripe:stripe-java:34.0.0")
-
     implementation("io.jsonwebtoken:jjwt-api:0.13.0")
     runtimeOnly("io.jsonwebtoken:jjwt-impl:0.13.0")
     runtimeOnly("io.jsonwebtoken:jjwt-jackson:0.13.0")
@@ -64,7 +56,7 @@ val testShard = (findProperty("test.shard") as String?)?.let { setting ->
 }
 
 tasks.test {
-    useJUnitPlatform { excludeTags("live") }
+    useJUnitPlatform()
     maxParallelForks = (findProperty("test.forks") as String?)?.toInt()
         ?: (Runtime.getRuntime().availableProcessors() - 2).coerceIn(1, 4)
     jvmArgs("-XX:TieredStopAtLevel=1", "-XX:+UseSerialGC")
@@ -74,21 +66,6 @@ tasks.test {
                 file.relativePath.pathString.substringBefore('$').removeSuffix(".class").hashCode(), count) != index
         }
     }
-}
-
-val liveTest by tasks.registering(Test::class) {
-    description = "Checks the real external services (needs AWS credentials); never part of the ordinary suites."
-    group = "verification"
-    testClassesDirs = sourceSets.test.get().output.classesDirs
-    classpath = sourceSets.test.get().runtimeClasspath
-    useJUnitPlatform { includeTags("live") }
-    outputs.upToDateWhen { false }
-}
-
-tasks.named<org.springframework.boot.gradle.tasks.run.BootRun>("bootRun") {
-    environment("COGNITO_ISSUER", System.getenv("COGNITO_ISSUER")
-        ?: "https://cognito-idp.eu-west-1.amazonaws.com/eu-west-1_MY7u80TAo")
-    environment("COGNITO_CLIENT_ID", System.getenv("COGNITO_CLIENT_ID") ?: "5d0r0dpumsq3nihfq59piv9kd5")
 }
 
 tasks.named<org.springframework.boot.gradle.tasks.run.BootRun>("bootTestRun") {

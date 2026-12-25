@@ -14,7 +14,6 @@ interface Props {
   visible: boolean;
   textId: number;
   language: LanguageCode;
-  isPro: boolean;
   unseen: number;
   learning: number;
   finished: number | null;
@@ -37,7 +36,7 @@ export function FinishPrompt({ unseen, finishing, onFinish, ...rest }: { unseen:
   );
 }
 
-export function FinishPanel({ visible, textId, language, isPro, unseen, learning, finished, finishing, onFinish, playlist }: Props) {
+export function FinishPanel({ visible, textId, language, unseen, learning, finished, finishing, onFinish, playlist }: Props) {
   const { me } = useMe();
   if (!visible) return null;
   if (finished === null) return <FinishPrompt data-finish="prompt" data-tour="reader-next" unseen={unseen} finishing={finishing} onFinish={onFinish} />;
@@ -54,13 +53,13 @@ export function FinishPanel({ visible, textId, language, isPro, unseen, learning
               Next in playlist: {playlist.next.title}
             </Link>
           )}
-          {isPro && !me.reviewInAnki
+          {!me.reviewInAnki
             ? <Link href="/review" className="rounded-lg bg-accent px-3 py-1.5 text-sm text-accent-ink">Review your words</Link>
             : <Link href="/vocabulary" className="rounded-lg bg-accent px-3 py-1.5 text-sm text-accent-ink">See your words</Link>}
           <Link href="/library" className="rounded-lg border border-line bg-card px-3 py-1.5 text-sm">Back to library</Link>
         </div>
       </div>
-      <WritingTutor textId={textId} language={language} isPro={isPro} />
+      <WritingTutor textId={textId} language={language} />
     </div>
   );
 }

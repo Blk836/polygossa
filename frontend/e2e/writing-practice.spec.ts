@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import type { WritingPiece } from "../lib/writing-types";
 import {
-  MISTAKES, correcting, finished, proLearner, results, startFree, startPiece, startTopic, submitButton, writingBox,
+  MISTAKES, correcting, finished, writingLearner, results, startFree, startPiece, startTopic, submitButton, writingBox,
 } from "./writing-helpers";
 import { fixBox, openMistake } from "./writing-inline-helpers";
 
@@ -25,7 +25,7 @@ async function routeFixes(page: Page, reply: (body: { rewrites: { index: number;
 
 test.describe("writing practice", () => {
   test("Writing offers free writing and today's topic, with no clock and no level picker", async ({ browser }) => {
-    const { context, page } = await proLearner(browser);
+    const { context, page } = await writingLearner(browser);
     await page.goto("/writing");
     await expect(page.getByRole("heading", { name: "Free writing" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Today's topic" })).toBeVisible();
@@ -41,7 +41,7 @@ test.describe("writing practice", () => {
   });
 
   test("a topic shows its situation, and Submit waits for the level's minimum", async ({ browser }) => {
-    const { context, page } = await proLearner(browser);
+    const { context, page } = await writingLearner(browser);
     await page.goto("/writing");
     await startTopic(page).click();
     await expect(writingBox(page)).toBeVisible();
@@ -57,7 +57,7 @@ test.describe("writing practice", () => {
   });
 
   test("a draft is saved as you type and comes back after a reload", async ({ browser }) => {
-    const { context, page } = await proLearner(browser);
+    const { context, page } = await writingLearner(browser);
     await page.goto("/writing");
     await startFree(page).click();
     const saved = page.waitForResponse((r) => r.url().includes("/draft") && r.request().method() === "PUT");
@@ -71,7 +71,7 @@ test.describe("writing practice", () => {
   });
 
   test("pasting is turned off in the writing box", async ({ browser }) => {
-    const { context, page } = await proLearner(browser);
+    const { context, page } = await writingLearner(browser);
     await page.goto("/writing");
     await startFree(page).click();
     const blocked = await writingBox(page).evaluate((el) => {
@@ -85,7 +85,7 @@ test.describe("writing practice", () => {
   });
 
   test("after grading, every mistake waits for a rewrite with the answers hidden", async ({ browser }) => {
-    const { context, page } = await proLearner(browser);
+    const { context, page } = await writingLearner(browser);
     const piece = await startPiece(page, "free");
     const content = "Tengo la perro y yo soy ido al parque.";
     await page.route("**/api/writing/tests/*/submit", (route) => route.fulfill({ json: correcting(piece, content) }));
@@ -111,7 +111,7 @@ test.describe("writing practice", () => {
   });
 
   test("Check fixes a right rewrite and says Not quite to a wrong one", async ({ browser }) => {
-    const { context, page } = await proLearner(browser);
+    const { context, page } = await writingLearner(browser);
     const piece = await startPiece(page, "free");
     const content = "Tengo la perro y yo soy ido.";
     await routeHistory(page, [correcting(piece, content)]);
@@ -136,7 +136,7 @@ test.describe("writing practice", () => {
   });
 
   test("after three wrong tries the answer is shown and must still be typed", async ({ browser }) => {
-    const { context, page } = await proLearner(browser);
+    const { context, page } = await writingLearner(browser);
     const piece = await startPiece(page, "free");
     await routeHistory(page, [correcting(piece, "Tengo la perro y yo soy ido.", [
       { fixed: true, attempts: 0, rewrite: "el perro" },
@@ -156,7 +156,7 @@ test.describe("writing practice", () => {
   });
 
   test("fixing the last mistake shows the corrected text", async ({ browser }) => {
-    const { context, page } = await proLearner(browser);
+    const { context, page } = await writingLearner(browser);
     const piece = await startPiece(page, "free");
     const content = "Tengo la perro y yo soy ido.";
     await routeHistory(page, [correcting(piece, content, [{ fixed: true, attempts: 0, rewrite: "el perro" }, { fixed: false, attempts: 0 }])]);
@@ -173,7 +173,7 @@ test.describe("writing practice", () => {
   });
 
   test("a failed check keeps the rewrites and shows the error", async ({ browser }) => {
-    const { context, page } = await proLearner(browser);
+    const { context, page } = await writingLearner(browser);
     const piece = await startPiece(page, "free");
     const content = "Tengo la perro y yo soy ido.";
     await routeHistory(page, [correcting(piece, content)]);
@@ -193,7 +193,7 @@ test.describe("writing practice", () => {
   });
 
   test("pending corrections reopen on arrival instead of the start page", async ({ browser }) => {
-    const { context, page } = await proLearner(browser);
+    const { context, page } = await writingLearner(browser);
     const piece = await startPiece(page, "free");
     await routeHistory(page, [correcting(piece, "Tengo la perro y yo soy ido.")]);
     await page.goto("/writing");
@@ -204,7 +204,7 @@ test.describe("writing practice", () => {
   });
 
   test("history labels free pieces, topics and old timed tests", async ({ browser }) => {
-    const { context, page } = await proLearner(browser);
+    const { context, page } = await writingLearner(browser);
     const free = await startPiece(page, "free");
     const topic = await startPiece(page, "topic");
     const old: WritingPiece = { ...topic, id: topic.id + 1000, kind: "test", level: "B1", status: "expired", prompt: "An old situation" };
@@ -219,7 +219,7 @@ test.describe("writing practice", () => {
   });
 
   test("an ungraded piece doesn't block writing another", async ({ browser }) => {
-    const { context, page } = await proLearner(browser);
+    const { context, page } = await writingLearner(browser);
     await page.goto("/writing");
     await startFree(page).click();
     await writingBox(page).fill("Hoy he comido paella con mis amigos.");

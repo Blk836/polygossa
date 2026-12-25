@@ -55,8 +55,8 @@ describe("importCounts", () => {
     expect(importCounts(job())).toBe("254 found · 250 added · 3 updated · 1 unchanged");
   });
 
-  it("mentions words over the plan limit only when there are some", () => {
-    expect(importCounts(job({ overLimit: 20 }))).toBe("254 found · 250 added · 3 updated · 1 unchanged · 20 over the Free plan's limit");
+  it("mentions words over the old limit only when there are some", () => {
+    expect(importCounts(job({ overLimit: 20 }))).toBe("254 found · 250 added · 3 updated · 1 unchanged · 20 over the old saved-word limit");
   });
 
   it("shows words found so far while running", () => {

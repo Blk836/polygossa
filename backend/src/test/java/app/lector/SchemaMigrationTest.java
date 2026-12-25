@@ -94,28 +94,6 @@ class SchemaMigrationTest {
     }
 
     @Test
-    void aDatabaseHibernateBuiltIsAdoptedAtV1WithoutChanges() throws IOException {
-        String db = TestDatabases.newDatabase("adopted");
-        try (ConfigurableApplicationContext app = boot(db, "spring.flyway.enabled=false",
-                "spring.jpa.hibernate.ddl-auto=update", "app.seed-samples=true")) {
-            assertThat(app).isNotNull();
-        }
-        List<String> before = columns(db);
-        Integer texts = jdbc(db).queryForObject("select count(*) from texts", Integer.class);
-        assertThat(texts).isPositive();
-
-        try (ConfigurableApplicationContext app = boot(db)) {
-            assertThat(app).isNotNull();
-        }
-
-        List<String> later = appMigrations().subList(1, appMigrations().size());
-        assertThat(history(db)).first().isEqualTo("1 BASELINE");
-        assertThat(history(db).subList(1, history(db).size())).isEqualTo(later);
-        assertThat(columns(db)).isEqualTo(before);
-        assertThat(jdbc(db).queryForObject("select count(*) from texts", Integer.class)).isEqualTo(texts);
-    }
-
-    @Test
     void anAdoptedDatabaseEndsUpWithTheSameConstraintNamesAsANewOne() {
         String fresh = TestDatabases.newDatabase("named");
         flyway(fresh, "latest").migrate();

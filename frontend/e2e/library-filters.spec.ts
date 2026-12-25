@@ -97,7 +97,7 @@ test.describe("My library", () => {
     await panel(page).getByRole("group", { name: "Show" }).getByRole("button", { name: "Videos" }).click();
     await expect(filtersButton(page)).toHaveAccessibleName("Filters, 2 active");
     await page.keyboard.press("Escape");
-    await expect(page.getByText("No saved videos in News & society")).toBeVisible();
+    await expect(page.getByText("No saved French videos in News & society")).toBeVisible();
   });
 
   test("nothing saved says so, with Clear filters", async ({ page }) => {
@@ -160,18 +160,6 @@ test.describe("My library", () => {
     await page.waitForURL("**/library?source=saved");
     await expect(bar(page).getByRole("button", { name: "Remove filter: Saved" })).toBeVisible();
     await expect(cards(page)).toHaveCount(1);
-  });
-
-  test("the free plan's count names imports only", async ({ page }) => {
-    const { bookmarks } = await stubLibrary(page, { saved: 1 });
-    await page.route(`**/api/library/${bookmarks[0].id}/bookmark`, (route) => route.fulfill({ status: 204 }));
-    await page.route("**/api/me", async (route) => {
-      const me = await (await route.fetch()).json();
-      return route.fulfill({ json: { ...me, plan: { ...me.plan, usage: { ...me.plan.usage, texts: 3 }, limits: { ...me.plan.limits, texts: 5 } } } });
-    });
-    await page.goto("/library");
-    await cards(page).filter({ hasText: "Saved news 0" }).getByRole("button", { name: "Unsave" }).click();
-    await expect(page.getByText("3 of 5 imported texts and videos on the free plan (all languages). Saved items don't count.")).toBeVisible();
   });
 });
 
