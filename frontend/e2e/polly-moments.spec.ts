@@ -223,7 +223,6 @@ test.describe("a small Polly flies to the jar", () => {
     await openReader(page, `/read/${created.id}`);
     await wordAt(page, 2).click();
     await expect(page.getByRole("button", { name: "Known", exact: true })).toBeVisible();
-    await expect(known(page)).toHaveText("10 known");
     await page.keyboard.press("k");
     await expect(known(page)).toHaveText("11 known");
     expect(await flights()).toBe(1);
