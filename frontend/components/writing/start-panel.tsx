@@ -48,7 +48,7 @@ export function StartPanel({ language, history, ladder, onStarted }: {
         <Button variant="secondary" onClick={() => void start("free")} disabled={busy !== null}>{freeLabel}</Button>
       </section>
       <p className="text-sm text-muted">
-        After you submit, AI marks your writing and you rewrite every mistake until it&apos;s right.
+        After you submit, AI marks your writing and you rewrite every mistake until it&apos;s right. A topic that doesn&apos;t pass gets one more revision.
       </p>
       <FailureNote error={error} />
     </div>

@@ -8,6 +8,7 @@ import { Bone, RowsBone, SectionLoading } from "@/components/skeletons/parts";
 import { Empty, ErrorNote, PageHeader, UpgradeNote } from "@/components/ui";
 import { CorrectionStep } from "@/components/writing/corrections";
 import { GradeView } from "@/components/writing/grade-view";
+import { StrengthenStep } from "@/components/writing/strengthen";
 import { StartPanel, WritingHistory } from "@/components/writing/start-panel";
 import { WritingEditor } from "@/components/writing/writing-editor";
 import { api, errorMessage } from "@/lib/api";
@@ -43,11 +44,13 @@ type View =
   | { kind: "start" }
   | { kind: "write"; piece: WritingPiece }
   | { kind: "correct"; piece: WritingPiece }
+  | { kind: "strengthen"; piece: WritingPiece }
   | { kind: "result"; piece: WritingPiece };
 
 function viewFor(piece: WritingPiece): View {
   if (piece.status === "draft") return { kind: "write", piece };
   if (piece.status === "correcting") return { kind: "correct", piece };
+  if (piece.status === "strengthening") return { kind: "strengthen", piece };
   return { kind: "result", piece };
 }
 
@@ -65,8 +68,8 @@ function Writing({ language }: { language: string }) {
       .then((list) => {
         if (cancelled) return;
         setHistory(list);
-        const pending = list.find((t) => t.status === "correcting");
-        if (pending) setView({ kind: "correct", piece: pending });
+        const pending = list.find((t) => t.status === "correcting" || t.status === "strengthening");
+        if (pending) setView(viewFor(pending));
         else if (requested && round === 0) {
           void api<WritingPiece>(`writing/tests/${requested}`).then((t) => !cancelled && setView(viewFor(t))).catch(() => {});
         }
@@ -96,7 +99,8 @@ function Writing({ language }: { language: string }) {
       <ErrorNote message={error} />
       {view.kind === "write" && <WritingEditor key={view.piece.id} piece={view.piece} onDone={show} onBack={backToStart} />}
       {view.kind === "correct" && <CorrectionStep key={view.piece.id} piece={view.piece} onChanged={show} />}
-      {view.kind === "result" && <GradeView piece={view.piece} onChanged={show} onNew={backToStart} />}
+      {view.kind === "strengthen" && <StrengthenStep key={view.piece.id} piece={view.piece} onChanged={show} />}
+      {view.kind === "result" && <GradeView key={view.piece.id} piece={view.piece} onChanged={show} onNew={backToStart} />}
       {view.kind === "start" && (
         <>
           <StartPanel language={language} history={history ?? []} ladder={ladder} onStarted={show} />

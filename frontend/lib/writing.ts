@@ -20,8 +20,24 @@ export function scoreBand(points: number, outOf: number): string {
 
 const CRITERION_NAMES: Record<string, string> = { task: "Task", grammar: "Grammar", vocabulary: "Vocabulary", coherence: "Coherence" };
 
+export const criterionName = (criterion: string) => CRITERION_NAMES[criterion] ?? criterion;
+
+export type ScoreChange = { name: string; before: number; after: number };
+
+export function scoreChanges(first: RubricScore[], revised: RubricScore[]): ScoreChange[] {
+  return first.flatMap((r) => {
+    const after = revised.find((x) => x.criterion === r.criterion);
+    return after ? [{ name: criterionName(r.criterion), before: r.score, after: after.score }] : [];
+  });
+}
+
+export function revisionStart(piece: Pick<WritingPiece, "content" | "grade" | "improve">): string {
+  const { draft, revision } = piece.improve ?? {};
+  return draft ?? revision?.content ?? piece.grade?.correctedText ?? piece.content ?? "";
+}
+
 export function scoreBreakdown(rubric: RubricScore[]): string {
-  return rubric.map((r) => `${CRITERION_NAMES[r.criterion] ?? r.criterion} ${r.score}`).join(" + ");
+  return rubric.map((r) => `${criterionName(r.criterion)} ${r.score}`).join(" + ");
 }
 
 export type TextPart = { text: string; mistake?: number };
@@ -45,6 +61,7 @@ const STATUS: Record<WritingPiece["status"], string> = {
   expired: "Not handed in",
   ungraded: "Not graded yet",
   correcting: "Corrections to do",
+  strengthening: "Revision to do",
   finished: "",
 };
 
