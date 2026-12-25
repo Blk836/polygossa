@@ -54,7 +54,7 @@ test("learners never see the panel", async ({ browser, playwright }) => {
   const page = await context.newPage();
   await page.goto("/library");
   await page.getByRole("button", { name: "Account" }).click();
-  await expect(page.getByRole("menu", { name: "Account" }).getByRole("menuitem")).toHaveText(["Settings", "Classes", "Sign out"]);
+  await expect(page.getByRole("menu", { name: "Account" }).getByRole("menuitem")).toHaveText(["Settings", "Sign out"]);
   expect((await signup.get("/api/admin/stats")).status()).toBe(403);
   await page.goto("/admin");
   await expect(page.getByText("Only the team can use the admin panel")).toBeVisible();

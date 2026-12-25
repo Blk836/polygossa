@@ -270,7 +270,7 @@ test.describe("the word popup", () => {
 test("the Words page edits and clears a word's own-language meaning", async ({ page }) => {
   await page.goto("/library");
   const term = `zqmeaning${Date.now().toString(36)}`;
-  const res = await page.request.post("/api/vocabulary", { data: { language: "es", term, status: "learning", definition: "dog", meaning: "perro" } });
+  const res = await page.request.post("/api/vocabulary", { data: { language: "fr", term, status: "learning", definition: "dog", meaning: "perro" } });
   expect(res.ok()).toBe(true);
   const id = (await res.json()).id as number;
   try {

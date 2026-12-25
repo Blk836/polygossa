@@ -56,7 +56,7 @@ export function WordRowsBone({ count = 6 }: { count?: number }) {
 export function VocabularySkeleton() {
   return (
     <PageLoading label="Words">
-      <SkeletonHeader title="Vocabulary" actions={<><ButtonBone className="h-[2.375rem] w-28" /><ButtonBone className="h-[2.375rem] w-28" /><ButtonBone className="h-[2.375rem] w-32" /></>} />
+      <SkeletonHeader title="Vocabulary" subtitle={false} actions={<><ButtonBone className="h-[2.375rem] w-28" /><ButtonBone className="h-[2.375rem] w-28" /><ButtonBone className="h-[2.375rem] w-32" /></>} />
       <div data-skeleton="switch" className="mb-4 flex gap-1 rounded-lg border border-line bg-card p-1 sm:w-fit">
         <Bone className="h-[1.875rem] w-24" /><Bone className="h-[1.875rem] w-28" />
       </div>

@@ -7,7 +7,7 @@ test("importing an EPUB opens its first chapter, inside a playlist of the book",
   await page.goto("/import");
   await page.getByRole("button", { name: "Book (EPUB, PDF)" }).click();
   await expect(page.getByText("Share in the community library")).toHaveCount(0);
-  await page.getByRole("combobox", { name: "Language" }).selectOption("es");
+  await page.getByRole("combobox", { name: "Language" }).selectOption("fr");
   await page.getByLabel("Book file").setInputFiles({
     name: "libro.epub",
     mimeType: "application/epub+zip",

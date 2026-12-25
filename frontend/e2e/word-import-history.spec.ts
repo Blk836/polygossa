@@ -27,18 +27,12 @@ test("the history follows the form's source and language", async ({ page }) => {
   ]);
   await openImport(page);
   const language = panel(page).getByLabel("Language");
+  expect(await language.locator("option").evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value)))
+    .toEqual(["", "fr"]);
   await language.selectOption("fr");
   await expect(rows(page)).toHaveCount(1);
   await expect(rows(page)).toContainText("LingQ · French · Done");
-  await language.selectOption("de");
-  await expect(rows(page)).toHaveCount(1);
-  await expect(rows(page)).toContainText("LingQ · German · Done");
-  expect(await language.locator("option").evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value)))
-    .not.toEqual(expect.arrayContaining(["ja"]));
-  expect(await language.locator("option").evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value)))
-    .not.toContain("it");
-  await language.selectOption("pt");
-  await expect(rows(page)).toHaveCount(0);
+  await expect(rows(page)).not.toContainText("German");
   await language.selectOption("");
   await expect(rows(page)).toHaveCount(0);
   await language.selectOption("fr");
@@ -50,17 +44,17 @@ test("the history follows the form's source and language", async ({ page }) => {
 test("a running import always shows; with the form closed and nothing running there is no history", async ({ page }) => {
   let running = true;
   await stubList(page, () => [
-    ...(running ? [job({ id: 2, state: "running", finishedAt: null })] : []),
-    job({ id: 1, language: "de" }),
+    ...(running ? [job({ id: 2, source: "readlang", state: "running", finishedAt: null })] : []),
+    job({ id: 1 }),
   ]);
   await openImport(page);
-  await panel(page).getByLabel("Language").selectOption("de");
+  await panel(page).getByLabel("Language").selectOption("fr");
   await expect(rows(page)).toHaveCount(2);
-  await expect(rows(page).first()).toContainText("LingQ · French · Importing…");
-  await expect(rows(page).nth(1)).toContainText("LingQ · German · Done");
+  await expect(rows(page).first()).toContainText("Readlang · French · Importing…");
+  await expect(rows(page).nth(1)).toContainText("LingQ · French · Done");
   await page.getByRole("button", { name: "Import words" }).click();
   await expect(rows(page)).toHaveCount(1);
-  await expect(rows(page)).toContainText("LingQ · French · Importing…");
+  await expect(rows(page)).toContainText("Readlang · French · Importing…");
   running = false;
   await page.reload();
   await expect(page.getByRole("button", { name: "Import words" })).toBeVisible();

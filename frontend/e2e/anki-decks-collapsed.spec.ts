@@ -66,12 +66,12 @@ test("saving from the opened section keeps it open and updates its title", async
   const puts = await openAnkiTab(page, fakeAnki(), [SPANISH]);
   await expect(decksTitle(page)).toHaveText("Your decks · 1 deck · Spanish");
   await decksTitle(page).click();
-  await deckRow(page, "Spanish").getByRole("combobox", { name: "Language" }).selectOption("pt");
+  await deckRow(page, "Spanish").getByRole("combobox", { name: "Language" }).selectOption("fr");
   await connectGroup(page).getByRole("button", { name: "Save decks" }).click();
   await expect(connectGroup(page).getByRole("status").filter({ hasText: "Saved" })).toBeVisible();
   await expect(decksSection(page)).toHaveAttribute("open");
-  await expect(decksTitle(page)).toHaveText("Your decks · 1 deck · Portuguese");
-  expect(puts.at(-1)!.decks.map((d) => d.language)).toEqual(["pt"]);
+  await expect(decksTitle(page)).toHaveText("Your decks · 1 deck · French");
+  expect(puts.at(-1)!.decks.map((d) => d.language)).toEqual(["fr"]);
   await expect(syncGroup(page)).toBeVisible();
 });
 

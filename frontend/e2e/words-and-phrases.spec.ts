@@ -7,7 +7,7 @@ const search = (page: Page) => page.getByPlaceholder("Search words or definition
 const filter = (page: Page, name: string) => page.locator("[data-tour=words-filters]").getByRole("combobox", { name });
 
 async function save(page: Page, data: Record<string, unknown>): Promise<number> {
-  const res = await page.request.post("/api/vocabulary", { data: { language: "es", status: "learning", ...data } });
+  const res = await page.request.post("/api/vocabulary", { data: { language: "fr", status: "learning", ...data } });
   expect(res.ok(), await res.text()).toBe(true);
   return (await res.json()).id;
 }

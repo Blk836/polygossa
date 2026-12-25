@@ -297,6 +297,8 @@ class SkillLevelApiTest {
 
     @Test
     void withoutALanguageOrTargetLanguageItIsABadRequest() throws Exception {
+        user.setTargetLanguage(null);
+        users.save(user);
         api.get(token, "/api/levels", 400);
     }
 

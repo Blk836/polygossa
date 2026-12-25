@@ -17,7 +17,7 @@ export async function newLearner(browser: Browser, device: Parameters<Browser["n
 
 export async function connectDecks(page: Page, decks: { id: number; synced: boolean }[]) {
   const res = await page.request.put("/api/anki/decks", {
-    data: { decks: decks.map((d) => ({ ankiDeckId: d.id, name: `Deck ${d.id}`, language: "es", wordField: "Word" })) },
+    data: { decks: decks.map((d) => ({ ankiDeckId: d.id, name: `Deck ${d.id}`, language: "fr", wordField: "Word" })) },
   });
   expect(res.ok(), await res.text()).toBe(true);
   for (const deck of decks.filter((d) => d.synced)) await syncDeck(page, deck.id, []);
@@ -30,7 +30,7 @@ export async function syncDeck(page: Page, deckId: number, cards: { word: string
 }
 
 export async function saveWord(page: Page, term: string, status = "learning") {
-  expect((await page.request.post("/api/vocabulary", { data: { language: "es", term, status } })).ok()).toBe(true);
+  expect((await page.request.post("/api/vocabulary", { data: { language: "fr", term, status } })).ok()).toBe(true);
 }
 
 export function deck(id: number, cards: FakeCard[]) {

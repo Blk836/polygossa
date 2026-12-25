@@ -97,7 +97,7 @@ test.describe("My library", () => {
     await panel(page).getByRole("group", { name: "Show" }).getByRole("button", { name: "Videos" }).click();
     await expect(filtersButton(page)).toHaveAccessibleName("Filters, 2 active");
     await page.keyboard.press("Escape");
-    await expect(page.getByText("No saved videos in News & society")).toBeVisible();
+    await expect(page.getByText("No saved French videos in News & society")).toBeVisible();
   });
 
   test("nothing saved says so, with Clear filters", async ({ page }) => {

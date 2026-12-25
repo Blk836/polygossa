@@ -67,5 +67,5 @@ test("with no AI calls the tab says so, straight from the backend", async ({ pag
   await page.goto("/admin?tab=ai");
   await expect(page.getByText("No AI calls in this period.")).toBeVisible();
   await expect(page.getByRole("region", { name: "AI calls per job" })).toHaveCount(0);
-  await expect(page.getByTestId("ai-ceiling")).toContainText("0 of 500,000 tokens today (UTC)");
+  await expect(page.getByTestId("ai-ceiling")).toContainText("0 of 2,000,000 tokens today (UTC)");
 });

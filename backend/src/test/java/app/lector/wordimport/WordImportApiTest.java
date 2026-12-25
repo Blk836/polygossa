@@ -271,7 +271,7 @@ class WordImportApiTest {
     }
 
     @Test
-    void theFreePlanLimitStopsLearningWordsButNotKnownOnes() throws Exception {
+    void noSavedWordLimitStopsAnImport() throws Exception {
         String free = api.signup();
         StringBuilder csv = new StringBuilder();
         for (int i = 0; i < 490; i++) {
@@ -288,9 +288,9 @@ class WordImportApiTest {
         }
         JsonNode done = await(free, startLingq(free, key, "fr", 202));
         assertThat(done.get("state").asString()).isEqualTo("done");
-        counts(done, 80, 60, 0, 0, 20);
+        counts(done, 80, 80, 0, 0, 0);
         Map<String, String> mine = words(free, "fr");
-        assertThat(mine.values().stream().filter("learning"::equals)).hasSize(500);
+        assertThat(mine.values().stream().filter("learning"::equals)).hasSize(520);
         assertThat(mine.values().stream().filter("known"::equals)).hasSize(50);
     }
 

@@ -10,6 +10,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 class NoItalianMigrationTest {
 
     private static final String LAST_WITH_ITALIAN = "32";
+    private static final String NO_ITALIAN = "33";
 
     private String db;
     private JdbcTemplate jdbc;
@@ -88,7 +89,7 @@ class NoItalianMigrationTest {
     void aLearnerOfItalianIsAskedToChooseAgain() {
         long ben = user("ben@example.com", "IT", "EN");
 
-        flyway("latest").migrate();
+        flyway(NO_ITALIAN).migrate();
 
         assertThat(jdbc.queryForObject("select target_language from users where id = ?", String.class, ben)).isNull();
     }

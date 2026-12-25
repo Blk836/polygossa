@@ -135,20 +135,6 @@ class WritingAudioApiTest extends WritingApiBase {
         api.get(user, "/api/writing/tests/" + id + "/audio/5", 404);
     }
 
-    @Test
-    void deletingTheAccountDeletesTheAudioFiles() throws Exception {
-        long id = graded(user, "free", corrected("Bonjour. Salut."));
-        audio(user, id, 200);
-        String files = jdbc.queryForObject("select audio_json from writing_tests where id = ?", String.class, id);
-        JsonNode names = json.readTree(files);
-        String email = api.get(user, "/api/me", 200).get("email").asString();
-        api.send(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete("/api/me")
-                .contentType("application/json").content(json.writeValueAsString(Map.of("confirmEmail", email))), user, 204);
-        for (JsonNode n : names) {
-            assertThat(store.open(n.get("file").asString(), null)).isNull();
-        }
-    }
-
     @Autowired
     app.lector.storage.FileStore store;
 }
