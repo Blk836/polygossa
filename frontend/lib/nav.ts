@@ -7,7 +7,7 @@ export interface NavSection {
 export const HOME = "/community";
 
 export interface NavGroup {
-  key: "library" | "practice" | "progress" | "forum";
+  key: "library" | "practice" | "progress";
   href: string;
   label: string;
   sections: NavSection[];
@@ -36,7 +36,6 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
   { key: "progress", href: "/dashboard", label: "Progress", sections: [] },
-  { key: "forum", href: "/forum", label: "Forum", sections: [] },
 ];
 
 export function navGroups(flashcards: boolean): NavGroup[] {
@@ -77,9 +76,7 @@ export function activeSection(pathname: string): NavSection | undefined {
 export const SETTINGS_SECTIONS: NavSection[] = [
   { href: "/settings", label: "Profile" },
   { href: "/settings/appearance", label: "Appearance" },
-  { href: "/settings/subscription", label: "Subscription" },
   { href: "/settings/anki", label: "Anki" },
-  { href: "/settings/privacy", label: "Privacy" },
 ];
 
 export function settingsSection(pathname: string): NavSection | undefined {
@@ -87,7 +84,6 @@ export function settingsSection(pathname: string): NavSection | undefined {
 }
 
 const OLD_SETTINGS_ANCHORS: Record<string, string> = {
-  "#plan": "/settings/subscription",
   "#appearance": "/settings/appearance",
 };
 

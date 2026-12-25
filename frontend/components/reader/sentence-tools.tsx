@@ -1,24 +1,17 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { api, errorMessage } from "@/lib/api";
 import type { LanguageCode } from "@/lib/types";
 
 type Shown = { kind: "hidden" } | { kind: "asking" } | { kind: "shown"; text: string } | { kind: "failed"; message: string };
 
-export function SentenceTranslation({ text, language, isPro, cache }: {
+export function SentenceTranslation({ text, language, cache }: {
   text: string;
   language: LanguageCode;
-  isPro: boolean;
   cache: Map<string, string>;
 }) {
   const [shown, setShown] = useState<Shown>({ kind: "hidden" });
-  if (!isPro) {
-    return (
-      <Link href="/settings/subscription" className="text-xs text-muted underline">Sentence translations with Pro</Link>
-    );
-  }
 
   function reveal() {
     const known = cache.get(text);

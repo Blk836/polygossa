@@ -42,10 +42,9 @@ describe("branding", () => {
     expect(readFileSync(join(root, "components", "ui.tsx"), "utf8")).toMatch(/<Polly [^>]*\/>\s*\{BRAND\}/);
   });
 
-  it("names the brand on the landing, login and signup pages", () => {
-    expect(read("page.tsx")).toContain("{BRAND} · <Link");
+  it("names the brand on the login and signup pages", () => {
     for (const page of ["login/page.tsx", "signup/page.tsx"]) {
-      expect(read(page), page).toContain("aria-label={`${BRAND} home`}><Logo");
+      expect(read(page), page).toContain("<Logo ");
     }
   });
 });

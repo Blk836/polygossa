@@ -118,7 +118,7 @@ function Results({ shown, filters, language, hasPlaylists, onClear, onChanged, o
 }
 
 function Library({ source, language }: { source: SourceFilter; language: string }) {
-  const { me, refresh } = useMe();
+  const { refresh } = useMe();
   const [filters, setFilters] = useState<LibraryFilters>({ ...NO_FILTERS, source });
   const { texts, setTexts, error, setError } = useLibraryTexts(filters.kind, language);
   const { lists: playlists } = useShelfPlaylists("yours", language);
@@ -134,7 +134,7 @@ function Library({ source, language }: { source: SourceFilter; language: string 
     <div>
       <PageHeader
         title="My library"
-        subtitle={librarySubtitle(me.plan.usage.texts, me.plan.limits.texts, language)}
+        subtitle={librarySubtitle(language)}
         actions={<><CardLayoutPicker /><LinkButton href="/playlists" variant="secondary">Playlists</LinkButton><LinkButton href={importHref(language)} data-tour="import">+ Import</LinkButton></>}
       />
       <PlaylistShelfRow source="yours" lists={playlists} />

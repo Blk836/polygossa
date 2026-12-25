@@ -2,19 +2,11 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 
 const cursor = (el: Locator) => el.evaluate((e) => getComputedStyle(e).cursor);
 
-test("the top bar's language picker and profile menu show the hand, like the counters beside them", async ({ page }) => {
+test("the top bar's profile menu shows the hand, like the counters beside it", async ({ page }) => {
   await page.goto("/library");
   const banner = page.getByRole("banner");
   await expect.poll(() => cursor(banner.getByTestId("streak-flame"))).toBe("pointer");
-  expect(await cursor(banner.getByRole("button", { name: /Change language/ }))).toBe("pointer");
   expect(await cursor(banner.getByRole("button", { name: "Account" }))).toBe("pointer");
-});
-
-test("buttons inside the open menus show the hand", async ({ page }) => {
-  await page.goto("/library");
-  await page.getByRole("banner").getByRole("button", { name: /Change language/ }).click();
-  const option = page.getByRole("menu", { name: "Language" }).getByRole("menuitemradio").first();
-  expect(await cursor(option)).toBe("pointer");
 });
 
 async function addControls(page: Page) {

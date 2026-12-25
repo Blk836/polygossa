@@ -2,10 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Button, ErrorNote, Spinner, inputClass, selectClass } from "@/components/ui";
+import { Button, ErrorNote, Spinner, inputClass } from "@/components/ui";
 import { ACTIONS, actionSummary, tidySummary, type ActionKey, type AdminUserDetail, type TidyReport } from "@/lib/admin";
 import { api, errorMessage } from "@/lib/api";
-import type { Tier } from "@/lib/types";
 
 function Confirm({ text, yes, onYes, onNo }: { text: string; yes: string; onYes: () => void; onNo: () => void }) {
   return (
@@ -56,7 +55,7 @@ function Summary({ detail }: { detail: AdminUserDetail }) {
       <p data-testid="admin-status" className={`mt-2 text-sm font-medium ${u.suspended ? "text-danger" : "text-good"}`}>
         {u.suspended ? `Suspended: ${detail.suspendedReason}` : "Active"}
       </p>
-      <p className="mt-1 text-sm">{u.texts} texts · {u.playlists} playlists · {u.posts} forum posts</p>
+      <p className="mt-1 text-sm">{u.texts} texts · {u.playlists} playlists</p>
     </>
   );
 }
@@ -64,7 +63,7 @@ function Summary({ detail }: { detail: AdminUserDetail }) {
 function actionKeys(detail: AdminUserDetail): ActionKey[] {
   const u = detail.user;
   const first: ActionKey[] = u.suspended ? ["unsuspend"] : u.admin ? [] : ["suspend"];
-  return [...first, "unshare", "posts", "playlists", "texts"];
+  return [...first, "unshare", "playlists", "texts"];
 }
 
 export function UserPanel({ id, onChanged }: { id: number; onChanged: () => void }) {
@@ -133,15 +132,6 @@ export function UserPanel({ id, onChanged }: { id: number; onChanged: () => void
       <Summary detail={detail} />
 
       <div className="mt-4 flex flex-wrap items-end gap-2">
-        <label className="text-sm">
-          Plan{" "}
-          <select aria-label="Plan" className={selectClass} value={u.plan}
-            onChange={(e) => void act(`admin/users/${id}/plan`, { tier: e.target.value as Tier }, "POST", `Plan changed to ${e.target.value}`)}>
-            <option value="FREE">Free</option>
-            <option value="PRO">Pro</option>
-            <option value="CLASSROOM">Classroom</option>
-          </select>
-        </label>
         {!u.suspended && !u.admin && (
           <label className="text-sm">
             Reason <input className={inputClass} value={reason} maxLength={500} onChange={(e) => setReason(e.target.value)} placeholder="e.g. spam" />

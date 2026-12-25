@@ -155,7 +155,7 @@ test.describe("audio", () => {
 test.describe("translation", () => {
   const reveal = (page: Page) => page.getByRole("button", { name: "Tap to see the translation" });
 
-  test("on Pro the translation waits under a blur, is asked for on tap and only once per sentence", async ({ page }) => {
+  test("the translation waits under a blur, is asked for on tap and only once per sentence", async ({ page }) => {
     const asked: string[] = [];
     await page.route("**/api/dictionary/translate", (route) => {
       asked.push(route.request().postDataJSON().text);
@@ -185,13 +185,13 @@ test.describe("translation", () => {
     await expect(page.getByTestId("meanings")).toBeVisible();
   });
 
-  test("without Pro the translation area points to Pro", async ({ browser }) => {
-    const { context, page } = await signUp(browser, "Free reader", TALL);
+  test("a new account gets the translation too", async ({ browser }) => {
+    const { context, page } = await signUp(browser, "New reader", TALL);
     await setSentenceView(page);
     const mine = await createText(page, 30);
     await openReader(page, `/read/${mine.id}`);
-    await expect(page.getByRole("link", { name: "Sentence translations with Pro" })).toHaveAttribute("href", "/settings/subscription");
-    await expect(page.getByRole("button", { name: "Tap to see the translation" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Tap to see the translation" })).toBeVisible();
+    await expect(page.getByRole("link", { name: /with Pro/ })).toHaveCount(0);
     await cleanUp(page, mine);
     await context.close();
   });

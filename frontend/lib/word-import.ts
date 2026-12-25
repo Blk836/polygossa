@@ -46,7 +46,7 @@ export function importHeadline(job: WordImportJob): string {
 export function importCounts(job: WordImportJob): string {
   if (isActive(job) && job.found === 0) return `Fetching your words from ${SOURCES[job.source]}…`;
   const parts = [`${job.found} found`, `${job.added} added`, `${job.updated} updated`, `${job.unchanged} unchanged`];
-  if (job.overLimit > 0) parts.push(`${job.overLimit} over the Free plan's limit`);
+  if (job.overLimit > 0) parts.push(`${job.overLimit} over the old saved-word limit`);
   return parts.join(" · ");
 }
 

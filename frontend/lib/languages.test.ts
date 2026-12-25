@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { languageInfo, languageName, LANGUAGES, LEARNING_LANGUAGES } from "./languages";
+import { languageInfo, languageName, LANGUAGES, LEARNING_LANGUAGE, LEARNING_LANGUAGES } from "./languages";
 
 describe("LEARNING_LANGUAGES", () => {
-  it("offers five languages to learn, English first: Japanese, Chinese and Korean are paused, Italian is gone", () => {
-    expect(LEARNING_LANGUAGES.map((l) => l.code)).toEqual(["en", "es", "fr", "de", "pt"]);
+  it("offers French only", () => {
+    expect(LEARNING_LANGUAGES.map((l) => l.code)).toEqual(["fr"]);
+    expect(LEARNING_LANGUAGE).toBe("fr");
   });
 
   it("is the same entries as LANGUAGES, so names and scripts agree", () => {

@@ -10,15 +10,8 @@ import { FilterBar } from "@/components/vocabulary/filters";
 import { exportParams, initialStatus, type Filters } from "@/components/vocabulary/search";
 import { WordImports } from "@/components/vocabulary/word-import";
 import { WordList } from "@/components/vocabulary/word-list";
-import type { PlanInfo } from "@/lib/types";
 
 const SECTIONS = [{ kind: "word", label: "Words" }, { kind: "phrase", label: "Phrases" }] as const;
-
-function usageLine(plan: PlanInfo): string {
-  const limit = plan.limits.savedWords;
-  if (limit === null) return `${plan.usage.savedWords} words in learning`;
-  return `${plan.usage.savedWords} of ${limit} saved words on the free plan (known words are unlimited)`;
-}
 
 const linkClass = "rounded-lg border border-line bg-card px-3 py-2 text-sm hover:bg-paper";
 
@@ -60,7 +53,6 @@ function VocabularyView() {
     <div>
       <PageHeader
         title="Vocabulary"
-        subtitle={usageLine(me.plan)}
         actions={
           <>
             <button type="button" className={linkClass} data-tour="words-import" aria-expanded={importOpen} onClick={() => setImportOpen((o) => !o)}>Import words</button>

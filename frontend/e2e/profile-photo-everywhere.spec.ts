@@ -6,9 +6,9 @@ test.describe.configure({ mode: "serial" });
 const tag = `${Date.now()}${Math.floor(Math.random() * 1000)}`;
 const ANA = `Ana ${tag}`;
 const BEN = `Ben ${tag}`;
-let ana: Person, ben: Person, teacher: Person;
+let ana: Person, ben: Person, viewer: Person;
 let anaPhoto: string;
-const made = { texts: [] as [APIRequestContext, number][], threads: [] as number[], playlist: 0, classId: 0 };
+const made = { texts: [] as [APIRequestContext, number][], playlist: 0 };
 
 async function post<T>(request: APIRequestContext, url: string, data: unknown, method: "post" | "put" | "patch" = "post"): Promise<T> {
   const res = await request[method](url, { data });
@@ -17,7 +17,7 @@ async function post<T>(request: APIRequestContext, url: string, data: unknown, m
 }
 
 async function sharedText(person: Person, title: string): Promise<number> {
-  const { id } = await post<{ id: number }>(person.context.request, "/api/texts", { title, language: "es", content: "Hola amigos.", isPublic: true });
+  const { id } = await post<{ id: number }>(person.context.request, "/api/texts", { title, language: "fr", content: "Bonjour les amis.", isPublic: true });
   made.texts.push([person.context.request, id]);
   return id;
 }
@@ -35,23 +35,16 @@ async function expectPhotos(scope: Locator, { ana = true, ben = true } = {}) {
 }
 
 test.beforeAll(async ({ browser }) => {
-  [ana, ben, teacher] = await Promise.all([signUp(browser, ANA), signUp(browser, BEN), signUp(browser, `Teacher ${tag}`)]);
+  [ana, ben, viewer] = await Promise.all([signUp(browser, ANA), signUp(browser, BEN), signUp(browser, `Viewer ${tag}`)]);
   await ana.page.goto("/settings");
   await uploadPhoto(ana.page, await stripes(ana.page, 300, 300));
   anaPhoto = (await me(ana.page)).photoUrl!;
-  await post(teacher.context.request, "/api/me/plan", { tier: "CLASSROOM" });
 });
 
 test.afterAll(async () => {
-  for (const id of made.threads) {
-    const res = await ana.context.request.get(`/api/forum/threads/${id}`);
-    const first = (await res.json()).posts?.[0];
-    if (first) await ana.context.request.delete(`/api/forum/posts/${first.id}`);
-  }
   if (made.playlist) await ana.context.request.delete(`/api/playlists/${made.playlist}`);
   for (const [request, id] of made.texts) await request.delete(`/api/texts/${id}`);
-  if (made.classId) await teacher.context.request.delete(`/api/classes/${made.classId}`);
-  await Promise.all([ana, ben, teacher].map((p) => p.context.close()));
+  await Promise.all([ana, ben, viewer].map((p) => p.context.close()));
 });
 
 test("my own photo shows on the account button and in the open account menu", async () => {
@@ -62,27 +55,12 @@ test("my own photo shows on the account button and in the open account menu", as
   await expect(page.getByRole("menu", { name: "Account" }).getByTestId("avatar").locator("img")).toHaveAttribute("src", anaPhoto);
 });
 
-test("forum threads and posts show their authors' photos", async () => {
-  const thread = (person: Person, title: string) =>
-    post<{ id: number }>(person.context.request, "/api/forum/threads", { category: "general", title, body: "Hola" });
-  const anas = await thread(ana, `Photo thread ${tag} A`);
-  const bens = await thread(ben, `Photo thread ${tag} B`);
-  made.threads.push(anas.id, bens.id);
-  await post(ben.context.request, `/api/forum/threads/${anas.id}/posts`, { body: "Hi Ana" });
-
-  const { page } = teacher;
-  await page.goto("/forum?category=general");
-  await expectPhotos(page.getByRole("main"));
-  await page.goto(`/forum/${anas.id}`);
-  await expectPhotos(page.getByRole("main"));
-});
-
 test("Explore cards and the reader show the sharer's photo", async () => {
   const anaTitle = `Photo text ${tag} A`;
   const anaText = await sharedText(ana, anaTitle);
   await sharedText(ben, `Photo text ${tag} B`);
 
-  const { page } = teacher;
+  const { page } = viewer;
   await page.goto("/community");
   await page.getByRole("searchbox", { name: "Search titles" }).fill(`Photo text ${tag}`);
   await expect(page.getByRole("link", { name: anaTitle }).first()).toBeVisible();
@@ -94,12 +72,12 @@ test("Explore cards and the reader show the sharer's photo", async () => {
 
 test("a shared playlist's card, pane and page show its owner's photo", async () => {
   const title = `Photo list ${tag}`;
-  const { id } = await post<{ id: number }>(ana.context.request, "/api/playlists", { title, language: "es" });
+  const { id } = await post<{ id: number }>(ana.context.request, "/api/playlists", { title, language: "fr" });
   made.playlist = id;
   await post(ana.context.request, `/api/playlists/${id}/items/${await sharedText(ana, `Photo episode ${tag}`)}`, {}, "put");
   await post(ana.context.request, `/api/playlists/${id}`, { isPublic: true }, "patch");
 
-  const { page } = teacher;
+  const { page } = viewer;
   await page.goto("/community");
   await page.getByRole("searchbox", { name: "Search titles" }).fill(title);
   await page.getByRole("searchbox", { name: "Search titles" }).press("Enter");
@@ -112,17 +90,6 @@ test("a shared playlist's card, pane and page show its owner's photo", async () 
   await expectPhotos(page.getByRole("main"), { ben: false });
 });
 
-test("my class's roster and progress table show students' photos", async () => {
-  const cls = await post<{ id: number; joinCode: string }>(teacher.context.request, "/api/classes", { name: `Photo class ${tag}`, language: "es" });
-  made.classId = cls.id;
-  for (const student of [ana, ben]) await post(student.context.request, "/api/classes/join", { code: cls.joinCode });
-
-  const { page } = teacher;
-  await page.goto(`/classes/${cls.id}`);
-  await expectPhotos(page.getByRole("table"));
-  await expectPhotos(page.getByRole("list").filter({ hasText: ANA }));
-});
-
 test("when Ana changes her photo, others see the new one, not a cached copy", async () => {
   await ana.page.goto("/settings");
   await pick(ana.page, await stripes(ana.page, 300, 300, "image/jpeg"), "new.jpg");
@@ -132,7 +99,7 @@ test("when Ana changes her photo, others see the new one, not a cached copy", as
   expect(newer).not.toBe(anaPhoto);
   anaPhoto = newer;
 
-  const page: Page = teacher.page;
-  await page.goto(`/forum/${made.threads[0]}`);
-  await expectPhotos(page.getByRole("main"));
+  const page: Page = viewer.page;
+  await page.goto(`/read/${made.texts[0][1]}`);
+  await expectPhotos(page.getByRole("main"), { ben: false });
 });

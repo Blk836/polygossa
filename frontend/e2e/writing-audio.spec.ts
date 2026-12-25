@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import type { WritingPiece } from "../lib/writing-types";
-import { correcting, finished, proLearner, startPiece } from "./writing-helpers";
+import { correcting, finished, writingLearner, startPiece } from "./writing-helpers";
 
 const SENTENCES = ["El perro duerme.", "Yo he ido al parque."];
 
@@ -51,7 +51,7 @@ const sentence = (page: Page, i: number) => player(page).getByText(SENTENCES[i],
 
 test.describe("listening to corrected writing", () => {
   test("Play reads every sentence in turn, highlighting the one being read, at the chosen speed", async ({ browser }) => {
-    const { context, page } = await proLearner(browser);
+    const { context, page } = await writingLearner(browser);
     const piece = await startPiece(page, "free");
     await openFinished(page, piece, ready(piece));
 
@@ -65,7 +65,7 @@ test.describe("listening to corrected writing", () => {
   });
 
   test("sentence by sentence waits after each one for Next or Space", async ({ browser }) => {
-    const { context, page } = await proLearner(browser);
+    const { context, page } = await writingLearner(browser);
     const piece = await startPiece(page, "free");
     await openFinished(page, piece, ready(piece));
 
@@ -82,7 +82,7 @@ test.describe("listening to corrected writing", () => {
   });
 
   test("when the audio can't be made, the text stays and Try again asks once more", async ({ browser }) => {
-    const { context, page } = await proLearner(browser);
+    const { context, page } = await writingLearner(browser);
     const piece = await startPiece(page, "free");
     let fail = true;
     const calls = await openFinished(page, piece, () => (fail
@@ -99,7 +99,7 @@ test.describe("listening to corrected writing", () => {
   });
 
   test("a piece still being corrected has no player", async ({ browser }) => {
-    const { context, page } = await proLearner(browser);
+    const { context, page } = await writingLearner(browser);
     const piece = await startPiece(page, "free");
     let asked = false;
     await page.route("**/api/writing/tests?language=es", (route) => route.fulfill({ json: [correcting(piece, "Tengo la perro.")] }));

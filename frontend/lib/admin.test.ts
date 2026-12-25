@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ACTIONS, ADMIN_TABS, actionSummary, adminTab, aiJobName, cents, dollars, LOOKUP_LAYERS, pairName, percent, planCounts, share, tidySummary, usersPath } from "./admin";
+import { ACTIONS, ADMIN_TABS, actionSummary, adminTab, aiJobName, cents, dollars, LOOKUP_LAYERS, pairName, percent, share, tidySummary, usersPath } from "./admin";
 
 describe("usersPath", () => {
   it("searches and pages", () => {
@@ -9,30 +9,17 @@ describe("usersPath", () => {
   });
 });
 
-describe("planCounts", () => {
-  it("lists every plan with its share of users", () => {
-    expect(planCounts({ free: 6, pro: 3, classroom: 1 })).toEqual([
-      { label: "Free", count: 6, percent: 60 },
-      { label: "Pro", count: 3, percent: 30 },
-      { label: "Classroom", count: 1, percent: 10 },
-    ]);
-    expect(planCounts({ free: 0, pro: 0, classroom: 0 }).map((p) => p.percent)).toEqual([0, 0, 0]);
-  });
-});
-
 describe("actions", () => {
   it("each has its button, request and confirmation", () => {
     expect(Object.entries(ACTIONS).map(([k, a]) => [k, a.label, a.method, a.path(7), a.yes, a.danger])).toEqual([
       ["suspend", "Suspend", "POST", "admin/users/7/suspend", "Yes, suspend", true],
       ["unsuspend", "Lift suspension", "POST", "admin/users/7/unsuspend", "Yes, lift suspension", false],
-      ["posts", "Remove all forum posts", "DELETE", "admin/users/7/posts", "Yes, remove posts", true],
       ["playlists", "Remove all playlists", "DELETE", "admin/users/7/playlists", "Yes, remove playlists", true],
       ["texts", "Remove all texts and videos", "DELETE", "admin/users/7/texts", "Yes, remove content", true],
       ["unshare", "Unshare everything", "POST", "admin/users/7/unshare", "Yes, unshare", false],
     ]);
     expect(ACTIONS.suspend.confirm("a@b.co")).toBe("Suspend a@b.co?");
     expect(ACTIONS.unsuspend.confirm("a@b.co")).toBe("Lift the suspension of a@b.co?");
-    expect(ACTIONS.posts.confirm("a@b.co")).toBe("Remove every forum post by a@b.co? Threads they started go with their replies.");
     expect(ACTIONS.playlists.confirm("a@b.co")).toBe("Remove every playlist by a@b.co?");
     expect(ACTIONS.texts.confirm("a@b.co")).toBe("Remove every text and video a@b.co imported? This can't be undone.");
     expect(ACTIONS.unshare.confirm("a@b.co")).toBe("Make everything a@b.co shared private?");
@@ -43,8 +30,6 @@ describe("actions", () => {
   });
 
   it("summarises what an action did", () => {
-    expect(actionSummary("posts", { posts: 3, threads: 1 })).toBe("Removed 3 posts (1 thread)");
-    expect(actionSummary("posts", { posts: 1, threads: 0 })).toBe("Removed 1 post (0 threads)");
     expect(actionSummary("texts", { texts: 2 })).toBe("Removed 2 texts and videos");
     expect(actionSummary("playlists", { playlists: 1 })).toBe("Removed 1 playlist");
     expect(actionSummary("unshare", { texts: 2, playlists: 0 })).toBe("Made 2 texts and 0 playlists private");

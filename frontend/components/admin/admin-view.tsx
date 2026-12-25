@@ -34,7 +34,7 @@ function UserTable({ page, onOpen }: { page: AdminUserPage; onOpen: (id: number)
     <div className="overflow-x-auto">
       <table className="w-full text-left text-sm">
         <thead className="text-xs text-muted">
-          <tr><th className="py-1 pr-3">User</th><th className="pr-3">Plan</th><th className="pr-3">Joined</th><th className="pr-3">Last active</th><th className="pr-3">Content</th><th /></tr>
+          <tr><th className="py-1 pr-3">User</th><th className="pr-3">Joined</th><th className="pr-3">Last active</th><th className="pr-3">Content</th><th /></tr>
         </thead>
         <tbody>
           {page.items.map((u) => (
@@ -43,10 +43,9 @@ function UserTable({ page, onOpen }: { page: AdminUserPage; onOpen: (id: number)
                 <div className="font-medium">{u.displayName}{u.admin && <span className="ml-1 text-xs text-muted">admin</span>}{u.suspended && <span className="ml-1 text-xs text-danger">suspended</span>}</div>
                 <div className="text-xs text-muted">{u.email}</div>
               </td>
-              <td className="pr-3">{u.plan.toLowerCase()}</td>
               <td className="pr-3 tabular-nums">{u.createdAt.slice(0, 10)}</td>
               <td className="pr-3 tabular-nums">{u.lastActive ?? "—"}</td>
-              <td className="pr-3 tabular-nums">{u.texts} texts · {u.playlists} lists · {u.posts} posts</td>
+              <td className="pr-3 tabular-nums">{u.texts} texts · {u.playlists} lists</td>
               <td><Button variant="secondary" onClick={() => onOpen(u.id)}>Open</Button></td>
             </tr>
           ))}

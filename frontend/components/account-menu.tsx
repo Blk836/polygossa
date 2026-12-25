@@ -8,15 +8,11 @@ import { useMe } from "./me-context";
 import { useDismiss } from "./use-dismiss";
 import { isUnder } from "@/lib/nav";
 import { initialOf } from "@/lib/photo";
-import type { Tier } from "@/lib/types";
 
 const AUTO_LOGIN_EMAIL = "test@lector.local";
 
-const PLAN_NAMES: Record<Tier, string> = { FREE: "Free", PRO: "Pro", CLASSROOM: "Classroom" };
-
 const ITEMS = [
   { href: "/settings", label: "Settings" },
-  { href: "/classes", label: "Classes" },
 ];
 
 const itemClass = "block w-full px-3 py-2 text-left text-sm hover:bg-paper focus:bg-paper focus:outline-none";
@@ -49,13 +45,8 @@ export function AccountMenu() {
   }, [router, hrefs]);
 
   async function logout() {
-    const res = await fetch("/api/auth/logout", { method: "POST" });
-    const cognito = res.status === 200 ? ((await res.json()) as { redirect?: string }).redirect : undefined;
-    if (cognito) {
-      window.location.assign(cognito);
-      return;
-    }
-    router.push("/");
+    await fetch("/api/auth/logout", { method: "POST" });
+    router.push("/login");
     router.refresh();
   }
 
@@ -85,9 +76,6 @@ export function AccountMenu() {
                 <p className="truncate text-xs text-muted">{me.email}</p>
               </div>
             </div>
-            <p data-testid="account-plan" className="mt-2 inline-block rounded-full bg-accent-soft px-2 py-0.5 text-xs font-semibold">
-              {PLAN_NAMES[me.plan.effectiveTier]} plan
-            </p>
           </div>
           {items.map((item) => (
             <Link key={item.href} href={item.href} role="menuitem" onClick={close} className={itemClass}>

@@ -13,12 +13,11 @@ describe("tourFor", () => {
     ["/vocabulary", "words"],
     ["/writing", "writing"],
     ["/dashboard", "progress"],
-    ["/forum", "forum"],
   ])("%s has the %s tour", (path, key) => {
     expect(tourFor(path)?.key).toBe(key);
   });
 
-  it.each(["/library/saved", "/playlists/4", "/read", "/forum/7", "/forum/new", "/onboarding", "/settings", "/classes", "/admin", "/", "/libraryx"])(
+  it.each(["/library/saved", "/playlists/4", "/read", "/forum", "/onboarding", "/settings", "/classes", "/admin", "/", "/libraryx"])(
     "%s has no tour",
     (path) => {
       expect(tourFor(path)).toBeUndefined();
@@ -77,7 +76,7 @@ describe("the tours themselves", () => {
 });
 
 describe("pendingTour", () => {
-  const everything = { pro: true, language: true, flashcards: true };
+  const everything = { language: true, flashcards: true };
 
   it("is the page's tour while tours are on and it isn't seen yet", () => {
     expect(pendingTour("/library", { on: true, seen: [] }, everything)?.key).toBe("library");
@@ -90,12 +89,10 @@ describe("pendingTour", () => {
     expect(pendingTour("/settings", { on: true, seen: [] }, everything)).toBeNull();
   });
 
-  it("waits while the page is locked: Review and Write need Pro, Write a language too", () => {
+  it("waits while the page is locked: Write needs a language", () => {
     const tours = { on: true, seen: [] };
-    expect(pendingTour("/review", tours, { pro: false, language: true, flashcards: true })).toBeNull();
-    expect(pendingTour("/review", tours, { pro: true, language: false, flashcards: true })?.key).toBe("review");
-    expect(pendingTour("/writing", tours, { pro: false, language: true, flashcards: true })).toBeNull();
-    expect(pendingTour("/writing", tours, { pro: true, language: false, flashcards: true })).toBeNull();
+    expect(pendingTour("/review", tours, { language: false, flashcards: true })?.key).toBe("review");
+    expect(pendingTour("/writing", tours, { language: false, flashcards: true })).toBeNull();
     expect(pendingTour("/writing", tours, everything)?.key).toBe("writing");
   });
 
@@ -103,9 +100,9 @@ describe("pendingTour", () => {
     expect(pendingTour("/review", { on: true, seen: [] }, { ...everything, flashcards: false })).toBeNull();
   });
 
-  it("doesn't lock pages that work on every plan and without a language", () => {
+  it("doesn't lock pages that work without a language", () => {
     const tours = { on: true, seen: [] };
-    const none = { pro: false, language: false, flashcards: false };
+    const none = { language: false, flashcards: false };
     for (const tour of TOURS.filter((t) => t.key !== "review" && t.key !== "writing")) {
       const path = tour.path.endsWith("/") ? `${tour.path}1` : tour.path;
       expect(pendingTour(path, tours, none)?.key).toBe(tour.key);

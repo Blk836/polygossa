@@ -6,10 +6,6 @@ export class ApiError extends Error {
   ) {
     super(message);
   }
-
-  get upgradeRequired() {
-    return this.status === 402;
-  }
 }
 
 type Body = Record<string, unknown> | unknown[] | FormData | undefined;

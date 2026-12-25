@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { api, errorMessage } from "@/lib/api";
-import { onboardingPath } from "@/lib/landing";
 import { HOME } from "@/lib/nav";
 import { Button, ErrorNote, Field, inputClass } from "./ui";
 
@@ -26,7 +25,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
         body: mode === "signup" ? { email, password, displayName, nativeLanguage: navigator.language } : { email, password },
       });
       const next = params.get("next");
-      router.replace(mode === "signup" ? onboardingPath(params.get("lang")) : next && next.startsWith("/") ? next : HOME);
+      router.replace(mode === "signup" ? "/onboarding" : next && next.startsWith("/") ? next : HOME);
       router.refresh();
     } catch (err) {
       setError(errorMessage(err));

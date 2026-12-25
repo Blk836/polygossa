@@ -12,7 +12,6 @@ export interface Tour {
 }
 
 export interface Access {
-  pro: boolean;
   language: boolean;
   flashcards: boolean;
 }
@@ -68,7 +67,7 @@ export const TOURS: Tour[] = [
   {
     key: "review",
     path: "/review",
-    needs: ["pro", "flashcards"],
+    needs: ["flashcards"],
     steps: [
       { target: "review-goal", title: "Review before you forget", body: "Words you save come back here when they're due. A few each day reach your daily goal and keep your streak going." },
       { target: "review-card", title: "Recall, then rate", body: "Try to recall the meaning, show the answer, then rate how well you knew it. Words you know well come back less often." },
@@ -85,7 +84,7 @@ export const TOURS: Tour[] = [
   {
     key: "writing",
     path: "/writing",
-    needs: ["pro", "language"],
+    needs: ["language"],
     steps: [
       { target: "writing-start", title: "Practise your writing", body: "Write freely or take today's topic. AI marks it, and you rewrite every mistake until it's right." },
     ],
@@ -96,13 +95,6 @@ export const TOURS: Tour[] = [
     steps: [
       { target: "streak", title: "Keep your streak", body: "A little reading, listening or review each day keeps it going. Change your daily goal right beside it." },
       { target: "known-words", title: "Words you know", body: "The best measure of progress. Your levels are worked out from it and from what you finish." },
-    ],
-  },
-  {
-    key: "forum",
-    path: "/forum",
-    steps: [
-      { target: "forum-categories", title: "Talk to us", body: "Report a bug, suggest an idea or ask other learners. Pick a category, then start a thread." },
     ],
   },
 ];

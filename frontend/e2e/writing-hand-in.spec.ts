@@ -1,9 +1,9 @@
 import { expect, test } from "@playwright/test";
-import { answerFor, failure, holdSubmit, ok, proLearner, results, resultsOutline, startPiece, submitButton, top, writingBox } from "./writing-helpers";
+import { answerFor, failure, holdSubmit, ok, writingLearner, results, resultsOutline, startPiece, submitButton, top, writingBox } from "./writing-helpers";
 
 test.describe("submitting a piece of writing", () => {
   test("submitting replaces the editor with an outline of the results", async ({ browser }) => {
-    const { context, page } = await proLearner(browser);
+    const { context, page } = await writingLearner(browser);
     const t = await startPiece(page, "topic");
     const answer = answerFor(t);
     const submit = holdSubmit(page, [ok(answer)], t);
@@ -27,7 +27,7 @@ test.describe("submitting a piece of writing", () => {
   });
 
   test("a failed submit puts the editor back with the writing and the error", async ({ browser }) => {
-    const { context, page } = await proLearner(browser);
+    const { context, page } = await writingLearner(browser);
     const t = await startPiece(page, "topic");
     const answer = answerFor(t);
     const submit = holdSubmit(page, [failure], t);

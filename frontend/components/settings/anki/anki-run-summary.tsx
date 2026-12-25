@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { api } from "@/lib/api";
 import { outcomeLines, type OutcomeLine } from "@/lib/anki-outcomes";
@@ -16,7 +15,6 @@ export function AnkiOutcomeWords({ run, line }: { run: AnkiRun; line: OutcomeLin
     <details onToggle={(e) => toggle(e.currentTarget.open)} data-testid={`anki-${line.outcome}`}>
       <summary className="cursor-pointer">
         {line.label}
-        {line.outcome === "over_limit" && <> (<Link href="/settings/subscription" className="underline">see plans</Link>)</>}
       </summary>
       <p className="mt-1 max-h-40 overflow-y-auto rounded bg-paper p-2 text-xs" data-testid="anki-words">{words ? words.join(", ") || "None" : "Loading…"}</p>
     </details>

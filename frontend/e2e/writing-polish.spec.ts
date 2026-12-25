@@ -1,5 +1,5 @@
 import { expect, test, type Locator } from "@playwright/test";
-import { correcting, proLearner, startFree, startPiece, startTopic } from "./writing-helpers";
+import { correcting, writingLearner, startFree, startPiece, startTopic } from "./writing-helpers";
 import { fixBox, openMistake } from "./writing-inline-helpers";
 
 async function contrast(locator: Locator): Promise<number> {
@@ -28,7 +28,7 @@ async function contrast(locator: Locator): Promise<number> {
 
 test.describe("writing polish", () => {
   test("after the answer is shown, a wrong copy says which word differs", async ({ browser }) => {
-    const { context, page } = await proLearner(browser);
+    const { context, page } = await writingLearner(browser);
     const piece = await startPiece(page, "free");
     await page.route("**/api/writing/tests?language=es", (route) => route.fulfill({ json: [correcting(piece, "Tengo la perro y yo soy ido.", [
       { fixed: true, attempts: 0, rewrite: "el perro" },
@@ -42,7 +42,7 @@ test.describe("writing polish", () => {
   });
 
   test("today's topic is the main card and free writing a slim row under it", async ({ browser }) => {
-    const { context, page } = await proLearner(browser);
+    const { context, page } = await writingLearner(browser);
     await page.goto("/writing");
     const topic = page.getByRole("region", { name: "Today's topic" });
     const free = page.getByRole("region", { name: "Free writing" });
@@ -69,7 +69,7 @@ test.describe("writing polish", () => {
   });
 
   test("See all topics stays readable in the light theme", async ({ browser }) => {
-    const { context, page } = await proLearner(browser);
+    const { context, page } = await writingLearner(browser);
     await page.emulateMedia({ colorScheme: "light" });
     await page.goto("/writing");
     await page.evaluate(() => document.documentElement.setAttribute("data-theme", "light"));
@@ -78,7 +78,7 @@ test.describe("writing polish", () => {
   });
 
   test("All topics shows each skill's passes as dots", async ({ browser }) => {
-    const { context, page } = await proLearner(browser);
+    const { context, page } = await writingLearner(browser);
     await page.goto("/writing/topics");
     const heading = page.getByRole("tabpanel").getByRole("heading", { name: "Introduce yourself · 0 of 2" });
     await expect(heading.getByTestId("pass-dots").locator("span")).toHaveCount(2);

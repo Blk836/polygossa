@@ -13,7 +13,6 @@ const POPUP_WIDTH = 352;
 export function usePopupState(articleRef: RefObject<HTMLDivElement | null>, popupRef: RefObject<HTMLDivElement | null>) {
   const [sel, setSel] = useState<Range | null>(null);
   const [target, setTarget] = useState<PopupTarget | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
   const [phraseMode, setPhraseMode] = useState(false);
   const anchorToken = useRef<number | null>(null);
 
@@ -45,11 +44,10 @@ export function usePopupState(articleRef: RefObject<HTMLDivElement | null>, popu
   const close = useCallback(() => {
     setTarget(null);
     setSel(null);
-    setNotice(null);
     setPhraseMode(false);
   }, []);
 
-  return { sel, setSel, target, setTarget, notice, setNotice, phraseMode, setPhraseMode, place, position, close };
+  return { sel, setSel, target, setTarget, phraseMode, setPhraseMode, place, position, close };
 }
 
 export function useKeepPopupPlaced(popupRef: RefObject<HTMLDivElement | null>, position: () => void, shown: PopupTarget | null) {
@@ -80,18 +78,17 @@ interface OpenerOptions {
 }
 
 export function usePopupOpeners({ tokens, sentences, popup, reveal, autoSave, onError, onOpen }: OpenerOptions) {
-  const { setSel, setNotice, setPhraseMode, setTarget, target, sel } = popup;
+  const { setSel, setPhraseMode, setTarget, target, sel } = popup;
 
   const open = useCallback(
     (next: PopupTarget, range: Range) => {
       setSel(range);
-      setNotice(null);
       setPhraseMode(false);
       setTarget(next);
       reveal(range.start);
       onOpen();
     },
-    [setSel, setNotice, setPhraseMode, setTarget, reveal, onOpen],
+    [setSel, setPhraseMode, setTarget, reveal, onOpen],
   );
 
   const openWord = useCallback(

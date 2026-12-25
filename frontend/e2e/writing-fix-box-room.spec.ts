@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import type { WritingCorrection, WritingFix } from "../lib/writing-types";
-import { correcting, proLearner, startPiece } from "./writing-helpers";
+import { correcting, writingLearner, startPiece } from "./writing-helpers";
 import { fixBox, mistake } from "./writing-inline-helpers";
 
 const LAST: WritingCorrection = { original: "la perro", corrected: "el perro", explanation: "Perro is masculine." };
@@ -26,7 +26,7 @@ async function gapBelowBox(page: Page) {
 
 test.describe("the room kept for an open fix box", () => {
   test("Check sits just below an open fix box", async ({ browser }) => {
-    const { context, page } = await proLearner(browser);
+    const { context, page } = await writingLearner(browser);
     await open(page, LAST, { fixed: false, attempts: 0 });
     await mistake(page, LAST.original).click();
     await expect(fixBox(page)).toBeVisible();
@@ -37,7 +37,7 @@ test.describe("the room kept for an open fix box", () => {
   });
 
   test("a tall fix box never covers Check", async ({ browser }) => {
-    const { context, page } = await proLearner(browser);
+    const { context, page } = await writingLearner(browser);
     await page.setViewportSize({ width: 340, height: 800 });
     const long: WritingCorrection = {
       ...LAST,
@@ -56,7 +56,7 @@ test.describe("the room kept for an open fix box", () => {
   });
 
   test("closing the box gives the room back", async ({ browser }) => {
-    const { context, page } = await proLearner(browser);
+    const { context, page } = await writingLearner(browser);
     await open(page, LAST, { fixed: false, attempts: 0 });
     await mistake(page, LAST.original).click();
     await expect(fixBox(page)).toBeVisible();

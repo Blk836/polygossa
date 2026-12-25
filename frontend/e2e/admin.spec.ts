@@ -8,7 +8,7 @@ test("the account menu leads admins to the panel, with stats", async ({ page }) 
   for (const tile of ["Users", "Active today", "Active this week", "Active this month"]) {
     await expect(page.getByTestId("admin-tiles").getByText(tile, { exact: true })).toBeVisible();
   }
-  await expect(page.getByRole("region", { name: "Users per plan" })).toContainText("Classroom");
+  await expect(page.getByRole("region", { name: "Users per plan" })).toHaveCount(0);
   await expect(page.getByRole("img", { name: /Daily active users/ })).toBeVisible();
   await expect(page.getByRole("img", { name: /Sign-ups/ })).toBeVisible();
 });

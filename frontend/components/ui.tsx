@@ -98,17 +98,6 @@ export function ErrorNote({ message }: { message: string | null | undefined }) {
   );
 }
 
-export function UpgradeNote({ message }: { message: string }) {
-  return (
-    <div className="rounded-lg border border-warn/40 bg-warn-soft p-3 text-sm text-ink">
-      <p>{message}</p>
-      <Link href="/settings/subscription" className="mt-1 inline-block font-medium underline">
-        See plans
-      </Link>
-    </div>
-  );
-}
-
 export function Empty({ title, children, polly = "curious", prop }: { title: string; children?: ReactNode; polly?: PollyMood; prop?: PollyProp }) {
   return (
     <div data-testid="empty" className="rounded-xl border border-dashed border-line px-6 py-10 text-center">
@@ -161,7 +150,6 @@ export function formatDuration(seconds: number): string {
 }
 
 export function FailureNote({ error }: { error: ApiError | string | null }) {
-  if (error instanceof ApiError && error.upgradeRequired) return <UpgradeNote message={error.message} />;
   return <ErrorNote message={error instanceof ApiError ? error.message : error} />;
 }
 

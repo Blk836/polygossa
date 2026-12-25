@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { answerFor, proLearner, results, startPiece, submitButton, subTab, writingBox } from "./writing-helpers";
+import { answerFor, writingLearner, results, startPiece, submitButton, subTab, writingBox } from "./writing-helpers";
 
 const topTab = (page: Page, name: RegExp) => page.getByRole("banner").getByRole("navigation", { name: "Main" }).getByRole("link", { name });
 const exploreSearch = (page: Page) => page.getByRole("searchbox", { name: "Search titles" });
@@ -13,7 +13,7 @@ async function searchExplore(page: Page) {
 
 test.describe("clicking the tab you are on", () => {
   test("Writing results → Write goes back to the Writing start page", async ({ browser }) => {
-    const { context, page } = await proLearner(browser);
+    const { context, page } = await writingLearner(browser);
     const t = await startPiece(page, "topic");
     await page.goto("/writing");
     await page.getByRole("button", { name: "Continue today's topic" }).click();
@@ -29,7 +29,7 @@ test.describe("clicking the tab you are on", () => {
   });
 
   test("the Practice tab takes Review out of Practise ahead", async ({ browser }) => {
-    const { context, page } = await proLearner(browser);
+    const { context, page } = await writingLearner(browser);
     await page.goto("/review");
     await page.getByRole("button", { name: "Practise ahead" }).click();
     await expect(page.getByText("Nothing left to practise")).toBeVisible();
@@ -81,7 +81,7 @@ test.describe("clicking the tab you are on", () => {
   });
 
   test("a piece of writing in progress is left alone", async ({ browser }) => {
-    const { context, page } = await proLearner(browser);
+    const { context, page } = await writingLearner(browser);
     await startPiece(page, "free");
     await page.goto("/writing");
     await page.getByRole("button", { name: "Continue free writing" }).click();

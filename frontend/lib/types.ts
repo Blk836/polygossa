@@ -4,28 +4,8 @@ import type { GoalKind } from "./dashboard-types";
 export type LanguageCode = "en" | "es" | "fr" | "de" | "pt" | "ja" | "zh" | "ko";
 export type WordStatus = "learning" | "known" | "ignored";
 export type EntryKind = "word" | "phrase";
-export type Tier = "FREE" | "PRO" | "CLASSROOM";
 export type CefrLevel = "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
 export type MediaKind = "text" | "video";
-
-export interface PlanInfo {
-  tier: Tier;
-  effectiveTier: Tier;
-  sponsoredByClassroom: boolean;
-  limits: { texts: number | null; savedWords: number | null };
-  usage: { texts: number; savedWords: number };
-}
-
-export interface Billing {
-  enabled: boolean;
-  testMode: boolean;
-  plan: string | null;
-  interval: "month" | "year" | null;
-  status: string | null;
-  periodEnd: string | null;
-  cancelAtPeriodEnd: boolean;
-  paymentProblem: boolean;
-}
 
 export interface Me {
   id: number;
@@ -37,7 +17,6 @@ export interface Me {
   dailyGoal: { kind: GoalKind; target: number };
   streakNeedsGoal: boolean;
   timezone: string;
-  plan: PlanInfo;
   photoUrl: string | null;
   admin: boolean;
   tours: Tours;
@@ -218,7 +197,6 @@ export type { Activity, ActivityDay, ActivityPeriod, Dashboard, GoalKind, GoalTo
 export type { LevelConfidence, Skill, SkillKey, SkillLevels } from "./level-types";
 export type { VocabMap, VocabMapArea, VocabMapRegion, VocabMapWord } from "./vocab-map-types";
 
-export type { Assignment, ClassDetail, ClassProgress, ClassSummary, StudentProgress } from "./class-types";
 
 export interface WritingFeedback {
   correctedText: string;

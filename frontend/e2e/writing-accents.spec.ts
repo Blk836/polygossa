@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import type { WritingPiece } from "../lib/writing-types";
-import { MISTAKES, correcting, proLearner, startFree, startPiece, writingBox } from "./writing-helpers";
+import { MISTAKES, correcting, writingLearner, startFree, startPiece, writingBox } from "./writing-helpers";
 import { openMistake } from "./writing-inline-helpers";
 
 const accents = (page: Page) => page.getByRole("group", { name: "Accented letters" });
@@ -8,7 +8,7 @@ const key = (page: Page, letter: string) => accents(page).getByRole("button", { 
 
 test.describe("accent buttons", () => {
   test("a button types its letter at the cursor, keeps the cursor there, and the draft is saved", async ({ browser }) => {
-    const { context, page } = await proLearner(browser);
+    const { context, page } = await writingLearner(browser);
     await page.goto("/writing");
     await startFree(page).click();
     for (const letter of ["á", "é", "í", "ó", "ú", "ñ", "ü", "¿", "¡"]) await expect(key(page, letter)).toBeVisible();
@@ -26,7 +26,7 @@ test.describe("accent buttons", () => {
   });
 
   test("Shift, held or switched on, gives capitals", async ({ browser }) => {
-    const { context, page } = await proLearner(browser);
+    const { context, page } = await writingLearner(browser);
     await page.goto("/writing");
     await startFree(page).click();
     await writingBox(page).focus();
@@ -46,7 +46,7 @@ test.describe("accent buttons", () => {
   });
 
   test("the row types into the open correction box", async ({ browser }) => {
-    const { context, page } = await proLearner(browser);
+    const { context, page } = await writingLearner(browser);
     const piece: WritingPiece = await startPiece(page, "free");
     await page.route("**/api/writing/tests?language=es", (route) => route.fulfill({ json: [correcting(piece, "Tengo la perro y yo soy ido.")] }));
     await page.goto("/writing");

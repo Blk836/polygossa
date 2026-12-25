@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import type { WritingLadder, WritingPiece } from "../lib/writing-types";
-import { proLearner, startPiece, startTopic } from "./writing-helpers";
+import { writingLearner, startPiece, startTopic } from "./writing-helpers";
 
 const B1 = ["Tell a story with feelings", "Give and justify an opinion", "Write a formal letter", "Explain a problem",
   "Give advice", "Hopes and plans with reasons", "Write a short review", "Report what someone said"];
@@ -20,7 +20,7 @@ const progress = (page: Page) => page.getByRole("list", { name: "Skills at this 
 
 test.describe("the skill ladder", () => {
   test("the start page shows the level, how many skills are done, and each skill's passes", async ({ browser }) => {
-    const { context, page } = await proLearner(browser);
+    const { context, page } = await writingLearner(browser);
     await routeLadder(page, ladder([2, 2, 2, 2, 2, 1, 0, 0]));
     await page.goto("/writing");
     await expect(page.getByText("B1 · 5 of 8 skills", { exact: true })).toBeVisible();
@@ -31,7 +31,7 @@ test.describe("the skill ladder", () => {
   });
 
   test("skills to revisit are listed", async ({ browser }) => {
-    const { context, page } = await proLearner(browser);
+    const { context, page } = await writingLearner(browser);
     await routeLadder(page, ladder([0, 0, 0, 0, 0, 0, 0, 0], { revisit: [{ level: "A2", key: "compare", name: "Compare things" }] }));
     await page.goto("/writing");
     await expect(page.getByRole("list", { name: "To revisit" }).getByRole("listitem")).toHaveText(["Compare things · A2"]);
@@ -39,7 +39,7 @@ test.describe("the skill ladder", () => {
   });
 
   test("the top level says so", async ({ browser }) => {
-    const { context, page } = await proLearner(browser);
+    const { context, page } = await writingLearner(browser);
     await routeLadder(page, { ...ladder([2, 2, 2, 2, 2, 2, 2, 2]), level: "C1", top: true });
     await page.goto("/writing");
     await expect(page.getByText("C1 · top level for now", { exact: true })).toBeVisible();
@@ -47,7 +47,7 @@ test.describe("the skill ladder", () => {
   });
 
   test("a topic shows its level and skill", async ({ browser }) => {
-    const { context, page } = await proLearner(browser);
+    const { context, page } = await writingLearner(browser);
     await page.goto("/writing");
     await expect(page.getByRole("progressbar", { name: "Skills done at A1" })).toBeVisible();
     await startTopic(page).click();
@@ -57,7 +57,7 @@ test.describe("the skill ladder", () => {
   });
 
   test("a review topic is marked as a review", async ({ browser }) => {
-    const { context, page } = await proLearner(browser);
+    const { context, page } = await writingLearner(browser);
     const piece = await startPiece(page, "topic");
     const review: WritingPiece = { ...piece, review: true, level: "A2", skill: "Compare things" };
     await page.route("**/api/writing/tests", (route) =>

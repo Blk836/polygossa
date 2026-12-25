@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Button, ErrorNote, Field, Spinner, inputClass, selectClass } from "@/components/ui";
 import { api, errorMessage } from "@/lib/api";
@@ -143,7 +142,6 @@ function ImportList({ jobs }: { jobs: WordImportJob[] }) {
           <p className="text-muted">{importCounts(job)}</p>
           {importNote(job) && <p className="text-muted">{importNote(job)}</p>}
           {job.error && <p className="text-bad">{job.error}</p>}
-          {job.overLimit > 0 && <Link href="/settings/subscription" className="underline">See plans</Link>}
         </li>
       ))}
     </ul>

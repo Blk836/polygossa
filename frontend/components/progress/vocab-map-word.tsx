@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Button, ErrorNote, UpgradeNote } from "@/components/ui";
-import { api, ApiError, errorMessage } from "@/lib/api";
+import { Button, ErrorNote } from "@/components/ui";
+import { api, errorMessage } from "@/lib/api";
 import type { LanguageCode, VocabMapWord, WordLookup, WordStatus } from "@/lib/types";
 
 const STATUS_TEXT: Record<string, string> = {
@@ -84,6 +84,5 @@ function MeaningText({ meaning }: { meaning: string | null | undefined }) {
 }
 
 function SaveError({ error }: { error: unknown }) {
-  if (error instanceof ApiError && error.upgradeRequired) return <UpgradeNote message={error.message} />;
   return <ErrorNote message={errorMessage(error)} />;
 }

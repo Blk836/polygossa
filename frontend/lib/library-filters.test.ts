@@ -111,13 +111,9 @@ describe("sourceFromParam", () => {
 });
 
 describe("librarySubtitle", () => {
-  it("on the free plan, counts imports only and says saved items don't count", () => {
-    expect(librarySubtitle(3, 5, "es")).toBe("3 of 5 imported texts and videos on the free plan (all languages). Saved items don't count.");
-  });
-
-  it("without a limit, says what the page holds, in the language", () => {
-    expect(librarySubtitle(3, null, "es")).toBe("Spanish texts and videos you imported or saved");
-    expect(librarySubtitle(0, null, "")).toBe("Texts and videos you imported or saved");
+  it("says what the page holds, in the language", () => {
+    expect(librarySubtitle("fr")).toBe("French texts and videos you imported or saved");
+    expect(librarySubtitle("")).toBe("Texts and videos you imported or saved");
   });
 });
 

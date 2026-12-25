@@ -1,17 +1,12 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { cognitoConfig } from "@/lib/cognito";
 import { HOME } from "@/lib/nav";
-import { clearSession, keepSessionFresh, writeSession } from "@/lib/session";
 
 const TOKEN_COOKIE = "lector_token";
 const BACKEND_URL = process.env.BACKEND_URL ?? "http://localhost:8080";
-const PUBLIC_PATHS = ["/", "/login", "/signup"];
-const LEGAL_PAGES = ["/privacy", "/terms"];
 const AUTH_PAGES = ["/login", "/signup"];
-const LANDING = "/";
 
-const AUTO_LOGIN = process.env.AUTO_LOGIN !== "false" && !cognitoConfig();
+const AUTO_LOGIN = process.env.AUTO_LOGIN !== "false";
 
 async function devLogin(): Promise<string | null> {
   try {
@@ -40,35 +35,19 @@ async function autoLogin(request: NextRequest): Promise<NextResponse | null> {
 
 function signedOut(request: NextRequest): NextResponse {
   const { pathname, search } = request.nextUrl;
-  if (PUBLIC_PATHS.includes(pathname)) return NextResponse.next();
   const url = new URL("/login", request.url);
-  url.searchParams.set("next", pathname + search);
+  if (pathname !== "/") url.searchParams.set("next", pathname + search);
   return NextResponse.redirect(url);
 }
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  if (pathname === LANDING || LEGAL_PAGES.includes(pathname)) return NextResponse.next();
   if (!request.cookies.has(TOKEN_COOKIE)) {
     if (AUTH_PAGES.includes(pathname)) return NextResponse.next();
     return (AUTO_LOGIN && (await autoLogin(request))) || signedOut(request);
   }
   if (AUTH_PAGES.includes(pathname)) return NextResponse.redirect(new URL(HOME, request.url));
-  return renewed(request);
-}
-
-async function renewed(request: NextRequest): Promise<NextResponse> {
-  const session = await keepSessionFresh(cognitoConfig(), request.cookies);
-  if (session === "fresh") return NextResponse.next();
-  if (session === "ended") {
-    const response = signedOut(request);
-    clearSession(response.cookies);
-    return response;
-  }
-  request.cookies.set(TOKEN_COOKIE, session.access);
-  const response = NextResponse.next({ request: { headers: request.headers } });
-  writeSession(response.cookies, session);
-  return response;
+  return NextResponse.next();
 }
 
 export const config = {

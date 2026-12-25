@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ApiError, api, errorMessage } from "@/lib/api";
+import { api, errorMessage } from "@/lib/api";
 import { savedMeaning, wordTypeLine } from "@/lib/dictionary";
 import type { LanguageCode, TextDetail, Token, WordLookup, WordStatus } from "@/lib/types";
 import type { PopupTarget } from "./word-popup";
@@ -16,7 +16,6 @@ interface Options {
   names: string[];
   onSaved: () => void;
   onKnownWord?: (target: PopupTarget, saved: boolean) => void;
-  onNotice: (message: string | null) => void;
   onError: (message: string) => void;
 }
 
@@ -47,7 +46,7 @@ function baseWord(target: PopupTarget, lookup: WordLookup | null): { lemma?: str
 }
 
 export function useVocabularyStatus(opts: Options) {
-  const { language, textId, onSaved, onKnownWord, onNotice, onError } = opts;
+  const { language, textId, onSaved, onKnownWord, onError } = opts;
   const [statuses, setStatuses] = useState(opts.initialStatuses);
   const [phrases, setPhrases] = useState(opts.initialPhrases);
   const statusesRef = useRef(statuses);
@@ -71,13 +70,7 @@ export function useVocabularyStatus(opts: Options) {
     [language, textId],
   );
 
-  const reportFailure = useCallback(
-    (e: unknown) => {
-      if (e instanceof ApiError && e.upgradeRequired) onNotice(e.message);
-      else onError(errorMessage(e));
-    },
-    [onNotice, onError],
-  );
+  const reportFailure = useCallback((e: unknown) => onError(errorMessage(e)), [onError]);
 
   const autoSave = useCallback(
     (token: Token, sentence: string) => {
@@ -153,7 +146,6 @@ export function useVocabularyStatus(opts: Options) {
 
   const pickMeaning = useCallback(
     async (target: PopupTarget, meaning: string) => {
-      onNotice(null);
       const before = statusOf(target) ?? null;
       if (before === null) apply(target, "learning");
       try {
@@ -166,12 +158,11 @@ export function useVocabularyStatus(opts: Options) {
         reportFailure(e);
       }
     },
-    [onNotice, statusOf, apply, save, onSaved, reportFailure],
+    [statusOf, apply, save, onSaved, reportFailure],
   );
 
   const setStatus = useCallback(
     async (target: PopupTarget, status: WordStatus | null) => {
-      onNotice(null);
       const before = statusOf(target) ?? null;
       const newlyKnown = target.kind === "word" && status === "known" && before !== "known";
       if (newlyKnown) onKnownWord?.(target, false);
@@ -185,7 +176,7 @@ export function useVocabularyStatus(opts: Options) {
         reportFailure(e);
       }
     },
-    [onNotice, statusOf, apply, write, onKnownWord, onSaved, reportFailure],
+    [statusOf, apply, write, onKnownWord, onSaved, reportFailure],
   );
 
   const markRemainingKnown = useCallback((tokens: Token[]) => {

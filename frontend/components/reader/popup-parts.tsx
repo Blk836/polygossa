@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { dictionaryLinks, meaningView, wordTypeLine } from "@/lib/dictionary";
 import { canSpeak, speak } from "@/lib/speech";
 import type { DictionaryResult, WordLookup, WordStatus } from "@/lib/types";
@@ -158,10 +157,9 @@ const SENTENCE_LABELS: Record<SentenceState, string> = {
   saved: "✓ Sentence saved",
 };
 
-export function ExtraActions({ sentenceState, onSaveSentence, isPro, aiBusy, onExplain, onTranslate, onExample, onPlay }: {
+export function ExtraActions({ sentenceState, onSaveSentence, aiBusy, onExplain, onTranslate, onExample, onPlay }: {
   sentenceState: SentenceState;
   onSaveSentence: () => void;
-  isPro: boolean;
   aiBusy: boolean;
   onExplain: () => void;
   onTranslate: () => void;
@@ -173,15 +171,9 @@ export function ExtraActions({ sentenceState, onSaveSentence, isPro, aiBusy, onE
       <button onClick={onSaveSentence} disabled={sentenceState !== "idle"} className={`${actionButton} disabled:opacity-60`}>
         {SENTENCE_LABELS[sentenceState]}
       </button>
-      {isPro ? (
-        <>
-          <button onClick={onExplain} disabled={aiBusy} className={actionButton}>Explain with AI</button>
-          <button onClick={onTranslate} disabled={aiBusy} className={actionButton}>Translate sentence</button>
-          <button onClick={onExample} disabled={aiBusy} className={actionButton}>{aiBusy ? "Thinking…" : "AI example"}</button>
-        </>
-      ) : (
-        <Link href="/settings/subscription" className="rounded-lg px-2.5 py-1.5 text-muted underline">AI explanations with Pro</Link>
-      )}
+      <button onClick={onExplain} disabled={aiBusy} className={actionButton}>Explain with AI</button>
+      <button onClick={onTranslate} disabled={aiBusy} className={actionButton}>Translate sentence</button>
+      <button onClick={onExample} disabled={aiBusy} className={actionButton}>{aiBusy ? "Thinking…" : "AI example"}</button>
       {onPlay && (
         <button onClick={onPlay} className={`ml-auto flex items-center gap-1 ${actionButton}`}>
           <PlayIcon className="size-3" /> Play from here

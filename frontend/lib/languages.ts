@@ -19,8 +19,8 @@ export const LANGUAGES: LanguageInfo[] = [
   { code: "ko", name: "Korean", native: "한국어", speechLocale: "ko-KR", cjk: true },
 ];
 
-const PAUSED = new Set<LanguageCode>(["ja", "zh", "ko"]);
-export const LEARNING_LANGUAGES: LanguageInfo[] = LANGUAGES.filter((l) => !PAUSED.has(l.code));
+export const LEARNING_LANGUAGE: LanguageCode = "fr";
+export const LEARNING_LANGUAGES: LanguageInfo[] = LANGUAGES.filter((l) => l.code === LEARNING_LANGUAGE);
 
 export const CEFR_LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"] as const;
 

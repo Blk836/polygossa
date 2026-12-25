@@ -65,6 +65,7 @@ test("sign-up and sign-in offer email and password only, with no legal links", a
 });
 
 test("onboarding starts French without asking for a language", async ({ page }) => {
+  await page.goto("/library");
   const me = await (await page.request.get("/api/me")).json();
   await page.route("**/api/me", (route) =>
     route.request().method() === "PATCH"
