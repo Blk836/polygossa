@@ -5,7 +5,7 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { useMe } from "@/components/me-context";
 import { WritingSkeleton } from "@/components/skeletons/pages";
 import { Bone, RowsBone, SectionLoading } from "@/components/skeletons/parts";
-import { Button, Empty, ErrorNote, PageHeader, UpgradeNote } from "@/components/ui";
+import { Empty, ErrorNote, PageHeader, UpgradeNote } from "@/components/ui";
 import { CorrectionStep } from "@/components/writing/corrections";
 import { GradeView } from "@/components/writing/grade-view";
 import { StrengthenStep } from "@/components/writing/strengthen";
@@ -56,7 +56,7 @@ function OpenPiece({ view, onChanged, onBack }: {
   const { kind, piece } = view;
   return (
     <>
-      <Button variant="secondary" className="mb-4" onClick={onBack}><span aria-hidden>←</span>Back</Button>
+      <button type="button" onClick={onBack} className="mb-4 inline-block text-sm text-muted hover:text-ink">← Writing</button>
       {kind === "write" && <WritingEditor key={piece.id} piece={piece} onDone={onChanged} />}
       {kind === "correct" && <CorrectionStep key={piece.id} piece={piece} onChanged={onChanged} />}
       {kind === "strengthen" && <StrengthenStep key={piece.id} piece={piece} onChanged={onChanged} />}
