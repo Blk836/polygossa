@@ -25,4 +25,20 @@ class WritingPromptsTest {
         assertThat(WritingPrompts.grade(topic(null), WritingGrader.CRITERIA)).doesNotContain("must use")
                 .doesNotContain("at most 2");
     }
+
+    @Test
+    void correctionsMustLeaveEverySentenceCorrect() {
+        String prompt = WritingPrompts.grade(new WritingGrader.Submission(Language.FR, null, null, 3,
+                "words", 30, "text", null, null, null), WritingGrader.FREE_CRITERIA);
+        assertThat(prompt).contains("reread each whole sentence with its corrections applied")
+                .contains("include any missing word the sentence needs, such as a subject")
+                .doesNotContain("shortest span that shows the error");
+    }
+
+    @Test
+    void aRewriteIsCheckedInsideItsWholeSentence() {
+        assertThat(WritingPrompts.check(Language.FR))
+                .contains("put the rewrite back into its whole sentence")
+                .contains("right alone but leaves the sentence wrong");
+    }
 }
