@@ -29,7 +29,7 @@ public record AppProperties(
             @DefaultValue("https://api.openai.com/v1") String baseUrl,
             @DefaultValue("gpt-4o-mini") String model,
             @DefaultValue("30s") Duration timeout,
-            @DefaultValue("30") int dailyLimit,
+            @DefaultValue("1000") int dailyLimit,
             @DefaultValue("text-embedding-3-small") String embeddingModel,
             @DefaultValue("15s") Duration meaningTimeout,
             @DefaultValue("gpt-4.1-mini") String meaningModel,
