@@ -11,11 +11,7 @@ import { languageInfo } from "@/lib/languages";
 import type { WritingPiece } from "@/lib/writing-types";
 import { countWriting } from "@/lib/writing";
 
-export function WritingEditor({ piece, onDone, onBack }: {
-  piece: WritingPiece;
-  onDone: (t: WritingPiece) => void;
-  onBack: () => void;
-}) {
+export function WritingEditor({ piece, onDone }: { piece: WritingPiece; onDone: (t: WritingPiece) => void }) {
   const draft = useSavedText(`writing/tests/${piece.id}/draft`, piece.content ?? "");
   const { text } = draft;
   const [busy, setBusy] = useState(false);
@@ -50,7 +46,6 @@ export function WritingEditor({ piece, onDone, onBack }: {
       <WritingArea language={piece.language} label="Your writing" text={text} onChange={draft.change} />
       <div className="flex flex-wrap items-center gap-3">
         <Button onClick={() => void submit()} disabled={!enough}>Submit</Button>
-        <Button variant="secondary" onClick={() => { draft.save(); onBack(); }}>Back</Button>
         <span className={`text-sm tabular-nums ${enough ? "text-good" : "text-muted"}`}>
           {piece.kind === "topic" ? `${count} / ${piece.minWords} ${piece.unit}` : `${count} ${piece.unit}`}
         </span>

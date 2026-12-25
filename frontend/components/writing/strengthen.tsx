@@ -17,7 +17,7 @@ export function StrengthenStep({ piece, onChanged }: { piece: WritingPiece; onCh
       <section aria-label="Strengthen your writing" className="space-y-4 rounded-xl border border-line bg-card p-5">
         <div>
           <h2 className="font-display text-lg font-semibold">Strengthen your writing</h2>
-          <p className="mt-1 text-sm text-muted">This piece didn&apos;t pass, so revise it once before your next one. Whatever it scores, one revision finishes it.</p>
+          <p className="mt-1 text-sm text-muted">This piece didn&apos;t pass, so revise it once before your next one. If the revision gets at least 4 in every part and reads at the topic&apos;s level, the piece passes.</p>
         </div>
         {error && <SuggestionsFailed error={error} onRetry={retry} />}
         {parts.map((part) => (

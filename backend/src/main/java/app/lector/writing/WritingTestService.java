@@ -69,7 +69,7 @@ public class WritingTestService {
     private List<WritingLadder.Piece> ladderPieces(User user, Language language) {
         return tests.findByUserIdAndLanguageAndKindOrderByStartedAtAscIdAsc(user.getId(), language, WritingKind.TOPIC)
                 .stream().map(t -> {
-                    Grade grade = views.grade(t);
+                    Grade grade = views.standing(t);
                     return new WritingLadder.Piece(t.getPromptId(), t.getLevel(),
                             grade == null ? null : WritingPass.judge(t.getLevel(), grade).passed(), t.isReview());
                 }).toList();
@@ -80,7 +80,7 @@ public class WritingTestService {
         return WritingTopicMap.build(bank, tests
                 .findByUserIdAndLanguageAndKindOrderByStartedAtAscIdAsc(user.getId(), language, WritingKind.TOPIC)
                 .stream().filter(t -> t.getSubmittedAt() != null).map(t -> {
-                    Grade grade = views.grade(t);
+                    Grade grade = views.standing(t);
                     return new WritingTopicMap.Entry(t.getId(), t.getPromptId(), t.getLevel(),
                             grade == null ? null : WritingGrader.points(grade),
                             grade == null ? null : WritingGrader.outOf(grade),

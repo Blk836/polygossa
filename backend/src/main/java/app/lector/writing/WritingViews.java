@@ -12,8 +12,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 import org.springframework.stereotype.Component;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
@@ -31,12 +33,12 @@ public class WritingViews {
                            List<String> passReasons, String gradeError,
                            String gradeModel,
                            String gradePromptVersion, List<FixDto> fixes, Integer correctionsLeft, String checkError,
-                           ImproveDto improve) {
+                           ImproveDto improve, Integer revisedPoints) {
 
         PieceDto withCheckError(String error) {
             return new PieceDto(id, kind, language, level, prompt, skill, review, minWords, unit, startedAt, status, content,
                     wordCount, submittedAt, grade, points, outOf, passed, passReasons, gradeError, gradeModel, gradePromptVersion, fixes,
-                    correctionsLeft, error, improve);
+                    correctionsLeft, error, improve, revisedPoints);
         }
     }
 
@@ -45,7 +47,7 @@ public class WritingViews {
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record ImproveDto(List<String> required, Map<String, List<Suggestion>> suggestions, String draft,
-                             WritingImprovement.Revision revision) {}
+                             WritingImprovement.Revision revision, List<String> passReasons) {}
 
     public record Fix(boolean fixed, int attempts, String rewrite, String hint) {
 
@@ -101,6 +103,20 @@ public class WritingViews {
         return pass(t, grade).map(p -> !p.passed()).orElse(false);
     }
 
+    static boolean passes(WritingTest t, Grade grade) {
+        return pass(t, grade).map(WritingPass.Result::passed).orElse(false);
+    }
+
+    public Grade standing(WritingTest t) {
+        Grade first = grade(t);
+        if (first == null || passes(t, first)) {
+            return first;
+        }
+        WritingImprovement i = improvement(t);
+        return Stream.of(Optional.ofNullable(i.best()), Optional.ofNullable(i.revision()).map(r -> r.grade()))
+                .flatMap(Optional::stream).filter(g -> passes(t, g)).findFirst().orElse(first);
+    }
+
     static boolean marked(WritingTest t) {
         return t.getKind() != WritingKind.TEST && t.getGradeJson() != null;
     }
@@ -122,7 +138,8 @@ public class WritingViews {
         WritingImprovement i = improvement(t);
         boolean revisionDue = t.awaitsRevision() || "correcting".equals(status) && missed(t, grade);
         return new ImproveDto(revisionDue ? WritingPass.toStrengthen(grade) : null, i.suggestions(), i.draft(),
-                i.revision());
+                i.revision(), i.revision() == null ? null
+                        : pass(t, i.revision().grade()).map(WritingPass.Result::reasons).orElse(null));
     }
 
     public String write(Object value) {
@@ -134,15 +151,18 @@ public class WritingViews {
         Grade grade = grade(t);
         List<Fix> fixes = fixes(t);
         boolean correcting = "correcting".equals(status);
+        Grade standing = standing(t);
+        boolean revised = !Objects.equals(standing, grade);
         boolean submitted = t.getSubmittedAt() != null;
         return new PieceDto(t.getId(), t.getKind().name().toLowerCase(Locale.ROOT), t.getLanguage(), t.getLevel(),
                 t.getSituation(), skillName(t), t.getKind() == WritingKind.TOPIC ? t.isReview() : null, t.getMinimum(), WritingRules.unit(t.getLanguage()), t.getStartedAt(), status,
                 t.getContent(), submitted ? t.getWordCount() : null, t.getSubmittedAt(),
                 correcting ? hidden(grade, fixes) : grade, grade == null ? null : WritingGrader.points(grade),
-                grade == null ? null : WritingGrader.outOf(grade), pass(t, grade).map(WritingPass.Result::passed).orElse(null),
-                pass(t, grade).map(WritingPass.Result::reasons).orElse(null), grade == null ? t.getGradeError() : null,
+                grade == null ? null : WritingGrader.outOf(grade), pass(t, standing).map(WritingPass.Result::passed).orElse(null),
+                pass(t, standing).map(WritingPass.Result::reasons).orElse(null), grade == null ? t.getGradeError() : null,
                 t.getGradeModel(), t.getGradePromptVersion(), fixes.isEmpty() ? null : views(fixes, grade),
-                correctionsLeft(t, grade, fixes), null, improve(t, grade, status));
+                correctionsLeft(t, grade, fixes), null, improve(t, grade, status),
+                revised ? WritingGrader.points(standing) : null);
     }
 
     private static Optional<WritingPass.Result> pass(WritingTest t, Grade grade) {

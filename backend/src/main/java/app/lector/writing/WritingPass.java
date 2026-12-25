@@ -1,6 +1,5 @@
 package app.lector.writing;
 
-import app.lector.ai.WritingGrader;
 import app.lector.ai.WritingGrader.Grade;
 import app.lector.ai.WritingGrader.RubricScore;
 import java.util.ArrayList;
@@ -9,8 +8,7 @@ import java.util.stream.Stream;
 
 public final class WritingPass {
 
-    public static final int PASS_POINTS = 15;
-    public static final int PART_MINIMUM = 3;
+    public static final int PART_MINIMUM = 4;
     private static final int TIED_PARTS = 2;
 
     public record Result(boolean passed, List<String> reasons) {}
@@ -22,9 +20,6 @@ public final class WritingPass {
             return new Result(false, List.of());
         }
         List<String> reasons = new ArrayList<>();
-        if (WritingGrader.points(grade) < PASS_POINTS) {
-            reasons.add("a pass needs " + PASS_POINTS + " / " + WritingGrader.outOf(grade));
-        }
         grade.rubric().stream().filter(r -> r.score() < PART_MINIMUM)
                 .forEach(r -> reasons.add(r.criterion() + " needs at least " + PART_MINIMUM + " / 5"));
         if (below(grade.level(), topicLevel)) {
