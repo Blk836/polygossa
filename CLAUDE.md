@@ -52,7 +52,8 @@ different one each time; the same commit has gone red then green on a re-run sin
 when its test is fixed.
 - `e2e/page-skeletons.spec.ts` › "with reduced motion the outline doesn't pulse": the outline's animation name read
   "" instead of "pulse" (suspected: read before the stylesheet applied). Seen 2026-10-24, PR #73 (sentence view);
-  passed 3 of 3 alone. Again on 2026-11-01, PR #84 (fourth run); passed 3 of 3 alone.
+  passed 3 of 3 alone. Again on 2026-11-01, PR #84 (fourth run); passed 3 of 3 alone. Again on
+  2026-12-25, PR #108 (writing corrections, backend only); passed 3 of 3 alone.
 - `e2e/playlist-save.spec.ts` › "Explore's playlist cards have a Save button that keeps its state": after reloading,
   the card's Save button wasn't found within 5 s. Seen 2026-10-22, PR #209 (people's names); passed 3 of 3 alone.
 - `e2e/card-layout.spec.ts` › "a category or search grid follows the layout": Explore showed "This page couldn't
