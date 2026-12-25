@@ -262,3 +262,35 @@ test.describe("passing with a revision", () => {
     await context.close();
   });
 });
+
+test("after a revision the parts to improve and their suggestions are the revision's", async ({ browser }) => {
+  const { context, page } = await proLearner(browser);
+  const t = await startPiece(page, "topic");
+  const state = await open(page, marked(t, [5, 4, 4, 4], { improve: { suggestions: { vocabulary: TIPS.vocabulary } } }));
+  await page.route("**/revision", (route) => {
+    const { content } = route.request().postDataJSON() as { content: string };
+    const grade = { ...state.piece.grade!, rubric: rubric(5, 5, 3, 4).map((r) => ({ ...r, comment: `Revised ${r.criterion}.` })), corrections: [] };
+    state.piece = { ...state.piece, improve: { suggestions: {}, passReasons: ["vocabulary needs at least 4 / 5"], revision: { content, wordCount: 60, at: new Date().toISOString(), grade } } };
+    return route.fulfill({ json: state.piece });
+  });
+  await page.goto(`/writing?piece=${t.id}`);
+  await improveButton(page, "Vocabulary").click();
+  await part(page, "Vocabulary").getByRole("button", { name: "Revise my writing" }).click();
+  await revisionBox(page).fill(`${answerFor(t)} normalmente`);
+  await handIn(page).click();
+
+  await expect(revision(page).getByText("Revised vocabulary.")).toBeVisible();
+  await expect(page.getByText("Say what the dog eats.")).toHaveCount(0);
+  await expect(improveButton(page, "Grammar")).toHaveCount(0);
+  const first = page.getByRole("region", { name: "Your first try" });
+  await expect(first.getByTestId("writing-score")).toHaveText("17 / 20");
+  await expect(first.getByRole("button", { name: /^Improve this/ })).toHaveCount(0);
+
+  await routeSuggestions(page, state, { vocabulary: [{ advice: "Name the toy." }] });
+  await improveButton(page, "Vocabulary").click();
+  await expect(revision(page).getByText("Name the toy.")).toBeVisible();
+  expect(state.suggestionCalls).toBe(1);
+  await part(page, "Vocabulary").getByRole("button", { name: "Revise my writing" }).click();
+  await expect(revisionBox(page)).toHaveValue(`${answerFor(t)} normalmente`);
+  await context.close();
+});

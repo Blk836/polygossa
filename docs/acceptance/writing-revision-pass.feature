@@ -75,3 +75,28 @@ Feature: A piece can be improved until it passes
       Given I submitted a piece and clicked "Back" before the marking finished
       When the marking finishes
       Then I stay on the start page
+
+  Rule: After a revision, advice is about the revision
+
+    Scenario: Suggestions are made again for the revised text
+      Given I read the vocabulary suggestions for my first text and handed in a revision
+      When I click "Improve this" on Vocabulary
+      Then I get new suggestions, made from my revision, its scores and its mistakes
+      And opening them again asks the AI nothing more
+
+    Scenario: The parts shown to improve are the revision's
+      Given my revision scored vocabulary 3 where my first try scored 2
+      Then "Your revision" shows Vocabulary 3 / 5 with its new comment and "Improve this"
+      And my first scores are below, under "Your first try", without "Improve this"
+
+    Scenario: A part that lost marks can be improved, one that reached 5 can't
+      Given my revision scored vocabulary 5 and coherence 3
+      Then "Improve this" is on Coherence and not on Vocabulary
+
+    Scenario: Suggestions kept from before this change
+      Given a piece I already revised still has the suggestions for my first text
+      Then they are no longer shown, and "Improve this" gets new ones
+
+    Scenario: A revision that couldn't be marked
+      Given my revision is saved but not marked yet
+      Then the suggestions for my first text stay until it is marked
