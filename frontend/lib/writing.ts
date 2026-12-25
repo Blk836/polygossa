@@ -1,5 +1,5 @@
 import type { RubricScore } from "./types";
-import type { WritingLadder, WritingPiece } from "./writing-types";
+import type { WritingGrade, WritingLadder, WritingPiece } from "./writing-types";
 
 const WORD = /[\p{L}\p{M}\p{N}]+/gu;
 const CHARACTER = /[\p{L}\p{N}]/gu;
@@ -30,6 +30,45 @@ export function scoreChanges(first: RubricScore[], revised: RubricScore[]): Scor
     return after ? [{ name: criterionName(r.criterion), before: r.score, after: after.score }] : [];
   });
 }
+
+export type LatestVersion = { text: string; grade: WritingGrade; changes: ScoreChange[]; revised: boolean };
+
+export function latestVersion(piece: Pick<WritingPiece, "content" | "improve">, first: WritingGrade): LatestVersion {
+  const revision = piece.improve?.revision;
+  if (!revision?.grade) return { text: piece.content ?? "", grade: first, changes: [], revised: false };
+  return { text: revision.content, grade: revision.grade, changes: scoreChanges(first.rubric, revision.grade.rubric), revised: true };
+}
+
+export function reviseLabel({ improve }: Pick<WritingPiece, "improve">, grade: WritingGrade): string | null {
+  if (!improve) return null;
+  if (improve.draft !== undefined) return "Continue your revision";
+  if (improve.revision) return "Revise again";
+  return grade.rubric.some((r) => r.score < 5) ? "Revise my writing" : null;
+}
+
+type Verdict = Pick<WritingPiece, "points" | "revisedPoints" | "review" | "skill" | "passed" | "passReasons" | "improve">;
+
+const PART_REASON = / needs at least \d+ \/ \d+$/;
+
+function shorter(reasons: string[]): string[] {
+  const parts = reasons.filter((r) => PART_REASON.test(r));
+  if (parts.length < 2) return reasons;
+  return [`every part${parts[0].match(PART_REASON)![0]}`, ...reasons.filter((r) => !PART_REASON.test(r))];
+}
+
+function passed(piece: Verdict): string {
+  const towards = `counts towards “${piece.skill}”`;
+  if (piece.revisedPoints === undefined) return piece.review ? "Review passed" : `Pass: ${towards}`;
+  const change = `passed after revision: ${piece.points} → ${piece.revisedPoints}`;
+  return piece.review ? `Review ${change}` : `P${change.slice(1)}, ${towards}`;
+}
+
+const missed = (piece: Verdict, reasons: string[]) => `${piece.review ? "Review not passed" : "Not a pass yet"}: ${reasons.join("; ")}`;
+
+export const fullPassLine = (piece: Verdict) => (piece.passed ? passed(piece) : missed(piece, piece.passReasons ?? []));
+
+export const passLine = (piece: Verdict) =>
+  piece.passed ? passed(piece) : missed(piece, shorter(piece.improve?.passReasons ?? piece.passReasons ?? []));
 
 export function afterCorrections(piece: Pick<WritingPiece, "grade" | "improve">): string | null {
   if (!piece.improve) return null;

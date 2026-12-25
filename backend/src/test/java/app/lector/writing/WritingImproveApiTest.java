@@ -97,6 +97,53 @@ class WritingImproveApiTest extends WritingApiBase {
     }
 
     @Test
+    void afterARevisionSuggestionsAreAboutTheRevision() throws Exception {
+        long id = submitted("topic", scores(5, 4, 3, 5, ""));
+        coach();
+        suggest(id, null, 200);
+        String revised = words(61) + " je suis allé";
+        AI.reply(scores(5, 5, 3, 4, MISTAKE));
+        assertThat(revise(id, revised, 200).get("improve").get("suggestions")).isEmpty();
+        int calls = AI.requests().size();
+        AI.replyWhen(COACH, "{\"suggestions\": {\"vocabulary\": [{\"quote\": \"je suis\", \"advice\": \"New\"}]}}");
+        JsonNode fresh = suggest(id, "vocabulary", 200).get("improve").get("suggestions").get("vocabulary");
+        assertThat(fresh.get(0).get("advice").asString()).isEqualTo("New");
+        assertThat(fresh.get(0).get("quote").asString()).isEqualTo("je suis");
+        assertThat(AI.requests().getLast()).contains(revised).contains("vocabulary 3 / 5").contains("Agreement")
+                .doesNotContain("already corrected");
+        suggest(id, "vocabulary", 200);
+        assertThat(AI.requests()).hasSize(calls + 1);
+        suggest(id, "grammar", 400);
+        AI.replyWhen(COACH, SUGGESTIONS);
+        assertThat(suggest(id, "coherence", 200).get("improve").get("suggestions")).hasSize(2);
+    }
+
+    @Test
+    void suggestionsKeptFromBeforeTheRevisionAreNotShown() throws Exception {
+        long id = submitted("topic", scores(5, 4, 4, 4, ""));
+        coach();
+        suggest(id, "vocabulary", 200);
+        AI.reply(scores(5, 4, 3, 4, ""));
+        revise(id, words(61), 200);
+        jdbc.update("update writing_tests set improve_json = (improve_json::jsonb - 'about' || "
+                + "'{\"suggestions\": {\"vocabulary\": [{\"advice\": \"Old\"}]}}')::text where id = ?", id);
+        assertThat(piece(id).get("improve").get("suggestions")).isEmpty();
+        assertThat(suggest(id, "vocabulary", 200).toString()).contains("Name the meal").doesNotContain("Old");
+    }
+
+    @Test
+    void suggestionsStayUntilTheRevisionIsMarked() throws Exception {
+        long id = submitted("topic", scores(5, 4, 4, 4, ""));
+        coach();
+        suggest(id, "vocabulary", 200);
+        AI.setFailing(true);
+        assertThat(revise(id, words(61), 200).get("improve").get("suggestions")).hasSize(1);
+        AI.setFailing(false);
+        AI.reply(scores(5, 4, 4, 4, ""));
+        assertThat(api.post(user, path(id, "/revision/grade"), "{}", 200).get("improve").get("suggestions")).isEmpty();
+    }
+
+    @Test
     void grammarSuggestionsGetTheMistakesAndOnlyQuoteWhatIsInTheText() throws Exception {
         long id = submitted("topic", scores(5, 4, 4, 4, MISTAKE));
         fixes(user, id, Map.of(0, "je suis allée"), 200);

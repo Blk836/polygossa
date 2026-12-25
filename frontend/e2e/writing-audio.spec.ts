@@ -38,6 +38,9 @@ async function openFinished(page: Page, piece: WritingPiece, audio: () => { stat
     route.fulfill({ status: 200, contentType: "audio/wav", body: silentWav(400) }));
   await page.goto("/writing");
   await page.getByRole("region", { name: "Past writing" }).getByRole("button").first().click();
+  await expect(page.getByTestId("writing-score")).toBeVisible();
+  expect(calls.audio).toBe(0);
+  await page.getByText("Corrected text and audio").click();
   return calls;
 }
 

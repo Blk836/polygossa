@@ -1,13 +1,35 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import type { WritingPiece } from "../lib/writing-types";
 import { MISTAKES, answerFor, correcting, finished, holdSubmit, ok, proLearner, startFree, startPiece, startTopic, submitButton, writingBox } from "./writing-helpers";
 
-const back = (page: Page) => page.getByRole("button", { name: "Back", exact: true });
+const back = (page: Page) => page.getByRole("button", { name: "← Writing", exact: true });
 const pastWriting = (page: Page) => page.getByRole("region", { name: "Past writing" });
 const history = (page: Page, pieces: () => WritingPiece[]) =>
   page.route("**/api/writing/tests?language=es", (route) => route.fulfill({ json: pieces() }));
 
+const look = (link: Locator) =>
+  link.evaluate((el) => {
+    const { color, fontSize, fontWeight, lineHeight, backgroundColor, borderTopWidth, paddingLeft } = getComputedStyle(el);
+    const { x, height } = el.getBoundingClientRect();
+    const gap = Math.round(el.getBoundingClientRect().top - document.querySelector("h1")!.getBoundingClientRect().bottom);
+    return { color, fontSize, fontWeight, lineHeight, backgroundColor, borderTopWidth, paddingLeft, x, height, gap };
+  });
+
 test.describe("the way back", () => {
+  test("it looks like the back link on the All topics page", async ({ browser }) => {
+    const { context, page } = await proLearner(browser);
+    await page.goto("/writing/topics");
+    const link = page.getByRole("link", { name: "← Writing" });
+    await expect(link).toBeVisible();
+    const expected = await look(link);
+    await page.goto("/writing");
+    await startFree(page).click();
+    await expect(back(page)).toBeVisible();
+    await page.mouse.move(0, 0);
+    await expect.poll(() => look(back(page))).toEqual(expected);
+    await context.close();
+  });
+
   test("from corrections it leads to the start page, where Continue returns to them", async ({ browser }) => {
     const { context, page } = await proLearner(browser);
     const t = await startPiece(page, "topic");

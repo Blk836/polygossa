@@ -62,8 +62,12 @@ Feature: A piece can be improved until it passes
 
     Scenario: Back is at the top of every piece
       Given I'm writing, correcting, strengthening or looking at a result
-      When I click "Back"
+      When I click "← Writing"
       Then I'm on Writing's start page, with my work saved
+
+    Scenario: The way back looks like the rest of the app
+      When I open a piece
+      Then "← Writing" is the same small grey text link as on the All topics page, in the same place
 
     Scenario: An unfinished piece can be picked up again
       Given I went back from a piece with corrections or a revision still to do
@@ -72,6 +76,56 @@ Feature: A piece can be improved until it passes
       Then I'm back where I was
 
     Scenario: Leaving while a piece is being marked doesn't pull me back
-      Given I submitted a piece and clicked "Back" before the marking finished
+      Given I submitted a piece and clicked "← Writing" before the marking finished
       When the marking finishes
       Then I stay on the start page
+
+  Rule: After a revision, advice is about the revision
+
+    Scenario: Suggestions are made again for the revised text
+      Given I read the vocabulary suggestions for my first text and handed in a revision
+      When I click "Improve this" on Vocabulary
+      Then I get new suggestions, made from my revision, its scores and its mistakes
+      And opening them again asks the AI nothing more
+
+    Scenario: The parts shown to improve are the revision's
+      Given my revision scored vocabulary 3 where my first try scored 2
+      Then the Vocabulary row shows 3 / 5 and ↑1, with its new comment and "Improve"
+      And nothing under "Your first try" can be improved
+
+    Scenario: A part that lost marks can be improved, one that reached 5 can't
+      Given my revision scored vocabulary 5 and coherence 3
+      Then "Improve this" is on Coherence and not on Vocabulary
+
+    Scenario: Suggestions kept from before this change
+      Given a piece I already revised still has the suggestions for my first text
+      Then they are no longer shown, and "Improve this" gets new ones
+
+    Scenario: A revision that couldn't be marked
+      Given my revision is saved but not marked yet
+      Then the suggestions for my first text stay until it is marked
+
+  Rule: A result shows only the latest version, and folds the rest away
+
+    Scenario: One score, one row per part, one copy of my text
+      When I open a finished piece
+      Then the score, whether it passes, the summary and "Revise again" are at the top
+      And each part is one row with its score, its change from my first try and its comment
+      And my text is shown once
+
+    Scenario: Several parts short of a pass
+      Given two or more parts scored under 4
+      Then the result says "Not a pass yet: every part needs at least 4 / 5" once
+
+    Scenario: Mistakes are marked in my text
+      When I click a marked mistake
+      Then its fix and the reason show under the text, and clicking it again hides them
+      And a mistake that can't be found in the text is listed under it
+
+    Scenario: The rest opens when I ask
+      Then "Tips" and "Your first try: 11 / 20" are closed until I click them
+      And my first try holds its scores, my first text with its mistakes, and the corrected text with audio
+      And a piece without a revision has "Corrected text and audio" instead
+
+    Scenario: The result on a phone
+      Then the page doesn't scroll sideways
