@@ -121,14 +121,16 @@ public class WritingViews {
         return t.getKind() != WritingKind.TEST && t.getGradeJson() != null;
     }
 
-    WritingCoach.Piece coached(WritingTest t, Grade grade) {
+    WritingCoach.Piece coached(WritingTest t, Grade grade, WritingImprovement improvement) {
         boolean correcting = "correcting".equals(status(t));
         List<Fix> fixes = fixes(t);
         List<Correction> unsolved = correcting ? IntStream.range(0, fixes.size())
                 .filter(i -> !fixes.get(i).fixed() && !fixes.get(i).revealed())
                 .mapToObj(i -> grade.corrections().get(i)).toList() : List.of();
-        return new WritingCoach.Piece(t.getLanguage(), t.getLevel(), t.getSituation(),
-                correcting ? t.getContent() : grade.correctedText(), grade, unsolved);
+        String text = correcting ? t.getContent()
+                : improvement.remarked() ? improvement.revision().content() : grade.correctedText();
+        return new WritingCoach.Piece(t.getLanguage(), t.getLevel(), t.getSituation(), text, grade, unsolved,
+                improvement.remarked());
     }
 
     private ImproveDto improve(WritingTest t, Grade grade, String status) {
@@ -137,7 +139,7 @@ public class WritingViews {
         }
         WritingImprovement i = improvement(t);
         boolean revisionDue = t.awaitsRevision() || "correcting".equals(status) && missed(t, grade);
-        return new ImproveDto(revisionDue ? WritingPass.toStrengthen(grade) : null, i.suggestions(), i.draft(),
+        return new ImproveDto(revisionDue ? WritingPass.toStrengthen(grade) : null, i.current(), i.draft(),
                 i.revision(), i.revision() == null ? null
                         : pass(t, i.revision().grade()).map(WritingPass.Result::reasons).orElse(null));
     }

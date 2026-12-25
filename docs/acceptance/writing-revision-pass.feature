@@ -86,8 +86,8 @@ Feature: A piece can be improved until it passes
 
     Scenario: The parts shown to improve are the revision's
       Given my revision scored vocabulary 3 where my first try scored 2
-      Then "Your revision" shows Vocabulary 3 / 5 with its new comment and "Improve this"
-      And my first scores are below, under "Your first try", without "Improve this"
+      Then the Vocabulary row shows 3 / 5 and ↑1, with its new comment and "Improve"
+      And nothing under "Your first try" can be improved
 
     Scenario: A part that lost marks can be improved, one that reached 5 can't
       Given my revision scored vocabulary 5 and coherence 3
@@ -100,3 +100,28 @@ Feature: A piece can be improved until it passes
     Scenario: A revision that couldn't be marked
       Given my revision is saved but not marked yet
       Then the suggestions for my first text stay until it is marked
+
+  Rule: A result shows only the latest version, and folds the rest away
+
+    Scenario: One score, one row per part, one copy of my text
+      When I open a finished piece
+      Then the score, whether it passes, the summary and "Revise again" are at the top
+      And each part is one row with its score, its change from my first try and its comment
+      And my text is shown once
+
+    Scenario: Several parts short of a pass
+      Given two or more parts scored under 4
+      Then the result says "Not a pass yet: every part needs at least 4 / 5" once
+
+    Scenario: Mistakes are marked in my text
+      When I click a marked mistake
+      Then its fix and the reason show under the text, and clicking it again hides them
+      And a mistake that can't be found in the text is listed under it
+
+    Scenario: The rest opens when I ask
+      Then "Tips" and "Your first try: 11 / 20" are closed until I click them
+      And my first try holds its scores, my first text with its mistakes, and the corrected text with audio
+      And a piece without a revision has "Corrected text and audio" instead
+
+    Scenario: The result on a phone
+      Then the page doesn't scroll sideways

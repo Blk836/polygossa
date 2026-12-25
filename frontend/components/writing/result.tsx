@@ -1,0 +1,177 @@
+"use client";
+
+import { useState, type ReactNode } from "react";
+import { Button } from "@/components/ui";
+import { NotMarked, PartSuggestions } from "@/components/writing/improve";
+import { Listen } from "@/components/writing/listen";
+import { MarkedEssay } from "@/components/writing/marked-essay";
+import { ReviseBox } from "@/components/writing/revise-box";
+import type { RubricScore } from "@/lib/types";
+import type { WritingGrade, WritingPiece } from "@/lib/writing-types";
+import { criterionName, latestVersion, passLine, reviseLabel, type LatestVersion } from "@/lib/writing";
+
+type Changed = (t: WritingPiece) => void;
+
+const total = (rubric: RubricScore[]) => rubric.reduce((sum, r) => sum + r.score, 0);
+
+export function Result({ piece, first, onChanged, onNew }: { piece: WritingPiece; first: WritingGrade; onChanged: Changed; onNew: () => void }) {
+  const [revising, setRevising] = useState(false);
+  const latest = latestVersion(piece, first);
+  const revise = piece.improve && !revising ? () => setRevising(true) : undefined;
+  return (
+    <>
+      <WaitingRevision piece={piece} onChanged={onChanged} />
+      <Summary piece={piece} latest={latest} onRevise={revise} onNew={onNew} />
+      <Parts key={`scores ${latest.text}`} piece={piece} latest={latest} onChanged={onChanged} onRevise={revise} />
+      {revising && <ReviseBox piece={piece} onDone={(t) => { setRevising(false); onChanged(t); }} />}
+      <YourText key={latest.text} latest={latest} language={piece.language} />
+      <Tips grade={latest.grade} language={piece.language} />
+      {latest.revised ? <FirstTry piece={piece} grade={first} />
+        : <Fold title="Corrected text and audio"><Listen piece={piece} text={first.correctedText ?? ""} /></Fold>}
+    </>
+  );
+}
+
+function WaitingRevision({ piece, onChanged }: { piece: WritingPiece; onChanged: Changed }) {
+  const revision = piece.improve?.revision;
+  return revision && !revision.grade ? <NotMarked piece={piece} revision={revision} onChanged={onChanged} /> : null;
+}
+
+function Summary({ piece, latest, onRevise, onNew }: { piece: WritingPiece; latest: LatestVersion; onRevise?: () => void; onNew: () => void }) {
+  const { grade, revised } = latest;
+  const notes = [revised && `First try: ${piece.points}`, grade.level && `Reads at about ${grade.level}`].filter(Boolean);
+  return (
+    <section aria-label="Result" className="flex flex-wrap items-start gap-x-6 gap-y-3 rounded-xl border border-line bg-card p-5">
+      <p data-testid="writing-score" className="font-display text-5xl font-semibold tabular-nums">{total(grade.rubric)} / {grade.rubric.length * 5}</p>
+      <div className="min-w-60 flex-1 space-y-2">
+        {piece.passed !== undefined && (
+          <p data-testid="writing-pass" className={`font-medium ${piece.passed ? "text-good" : "text-ink"}`}>{passLine(piece)}</p>
+        )}
+        <p>{grade.summary}</p>
+        <p className="text-sm text-muted">{notes.join(" · ")}</p>
+        <NextSteps label={onRevise ? reviseLabel(piece, grade) : null} onRevise={onRevise} onNew={onNew} />
+      </div>
+    </section>
+  );
+}
+
+function NextSteps({ label, onRevise, onNew }: { label: string | null; onRevise?: () => void; onNew: () => void }) {
+  return (
+    <div className="flex flex-wrap gap-2 pt-1">
+      {label && <Button onClick={onRevise}>{label}</Button>}
+      <Button variant={label ? "secondary" : "primary"} onClick={onNew}>Write another</Button>
+    </div>
+  );
+}
+
+function Parts({ piece, latest, onChanged, onRevise }: { piece: WritingPiece; latest: LatestVersion; onChanged: Changed; onRevise?: () => void }) {
+  return (
+    <ul aria-label="Scores" className="divide-y divide-line rounded-xl border border-line bg-card px-5">
+      {latest.grade.rubric.map((r) => (
+        <PartRow key={r.criterion} part={r} before={latest.changes.find((c) => c.name === criterionName(r.criterion))?.before}
+          suggestions={piece.improve && r.score < 5 && <PartSuggestions piece={piece} part={r.criterion} onChanged={onChanged} onRevise={onRevise} />} />
+      ))}
+    </ul>
+  );
+}
+
+function PartRow({ part, before, suggestions }: { part: RubricScore; before?: number; suggestions?: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const name = criterionName(part.criterion);
+  return (
+    <li className="py-3">
+      <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+        <span className="w-24 font-medium">{name}</span>
+        <span className="flex w-24 gap-1 self-center" aria-hidden>
+          {[1, 2, 3, 4, 5].map((n) => <span key={n} className={`h-1.5 flex-1 rounded-full ${n <= part.score ? "bg-accent" : "bg-line"}`} />)}
+        </span>
+        <span className="w-16 text-sm tabular-nums">{part.score} / 5<Change by={part.score - (before ?? part.score)} /></span>
+        <span className="order-last w-full text-sm text-muted sm:order-none sm:w-auto sm:flex-1 sm:basis-0">{part.comment}</span>
+        {suggestions && (
+          <button type="button" aria-expanded={open} aria-label={`Improve this: ${name}`} onClick={() => setOpen((o) => !o)}
+            className="ml-auto text-sm font-medium text-accent hover:underline">
+            {open ? "Hide" : "Improve"}
+          </button>
+        )}
+      </div>
+      {open && suggestions}
+    </li>
+  );
+}
+
+function Change({ by }: { by: number }) {
+  if (by === 0) return null;
+  const up = by > 0;
+  return <span className={`ml-1.5 font-medium ${up ? "text-good" : "text-warn"}`} title={`${up ? "Up" : "Down"} ${Math.abs(by)} from your first try`}>{up ? "↑" : "↓"}{Math.abs(by)}</span>;
+}
+
+function YourText({ latest: { text, grade }, language }: { latest: LatestVersion; language: string }) {
+  const count = grade.corrections.length;
+  return (
+    <section aria-label="Your text" className="rounded-xl border border-line bg-card p-5">
+      <h2 className="font-display text-lg font-semibold">Your text</h2>
+      <p className="mb-2 text-sm text-muted">{count === 0 ? "No mistakes found." : `${count} ${count === 1 ? "mistake" : "mistakes"}. Click one to see the fix.`}</p>
+      <TextWithFixes text={text} grade={grade} language={language} />
+    </section>
+  );
+}
+
+function TextWithFixes({ text, grade, language }: { text: string; grade: WritingGrade; language: string }) {
+  const [open, setOpen] = useState<number | null>(null);
+  const fix = open === null ? undefined : grade.corrections[open];
+  return (
+    <>
+      <MarkedEssay content={text} language={language} corrections={grade.corrections} fixes={[]} openIndex={open}
+        onOpen={(i) => setOpen((o) => (o === i ? null : i))} markRef={() => {}} />
+      <div aria-live="polite">
+        {fix && (
+          <div data-testid="fix" className="mt-3 rounded-lg bg-paper px-3 py-2 text-sm">
+            <p lang={language}><span className="text-bad line-through">{fix.original}</span> → <span className="font-medium text-good">{fix.corrected}</span></p>
+            <p className="text-muted">{fix.explanation}</p>
+          </div>
+        )}
+      </div>
+    </>
+  );
+}
+
+function Fold({ title, children }: { title: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <details onToggle={(e) => setOpen(e.currentTarget.open)} className="rounded-xl border border-line bg-card px-5 py-3">
+      <summary className="cursor-pointer font-medium">{title}</summary>
+      {open && <div className="space-y-4 pt-3 pb-2">{children}</div>}
+    </details>
+  );
+}
+
+function Tips({ grade, language }: { grade: WritingGrade; language: string }) {
+  if (!grade.tips?.length) return null;
+  return (
+    <Fold title={`Tips (${grade.tips.length})`}>
+      <ul className="space-y-3" lang={language}>
+        {grade.tips.map((t, i) => (
+          <li key={i} className="text-sm">
+            {t.original} → <span className="font-medium">{t.better}</span>
+            <p className="text-muted" lang="en">{t.explanation}</p>
+          </li>
+        ))}
+      </ul>
+    </Fold>
+  );
+}
+
+function FirstTry({ piece, grade }: { piece: WritingPiece; grade: WritingGrade }) {
+  return (
+    <Fold title={`Your first try: ${piece.points} / ${piece.outOf}`}>
+      <section aria-label="Your first try" className="space-y-4">
+        <p className="text-sm text-muted">Your Writing level uses this score.</p>
+        <ul className="space-y-1 text-sm">
+          {grade.rubric.map((r) => <li key={r.criterion}><span className="font-medium">{criterionName(r.criterion)} {r.score}</span> <span className="text-muted">{r.comment}</span></li>)}
+        </ul>
+        <TextWithFixes text={piece.content ?? ""} grade={grade} language={piece.language} />
+        <Listen piece={piece} text={grade.correctedText ?? ""} />
+      </section>
+    </Fold>
+  );
+}

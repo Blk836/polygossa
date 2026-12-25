@@ -6,7 +6,7 @@ import { SuggestionList, SuggestionsFailed, SuggestionsOutline, useSuggestions }
 import { TextBlock } from "@/components/writing/text-block";
 import { ApiError, api } from "@/lib/api";
 import type { WritingPiece, WritingRevision } from "@/lib/writing-types";
-import { criterionName, scoreChanges } from "@/lib/writing";
+import { criterionName } from "@/lib/writing";
 
 type PartProps = { piece: WritingPiece; part: string; onChanged: (t: WritingPiece) => void; onRevise?: () => void };
 
@@ -18,12 +18,12 @@ export function ImprovePart(props: PartProps) {
         className="text-sm font-medium text-accent hover:underline">
         {open ? "Hide suggestions" : "Improve this"}
       </button>
-      {open && <OpenPart {...props} />}
+      {open && <PartSuggestions {...props} />}
     </div>
   );
 }
 
-function OpenPart({ piece, part, onChanged, onRevise }: PartProps) {
+export function PartSuggestions({ piece, part, onChanged, onRevise }: PartProps) {
   const found = piece.improve?.suggestions[part];
   const { error, retry } = useSuggestions(piece, !!found, part, onChanged);
   return (
@@ -35,62 +35,7 @@ function OpenPart({ piece, part, onChanged, onRevise }: PartProps) {
   );
 }
 
-export function RevisionResult({ piece, revision, onChanged }: {
-  piece: WritingPiece;
-  revision: WritingRevision;
-  onChanged: (t: WritingPiece) => void;
-}) {
-  const { grade } = revision;
-  return (
-    <section aria-label="Your revision" className="space-y-4 rounded-xl border border-line bg-card p-5">
-      <h2 className="font-display text-lg font-semibold">Your revision</h2>
-      {grade ? (
-        <>
-          <ul aria-label="Before and after" className="flex flex-wrap gap-2">
-            {scoreChanges(piece.grade!.rubric, grade.rubric).map((c) => (
-              <li key={c.name} className={`rounded-full border px-3 py-1 text-sm tabular-nums ${c.after > c.before ? "border-good/40 text-good" : c.after < c.before ? "border-warn/40 bg-warn-soft" : "border-line text-muted"}`}>
-                {c.name} {c.before} → {c.after}
-              </li>
-            ))}
-          </ul>
-          <p>{grade.summary}</p>
-        </>
-      ) : <NotMarked piece={piece} revision={revision} onChanged={onChanged} />}
-      <RevisionVerdict piece={piece} />
-      <div className="grid gap-3 md:grid-cols-2">
-        <TextBlock title="What you wrote" text={piece.content ?? ""} language={piece.language} />
-        <TextBlock title="Your latest revision" text={revision.content} language={piece.language} />
-      </div>
-      {grade && grade.corrections.length > 0 && (
-        <div>
-          <h3 className="font-medium">Mistakes in your revision</h3>
-          <ul className="mt-2 space-y-2" lang={piece.language}>
-            {grade.corrections.map((c, i) => (
-              <li key={i} className="text-sm">
-                <span className="text-bad line-through">{c.original}</span> → <span className="font-medium text-good">{c.corrected}</span>
-                <p className="text-muted" lang="en">{c.explanation}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-    </section>
-  );
-}
-
-function RevisionVerdict({ piece }: { piece: WritingPiece }) {
-  const reasons = piece.improve?.passReasons;
-  if (piece.kind !== "topic") return null;
-  return (
-    <div className="text-sm">
-      {reasons?.length === 0 && <p className="font-medium text-good">This revision passes.</p>}
-      {!!reasons?.length && !piece.passed && <p className="font-medium">This revision doesn&apos;t pass yet: {reasons.join("; ")}. You can revise it again.</p>}
-      <p className="text-muted">Your Writing level still uses your first score, {piece.points} / {piece.outOf}.</p>
-    </div>
-  );
-}
-
-function NotMarked({ piece, revision, onChanged }: { piece: WritingPiece; revision: WritingRevision; onChanged: (t: WritingPiece) => void }) {
+export function NotMarked({ piece, revision, onChanged }: { piece: WritingPiece; revision: WritingRevision; onChanged: (t: WritingPiece) => void }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ApiError | string | null>(null);
   async function mark() {
@@ -105,11 +50,12 @@ function NotMarked({ piece, revision, onChanged }: { piece: WritingPiece; revisi
     }
   }
   return (
-    <div className="rounded-lg border border-warn/40 bg-warn-soft p-4">
+    <section aria-label="Your revision" className="space-y-3 rounded-xl border border-warn/40 bg-warn-soft p-5">
       <p className="font-medium">Not marked yet. Your revision is saved.</p>
-      {revision.error && <p className="mt-1 text-sm text-muted">{revision.error}</p>}
-      <Button className="mt-3" variant="secondary" onClick={() => void mark()} disabled={busy}>{busy ? "Marking…" : "Mark it now"}</Button>
+      {revision.error && <p className="text-sm text-muted">{revision.error}</p>}
+      <Button variant="secondary" onClick={() => void mark()} disabled={busy}>{busy ? "Marking…" : "Mark it now"}</Button>
       <FailureNote error={error} />
-    </div>
+      <TextBlock title="Your latest revision" text={revision.content} language={piece.language} />
+    </section>
   );
 }
