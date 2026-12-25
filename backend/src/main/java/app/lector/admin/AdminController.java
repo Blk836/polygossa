@@ -1,12 +1,10 @@
 package app.lector.admin;
 
 import app.lector.common.ApiException;
-import app.lector.forum.ForumService;
 import app.lector.token.Language;
 import app.lector.user.Admins;
 import app.lector.user.AuthUser;
 import app.lector.user.CurrentUser;
-import app.lector.user.Tier;
 import app.lector.user.User;
 import app.lector.video.TranscriptRetidy;
 import jakarta.validation.Valid;
@@ -32,8 +30,6 @@ import org.springframework.web.bind.annotation.RestController;
 public class AdminController {
 
     public record SuspendRequest(@Size(max = 500) String reason) {}
-
-    public record PlanRequest(@NotNull Tier tier) {}
 
     public record NotWordsRequest(@NotNull Language language, @PositiveOrZero int maxCalls,
                                   @PositiveOrZero long maxTokens) {}
@@ -123,11 +119,6 @@ public class AdminController {
         return users.unsuspend(admin(principal), id);
     }
 
-    @DeleteMapping("/users/{id}/posts")
-    public ForumService.Removed removePosts(@AuthenticationPrincipal AuthUser principal, @PathVariable Long id) {
-        return users.removePosts(admin(principal), id);
-    }
-
     @DeleteMapping("/users/{id}/playlists")
     public Map<String, Integer> removePlaylists(@AuthenticationPrincipal AuthUser principal, @PathVariable Long id) {
         return users.removePlaylists(admin(principal), id);
@@ -141,12 +132,6 @@ public class AdminController {
     @PostMapping("/users/{id}/unshare")
     public Map<String, Integer> unshare(@AuthenticationPrincipal AuthUser principal, @PathVariable Long id) {
         return users.unshare(admin(principal), id);
-    }
-
-    @PostMapping("/users/{id}/plan")
-    public AdminUsers.UserRow plan(@AuthenticationPrincipal AuthUser principal, @PathVariable Long id,
-                                   @Valid @RequestBody PlanRequest req) {
-        return users.changePlan(admin(principal), id, req.tier());
     }
 
     @DeleteMapping("/texts/{id}")

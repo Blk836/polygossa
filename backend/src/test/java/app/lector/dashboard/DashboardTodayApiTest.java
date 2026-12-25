@@ -27,7 +27,7 @@ class DashboardTodayApiTest {
     ObjectMapper json;
 
     private String learnerIn(TestApi api, String zone) throws Exception {
-        String token = api.signupPro();
+        String token = api.signup();
         api.patch(token, "/api/me", "{\"timezone\":\"" + zone + "\"}", 200);
         return token;
     }

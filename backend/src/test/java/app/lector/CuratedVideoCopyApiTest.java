@@ -63,7 +63,7 @@ class CuratedVideoCopyApiTest {
         if (title != null) {
             request.param("title", title);
         }
-        return api.send(request, api.signupPro(), 201).get("id").asLong();
+        return api.send(request, api.signup(), 201).get("id").asLong();
     }
 
     private JsonNode export(String token, String id, String language, int status) throws Exception {
@@ -207,7 +207,7 @@ class CuratedVideoCopyApiTest {
         copy(null, body, 401);
         export("wrong", "CPYTOKEN001", "fr", 401);
         export(null, "CPYTOKEN001", "fr", 401);
-        String learner = api.signupPro();
+        String learner = api.signup();
         api.send(MockMvcRequestBuilders.post("/api/curator/copies").contentType(MediaType.APPLICATION_JSON).content(body),
                 learner, 401);
         api.send(MockMvcRequestBuilders.get("/api/curator/videos/CPYTOKEN001/copy").param("language", "fr"), learner, 401);

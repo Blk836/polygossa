@@ -88,7 +88,7 @@ class TranscriptTidyApiTest {
         YOUTUBE.reset();
         jobUsage.deleteAll();
         api = new TestApi(mvc, json);
-        user = api.signupPro();
+        user = api.signup();
     }
 
     private void video(String language, String srv3, boolean automatic) {

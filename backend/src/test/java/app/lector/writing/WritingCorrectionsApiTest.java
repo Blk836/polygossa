@@ -172,7 +172,7 @@ class WritingCorrectionsApiTest extends WritingApiBase {
     @Test
     void otherPeoplesPiecesAreInvisible() throws Exception {
         long id = graded(user, "free", GRADE);
-        String other = api.signupPro();
+        String other = api.signup();
         api.get(other, "/api/writing/tests/" + id, 404);
         draft(other, id, "x", 404);
         submit(other, id, words(30), 404);

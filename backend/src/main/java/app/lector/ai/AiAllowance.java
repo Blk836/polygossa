@@ -4,9 +4,7 @@ import app.lector.common.ApiException;
 import app.lector.config.AppProperties;
 import app.lector.user.User;
 import java.time.Clock;
-import java.time.DateTimeException;
 import java.time.LocalDate;
-import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.function.Supplier;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -16,7 +14,7 @@ import org.springframework.stereotype.Service;
 @Service
 public class AiAllowance {
 
-    static final String LIMIT_MESSAGE = "You've used today's AI allowance; it resets at midnight";
+    static final String LIMIT_MESSAGE = "Today's AI allowance for everyone is used up; it resets at midnight UTC";
 
     private final AiUsageRepository usage;
     private final Clock clock;
@@ -29,9 +27,8 @@ public class AiAllowance {
     }
 
     public <T> T call(User user, Supplier<T> aiCall) {
-        LocalDate day = today(user);
-        int used = usage.findByUserIdAndDay(user.getId(), day).map(AiUsage::getCalls).orElse(0);
-        if (used >= dailyLimit) {
+        LocalDate day = LocalDate.ofInstant(clock.instant(), ZoneOffset.UTC);
+        if (usage.callsOn(day) >= dailyLimit) {
             throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "ai_limit", LIMIT_MESSAGE);
         }
         T result = aiCall.get();
@@ -47,18 +44,6 @@ public class AiAllowance {
             usage.saveAndFlush(new AiUsage(userId, day, 1));
         } catch (DataIntegrityViolationException e) {
             usage.increment(userId, day);
-        }
-    }
-
-    LocalDate today(User user) {
-        return clock.instant().atZone(zone(user.getTimezone())).toLocalDate();
-    }
-
-    static ZoneId zone(String timezone) {
-        try {
-            return timezone == null || timezone.isBlank() ? ZoneOffset.UTC : ZoneId.of(timezone);
-        } catch (DateTimeException e) {
-            return ZoneOffset.UTC;
         }
     }
 }

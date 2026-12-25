@@ -34,8 +34,8 @@ class PlaylistSharingApiTest {
     @BeforeEach
     void setUp() throws Exception {
         api = new TestApi(mvc, json);
-        owner = api.signupPro();
-        other = api.signupPro();
+        owner = api.signup();
+        other = api.signup();
     }
 
     private void add(String token, long playlist, long text, int status) throws Exception {

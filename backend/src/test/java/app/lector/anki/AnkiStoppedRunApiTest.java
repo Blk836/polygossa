@@ -42,7 +42,7 @@ class AnkiStoppedRunApiTest {
     void setUp() throws Exception {
         api = new TestApi(mvc, json);
         anki = new AnkiApi(api, json);
-        me = api.signupPro();
+        me = api.signup();
         anki.chooseSpanish(me);
     }
 

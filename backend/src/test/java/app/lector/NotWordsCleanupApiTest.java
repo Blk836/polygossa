@@ -82,7 +82,7 @@ class NotWordsCleanupApiTest {
         jdbc.update("update vocabulary_entries set language = 'DE' where language = 'FR'");
         api = new TestApi(mvc, json);
         admin = admin();
-        user = api.signupPro();
+        user = api.signup();
     }
 
     private String admin() throws Exception {

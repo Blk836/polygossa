@@ -18,8 +18,7 @@ import tools.jackson.databind.ObjectMapper;
 @SpringBootTest(properties = {
         "test.database=vocabcrud",
         "app.seed-samples=false",
-        "app.storage.dir=build/test-uploads",
-        "app.billing.free-word-limit=1"
+        "app.storage.dir=build/test-uploads"
 })
 @AutoConfigureMockMvc
 class VocabularyCrudTest {
@@ -52,14 +51,14 @@ class VocabularyCrudTest {
     }
 
     @Test
-    void patchUpdatesStatusAndDetailsAndRespectsTheWordLimit() throws Exception {
+    void patchUpdatesStatusAndDetails() throws Exception {
         long id = save("{\"language\":\"es\",\"term\":\"gato\",\"status\":\"known\"}");
         JsonNode e = patchEntry(token, id, "{\"status\":\"ignored\",\"definition\":\"cat\"}", 200);
         assertThat(e.get("status").asString()).isEqualTo("ignored");
         assertThat(e.get("definition").asString()).isEqualTo("cat");
         save("{\"language\":\"es\",\"term\":\"perro\"}");
-        patchEntry(token, id, "{\"status\":\"learning\"}", 402);
-        assertThat(api.get(token, "/api/vocabulary/" + id, 200).get("status").asString()).isEqualTo("ignored");
+        patchEntry(token, id, "{\"status\":\"learning\"}", 200);
+        assertThat(api.get(token, "/api/vocabulary/" + id, 200).get("status").asString()).isEqualTo("learning");
     }
 
     @Test

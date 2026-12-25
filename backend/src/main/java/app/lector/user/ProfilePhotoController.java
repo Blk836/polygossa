@@ -23,14 +23,11 @@ public class ProfilePhotoController {
 
     private final CurrentUser currentUser;
     private final ProfilePhotoService photos;
-    private final PlanService plans;
     private final Admins admins;
 
-    public ProfilePhotoController(CurrentUser currentUser, ProfilePhotoService photos, PlanService plans,
-                                  Admins admins) {
+    public ProfilePhotoController(CurrentUser currentUser, ProfilePhotoService photos, Admins admins) {
         this.currentUser = currentUser;
         this.photos = photos;
-        this.plans = plans;
         this.admins = admins;
     }
 
@@ -39,7 +36,7 @@ public class ProfilePhotoController {
     public MeDto upload(@AuthenticationPrincipal AuthUser principal, @RequestParam("file") MultipartFile file) {
         User user = currentUser.load(principal);
         photos.upload(user, file);
-        return MeDto.of(user, plans, admins);
+        return MeDto.of(user, admins);
     }
 
     @DeleteMapping("/me/photo")
@@ -47,7 +44,7 @@ public class ProfilePhotoController {
     public MeDto remove(@AuthenticationPrincipal AuthUser principal) {
         User user = currentUser.load(principal);
         photos.remove(user);
-        return MeDto.of(user, plans, admins);
+        return MeDto.of(user, admins);
     }
 
     @GetMapping("/users/{id}/photo")

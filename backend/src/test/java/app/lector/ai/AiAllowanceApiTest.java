@@ -70,12 +70,16 @@ class AiAllowanceApiTest {
     @Autowired
     ObjectMapper json;
 
+    @Autowired
+    AiUsageRepository usage;
+
     TestApi api;
     String user;
 
     @BeforeEach
     void setUp() throws Exception {
         CLOCK.set(Instant.parse("2026-10-05T09:00:00Z"));
+        usage.deleteAll();
         AI.reset();
         AI.reply("{\"translation\": \"hello\", \"sentence\": \"Hola.\", \"senses\": [{\"definition\": \"hi\"}]}");
         api = new TestApi(mvc, json);

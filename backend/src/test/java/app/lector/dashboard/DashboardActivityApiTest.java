@@ -86,7 +86,7 @@ class DashboardActivityApiTest {
     @Test
     void reviewingAndHandingInWritingArePractice() throws Exception {
         TestApi api = new TestApi(mvc, json);
-        String token = api.signupPro();
+        String token = api.signup();
         api.post(token, "/api/vocabulary", "{\"language\":\"es\",\"term\":\"gato\"}", 201);
         long card = api.get(token, "/api/review/queue", 200).get(0).get("id").asLong();
         api.post(token, "/api/review/word/" + card, "{\"rating\":\"easy\"}", 200);

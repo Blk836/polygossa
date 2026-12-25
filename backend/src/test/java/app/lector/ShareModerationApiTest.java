@@ -71,7 +71,7 @@ class ShareModerationApiTest {
         YOUTUBE.reset();
         YOUTUBE.add(VIDEO, YouTubeStub.Video.withCaptions("Clase", 60, "es", YouTubeStub.srv3("0|2000|Hola amigos.")));
         api = new TestApi(mvc, json);
-        user = api.signupPro();
+        user = api.signup();
     }
 
     private String pasteBody(String content, boolean isPublic, String category) {
@@ -85,10 +85,6 @@ class ShareModerationApiTest {
 
     private int libraryCount() throws Exception {
         return api.get(user, "/api/texts", 200).size();
-    }
-
-    private int importsUsed() throws Exception {
-        return api.get(user, "/api/me", 200).get("plan").get("usage").get("texts").asInt();
     }
 
     private void askedOnceIfAppropriate() {
@@ -148,14 +144,12 @@ class ShareModerationApiTest {
     @Test
     void aSharedImportThatFailsIsRefusedAndNothingIsSaved() throws Exception {
         int before = libraryCount();
-        int used = importsUsed();
         AI.reply("{\"appropriate\":false,\"reason\":\"Graphic violence\"}");
         JsonNode error = paste(true, null, 422);
         assertThat(error.get("code").asString()).isEqualTo("not_shareable");
         assertThat(error.get("message").asString()).contains("can't be shared").contains("Graphic violence")
                 .contains("without sharing");
         assertThat(libraryCount()).isEqualTo(before);
-        assertThat(importsUsed()).isEqualTo(used);
     }
 
     @Test

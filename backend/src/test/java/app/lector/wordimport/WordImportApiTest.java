@@ -53,7 +53,7 @@ class WordImportApiTest {
     @BeforeEach
     void setUp() throws Exception {
         api = new TestApi(mvc, json);
-        me = api.signupPro();
+        me = api.signup();
     }
 
     private static String newKey() {

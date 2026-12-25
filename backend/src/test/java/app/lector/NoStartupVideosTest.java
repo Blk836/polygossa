@@ -69,10 +69,10 @@ class NoStartupVideosTest {
     void startupSeedsTheStarterTextsButNoVideos() throws Exception {
         TestApi api = new TestApi(mvc, json);
         String viewer = api.signup();
-        assertThat(api.get(viewer, "/api/library?kind=text&size=50", 200).get("total").asLong()).isEqualTo(5);
-        assertThat(api.get(viewer, "/api/library?kind=text&language=en&size=50", 200).get("total").asLong()).isEqualTo(1);
+        assertThat(api.get(viewer, "/api/library?kind=text&size=50", 200).get("total").asLong()).isEqualTo(1);
+        assertThat(api.get(viewer, "/api/library?kind=text&language=fr&size=50", 200).get("total").asLong()).isEqualTo(1);
         assertThat(api.get(viewer, "/api/library?kind=text&category=other&size=50", 200).get("total").asLong()).isZero();
-        assertThat(api.get(viewer, "/api/library?kind=text&category=daily-life&size=50", 200).get("total").asLong())
+        assertThat(api.get(viewer, "/api/library?kind=text&category=food&size=50", 200).get("total").asLong())
                 .isEqualTo(1);
 
         long videos = 0;

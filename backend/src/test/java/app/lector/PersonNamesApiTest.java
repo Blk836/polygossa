@@ -93,7 +93,7 @@ class PersonNamesApiTest {
         YOUTUBE.reset();
         jobUsage.deleteAll();
         api = new TestApi(mvc, json);
-        user = api.signupPro();
+        user = api.signup();
     }
 
     private static void names(String... names) {

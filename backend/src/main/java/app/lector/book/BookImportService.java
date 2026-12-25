@@ -7,7 +7,6 @@ import app.lector.text.ContentReview;
 import app.lector.text.Text;
 import app.lector.text.TextService;
 import app.lector.token.Language;
-import app.lector.user.PlanService;
 import app.lector.user.User;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -23,13 +22,11 @@ public class BookImportService {
 
     private final TextService texts;
     private final PlaylistService playlists;
-    private final PlanService plans;
     private final ContentReview review;
 
-    public BookImportService(TextService texts, PlaylistService playlists, PlanService plans, ContentReview review) {
+    public BookImportService(TextService texts, PlaylistService playlists, ContentReview review) {
         this.texts = texts;
         this.playlists = playlists;
-        this.plans = plans;
         this.review = review;
     }
 
@@ -39,7 +36,6 @@ public class BookImportService {
             throw ApiException.badRequest("A language is required");
         }
         Book book = BookReader.read(bytes(file), file.getOriginalFilename());
-        plans.checkCanImportTexts(user, book.chapters().size());
         String title = book.title().length() > Playlist.MAX_TITLE ? book.title().substring(0, Playlist.MAX_TITLE)
                 : book.title();
         Long playlistId = playlists.create(user, title, "Imported from " + file.getOriginalFilename(), language).id();

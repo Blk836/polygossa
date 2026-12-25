@@ -13,16 +13,15 @@ public record MeDto(
         DailyGoal dailyGoal,
         boolean streakNeedsGoal,
         String timezone,
-        PlanService.PlanInfo plan,
         String photoUrl,
         boolean admin,
         Tours tours,
         boolean ankiConnected,
         boolean reviewInAnki) {
 
-    static MeDto of(User user, PlanService plans, Admins admins) {
+    static MeDto of(User user, Admins admins) {
         return new MeDto(user.getId(), user.getEmail(), user.getDisplayName(), user.getTargetLanguage(),
-                user.getNativeLanguage(), user.getDailyReviewGoal(), plans.dailyGoal(user), user.isStreakNeedsGoal(), user.getTimezone(), plans.describe(user), user.photoUrl(), admins.isAdmin(user), user.getTours(),
+                user.getNativeLanguage(), user.getDailyReviewGoal(), user.effectiveDailyGoal(), user.isStreakNeedsGoal(), user.getTimezone(), user.photoUrl(), admins.isAdmin(user), user.getTours(),
                 user.isAnkiConnected(), user.isReviewInAnki());
     }
 }

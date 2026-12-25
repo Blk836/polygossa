@@ -51,7 +51,7 @@ class SkillLevelApiTest {
     @BeforeEach
     void setUp() throws Exception {
         api = new TestApi(mvc, json);
-        token = api.signupPro();
+        token = api.signup();
         user = userOf(token);
     }
 
@@ -270,7 +270,7 @@ class SkillLevelApiTest {
 
     @Test
     void otherUsersEvidenceIsNotCounted() throws Exception {
-        String other = api.signupPro();
+        String other = api.signup();
         know(userOf(other), Language.ES, 2000);
         assertThat(levels("es").get("knownWords").asLong()).isZero();
     }

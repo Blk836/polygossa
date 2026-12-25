@@ -46,29 +46,6 @@ class PhotoBesideNamesApiTest {
     }
 
     @Test
-    void forumThreadsAndPostsCarryTheAuthorsPhoto() throws Exception {
-        String title = "Photo " + UUID.randomUUID();
-        long thread = api.post(ana, "/api/forum/threads",
-                "{\"category\":\"general\",\"title\":\"" + title + "\",\"body\":\"Hi\"}", 201).get("id").asLong();
-        api.post(ben, "/api/forum/threads/" + thread + "/posts", "{\"body\":\"Hello\"}", 201);
-
-        JsonNode page = api.get(ben, "/api/forum/threads/" + thread, 200);
-        hasPhoto(page.get("thread").get("author"), anaPhoto);
-        hasPhoto(page.get("posts").get(0).get("author"), anaPhoto);
-        hasNoPhoto(page.get("posts").get(1).get("author"));
-
-        JsonNode listed = api.send(get("/api/forum/threads").param("category", "general"), ben, 200).get("threads");
-        boolean found = false;
-        for (JsonNode t : listed) {
-            if (t.get("id").asLong() == thread) {
-                hasPhoto(t.get("author"), anaPhoto);
-                found = true;
-            }
-        }
-        assertThat(found).isTrue();
-    }
-
-    @Test
     void aSharedTextCarriesItsOwnersPhotoInTheReaderAndExplore() throws Exception {
         String title = "Photo " + UUID.randomUUID();
         long id = api.post(ana, "/api/texts", "{\"title\":\"" + title + "\",\"language\":\"es\",\"content\":\"Hola.\","
@@ -89,34 +66,5 @@ class PhotoBesideNamesApiTest {
         api.put(ana, "/api/playlists/" + p + "/items/" + api.createText(ana, "fr", "Un.", true), "", 204);
         api.patch(ana, "/api/playlists/" + p, "{\"isPublic\":true}", 200);
         hasPhoto(api.get(ben, "/api/playlists/" + p, 200).get("playlist").get("owner"), anaPhoto);
-    }
-
-    @Test
-    void aClassRosterAndProgressCarryStudentsPhotos() throws Exception {
-        String teacher = api.signup();
-        api.post(teacher, "/api/me/plan", "{\"tier\":\"CLASSROOM\"}", 200);
-        JsonNode cls = api.post(teacher, "/api/classes", "{\"name\":\"Clase\",\"language\":\"es\"}", 201);
-        String join = "{\"code\":\"" + cls.get("joinCode").asString() + "\"}";
-        api.post(ana, "/api/classes/join", join, 200);
-        api.post(ben, "/api/classes/join", join, 200);
-        long id = cls.get("id").asLong();
-        long anaId = api.get(ana, "/api/me", 200).get("id").asLong();
-
-        for (JsonNode s : api.get(teacher, "/api/classes/" + id, 200).get("students")) {
-            if (s.get("id").asLong() == anaId) {
-                hasPhoto(s, anaPhoto);
-            } else {
-                hasNoPhoto(s);
-            }
-        }
-        JsonNode rows = api.get(teacher, "/api/classes/" + id + "/progress", 200).get("students");
-        assertThat(rows).hasSize(2);
-        for (JsonNode s : rows) {
-            if (s.get("id").asLong() == anaId) {
-                hasPhoto(s, anaPhoto);
-            } else {
-                hasNoPhoto(s);
-            }
-        }
     }
 }

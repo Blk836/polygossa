@@ -169,25 +169,6 @@ class BaseWordsApiTest {
     }
 
     @Test
-    void aTeacherSeesBaseWordsForEachStudentAndTheClass() throws Exception {
-        String teacher = api.signup();
-        api.post(teacher, "/api/me/plan", "{\"tier\":\"CLASSROOM\"}", 200);
-        JsonNode cls = api.post(teacher, "/api/classes", "{\"name\":\"Classe\",\"language\":\"fr\"}", 201);
-        api.post(user, "/api/classes/join", "{\"code\":\"" + cls.get("joinCode").asString() + "\"}", 200);
-        known("parle", "parler");
-        known("parlons", "parler");
-        known("beau", "beau");
-
-        JsonNode progress = api.get(teacher, "/api/classes/" + cls.get("id").asLong() + "/progress", 200);
-
-        JsonNode student = progress.get("students").get(0);
-        assertThat(student.get("knownWords").asLong()).isEqualTo(2);
-        assertThat(student.has("knownBaseWords")).isFalse();
-        assertThat(progress.get("averageKnownWords").asDouble()).isEqualTo(2.0);
-        assertThat(progress.has("averageKnownBaseWords")).isFalse();
-    }
-
-    @Test
     void theAccountNoLongerKeepsAHoneyJarChoice() throws Exception {
         assertThat(api.get(user, "/api/me", 200).has("honeyJar")).isFalse();
         JsonNode after = api.patch(user, "/api/me", "{\"honeyJar\":\"all_forms\",\"displayName\":\"Ana\"}", 200);

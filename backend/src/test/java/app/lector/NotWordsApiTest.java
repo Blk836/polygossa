@@ -97,7 +97,7 @@ class NotWordsApiTest {
         jobUsage.deleteAll();
         jdbc.update("delete from word_verdicts");
         api = new TestApi(mvc, json);
-        user = api.signupPro();
+        user = api.signup();
         verdicts(List.of(), List.of());
     }
 
@@ -383,7 +383,7 @@ class NotWordsApiTest {
         long id = api.createText(user, "fr", "Les calanques sont belles.", true);
         api.post(user, "/api/vocabulary", "{\"language\":\"fr\",\"term\":\"calanques\",\"status\":\"learning\"}", 201);
         assertThat(shown(id)).containsEntry("calanques", "learning");
-        String other = api.signupPro();
+        String other = api.signup();
         JsonNode theirs = api.get(other, "/api/texts/" + id, 200);
         assertThat(theirs.get("setAside").valueStream().map(JsonNode::asString)).contains("calanques");
     }

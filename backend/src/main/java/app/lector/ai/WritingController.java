@@ -5,7 +5,6 @@ import app.lector.text.TextService;
 import app.lector.token.Language;
 import app.lector.user.AuthUser;
 import app.lector.user.CurrentUser;
-import app.lector.user.PlanService;
 import app.lector.user.User;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -40,17 +39,15 @@ public class WritingController {
     private final AiTutor tutor;
     private final AiAllowance allowance;
     private final TextService texts;
-    private final PlanService plans;
     private final CurrentUser currentUser;
     private final ObjectMapper json;
 
     public WritingController(WritingSubmissionRepository repo, AiTutor tutor, AiAllowance allowance, TextService texts,
-                             PlanService plans, CurrentUser currentUser, ObjectMapper json) {
+                             CurrentUser currentUser, ObjectMapper json) {
         this.repo = repo;
         this.tutor = tutor;
         this.allowance = allowance;
         this.texts = texts;
-        this.plans = plans;
         this.currentUser = currentUser;
         this.json = json;
     }
@@ -60,7 +57,6 @@ public class WritingController {
     @Transactional
     public SubmissionDto submit(@AuthenticationPrincipal AuthUser principal, @Valid @RequestBody SubmitRequest req) {
         User user = currentUser.load(principal);
-        plans.require(user, PlanService.Feature.AI);
         Text text = req.textId() == null ? null : texts.loadReadable(user, req.textId());
         String excerpt = text == null ? null
                 : text.getContent().length() > EXCERPT_CHARS ? text.getContent().substring(0, EXCERPT_CHARS) + "…"

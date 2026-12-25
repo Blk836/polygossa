@@ -12,13 +12,14 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.Instant;
 import java.time.ZoneId;
-import java.time.temporal.ChronoUnit;
 import java.util.List;
 import org.hibernate.annotations.Formula;
 
 @Entity
 @Table(name = "users")
 public class User {
+
+    static final int ANKI_WORDS_READ_GOAL = 1000;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -29,17 +30,8 @@ public class User {
 
     private String passwordHash;
 
-    @Column(length = 64)
-    private String cognitoSub;
-
-    private Instant signedOutAt;
-
     @Column(nullable = false)
     private String displayName;
-
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    private Tier tier = Tier.FREE;
 
     @Enumerated(EnumType.STRING)
     private Language targetLanguage;
@@ -107,36 +99,12 @@ public class User {
         this.email = email;
     }
 
-    public void signOutEverywhere(Instant now) {
-        this.signedOutAt = now;
-    }
-
-    public boolean acceptsTokenIssuedAt(Instant issuedAt) {
-        return signedOutAt == null || (issuedAt != null && issuedAt.isAfter(signedOutAt.truncatedTo(ChronoUnit.SECONDS)));
-    }
-
-    public String getCognitoSub() {
-        return cognitoSub;
-    }
-
-    public void setCognitoSub(String cognitoSub) {
-        this.cognitoSub = cognitoSub;
-    }
-
     public String getDisplayName() {
         return displayName;
     }
 
     public void setDisplayName(String displayName) {
         this.displayName = displayName;
-    }
-
-    public Tier getTier() {
-        return tier;
-    }
-
-    public void setTier(Tier tier) {
-        this.tier = tier;
     }
 
     public Language getTargetLanguage() {
@@ -164,6 +132,14 @@ public class User {
             return new DailyGoal(GoalKind.REVIEWS, dailyReviewGoal);
         }
         return new DailyGoal(dailyGoalKind, dailyGoalTarget);
+    }
+
+    public DailyGoal effectiveDailyGoal() {
+        DailyGoal goal = getDailyGoal();
+        if (goal.kind() == GoalKind.REVIEWS && isReviewInAnki()) {
+            return new DailyGoal(GoalKind.WORDS_READ, ANKI_WORDS_READ_GOAL);
+        }
+        return goal;
     }
 
     public void setDailyGoal(DailyGoal goal) {

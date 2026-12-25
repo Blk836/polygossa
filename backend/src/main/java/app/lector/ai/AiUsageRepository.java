@@ -1,7 +1,6 @@
 package app.lector.ai;
 
 import java.time.LocalDate;
-import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -10,7 +9,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 public interface AiUsageRepository extends JpaRepository<AiUsage, Long> {
 
-    Optional<AiUsage> findByUserIdAndDay(Long userId, LocalDate day);
+    @Query("select coalesce(sum(u.calls), 0) from AiUsage u where u.day = :day")
+    long callsOn(@Param("day") LocalDate day);
 
     @Modifying
     @Transactional

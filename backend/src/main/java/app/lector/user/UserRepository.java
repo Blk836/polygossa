@@ -13,7 +13,6 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     boolean existsByEmailIgnoreCase(String email);
 
-    Optional<User> findByCognitoSub(String cognitoSub);
 
     @Query("select u from User u where :q is null or lower(u.email) like :q or lower(u.displayName) like :q")
     Page<User> search(@Param("q") String q, Pageable pageable);

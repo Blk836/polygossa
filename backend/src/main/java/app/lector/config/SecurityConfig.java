@@ -1,6 +1,5 @@
 package app.lector.config;
 
-import app.lector.user.UserRepository;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -20,22 +19,20 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 public class SecurityConfig {
 
     @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http, JwtService jwtService, CognitoTokens cognito,
-                                            UserRepository users, LoginProperties login) throws Exception {
+    SecurityFilterChain securityFilterChain(HttpSecurity http, JwtService jwtService) throws Exception {
         http.csrf(csrf -> csrf.disable())
                 .cors(cors -> {})
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(HttpMethod.POST, "/api/auth/signup", "/api/auth/login", "/api/auth/dev-login",
-                                "/api/auth/cognito").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/billing/webhook").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/auth/signup", "/api/auth/login", "/api/auth/dev-login")
+                                .permitAll()
                         .requestMatchers("/api/curator/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/languages", "/api/languages/native", "/api/plans").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/languages", "/api/languages/native").permitAll()
                         .requestMatchers("/actuator/health", "/error").permitAll()
                         .requestMatchers("/api/**").authenticated()
                         .anyRequest().denyAll())
                 .exceptionHandling(e -> e.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
-                .addFilterBefore(new JwtAuthFilter(jwtService, cognito, users, login.localAccounts()),
+                .addFilterBefore(new JwtAuthFilter(jwtService),
                         UsernamePasswordAuthenticationFilter.class);
         return http.build();
     }

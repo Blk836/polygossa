@@ -84,8 +84,8 @@ class FriendsAndFamilyApiTest {
         api.get(user, "/api/classes", 404);
         api.get(user, "/api/forum/threads", 404);
         api.get(user, "/api/me/export", 404);
-        api.delete(user, "/api/me", 404);
+        api.delete(user, "/api/me", 405);
         api.post(user, "/api/me/sign-out-everywhere", "{}", 404);
-        api.post(null, "/api/auth/cognito", "{\"idToken\":\"x\"}", 404);
+        api.post(user, "/api/auth/cognito", "{\"idToken\":\"x\"}", 404);
     }
 }

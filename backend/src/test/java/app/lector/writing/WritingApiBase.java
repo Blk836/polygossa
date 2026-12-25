@@ -91,7 +91,7 @@ abstract class WritingApiBase {
         AI.reset();
         AI.reply(GRADE);
         api = new TestApi(mvc, json);
-        user = api.signupPro();
+        user = api.signup();
     }
 
     JsonNode start(String token, String language, String kind, int status) throws Exception {

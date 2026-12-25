@@ -66,7 +66,7 @@ class S3UploadsApiTest {
     void setUp() throws Exception {
         S3.reset();
         api = new TestApi(mvc, json);
-        pro = api.signupPro();
+        pro = api.signup();
     }
 
     private JsonNode uploadAudio(String token, long textId, MockMultipartFile file, int status) throws Exception {

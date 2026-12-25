@@ -129,7 +129,7 @@ class WritingAudioApiTest extends WritingApiBase {
     void otherPeoplesAudioIsInvisible() throws Exception {
         long id = graded(user, "free", corrected("Bonjour."));
         audio(user, id, 200);
-        String other = api.signupPro();
+        String other = api.signup();
         audio(other, id, 404);
         api.get(other, "/api/writing/tests/" + id + "/audio/0", 404);
         api.get(user, "/api/writing/tests/" + id + "/audio/5", 404);

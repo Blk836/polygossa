@@ -1,0 +1,12 @@
+drop table if exists assignments;
+drop table if exists classroom_members;
+drop table if exists classrooms;
+drop table if exists forum_posts;
+drop table if exists forum_threads;
+drop table if exists subscriptions;
+drop table if exists stripe_events;
+alter table users drop constraint if exists users_cognito_sub_key;
+alter table users drop column if exists cognito_sub;
+alter table users drop column if exists signed_out_at;
+alter table users drop column if exists tier;
+update users set target_language = 'FR';

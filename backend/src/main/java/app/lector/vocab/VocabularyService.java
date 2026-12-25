@@ -8,7 +8,6 @@ import app.lector.token.Elisions;
 import app.lector.token.Language;
 import app.lector.token.Token;
 import app.lector.token.TokenizationService;
-import app.lector.user.PlanService;
 import app.lector.user.User;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -48,16 +47,14 @@ public class VocabularyService {
     }
 
     private final VocabularyRepository repo;
-    private final PlanService plans;
     private final TextService texts;
     private final TextWords textWords;
     private final TimesMet timesMet;
 
-    public VocabularyService(VocabularyRepository repo, PlanService plans, TextService texts, TextWords textWords,
+    public VocabularyService(VocabularyRepository repo, TextService texts, TextWords textWords,
                              TimesMet timesMet) {
         this.timesMet = timesMet;
         this.repo = repo;
-        this.plans = plans;
         this.texts = texts;
         this.textWords = textWords;
     }
@@ -82,7 +79,6 @@ public class VocabularyService {
                                    WordStatus requested, Long textId) {
         WordStatus status = requested == null ? WordStatus.LEARNING : requested;
         if (status == WordStatus.LEARNING) {
-            plans.checkCanSaveWord(user);
         }
         EntryKind k = kind != null ? kind : (key.contains(" ") ? EntryKind.PHRASE : EntryKind.WORD);
         VocabularyEntry entry = new VocabularyEntry(user, language, key, display, k);
@@ -105,7 +101,6 @@ public class VocabularyService {
             return;
         }
         if (status == WordStatus.LEARNING) {
-            plans.checkCanSaveWord(user);
         }
         entry.changeStatus(status);
     }

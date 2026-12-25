@@ -3,7 +3,6 @@ package app.lector.vocab;
 import app.lector.token.Elisions;
 import app.lector.token.Language;
 import app.lector.token.TokenizationService;
-import app.lector.user.PlanService;
 import app.lector.user.User;
 import app.lector.user.UserRepository;
 import java.util.HashMap;
@@ -22,12 +21,10 @@ public class VocabularyImporter {
 
     private final VocabularyRepository repo;
     private final UserRepository users;
-    private final PlanService plans;
 
-    public VocabularyImporter(VocabularyRepository repo, UserRepository users, PlanService plans) {
+    public VocabularyImporter(VocabularyRepository repo, UserRepository users) {
         this.repo = repo;
         this.users = users;
-        this.plans = plans;
     }
 
     @Transactional
@@ -37,7 +34,7 @@ public class VocabularyImporter {
         words.forEach(w -> keys.add(key(w, language)));
         Map<String, VocabularyEntry> entries = new HashMap<>();
         repo.findByUserIdAndLanguageAndTermIn(userId, language, keys).forEach(e -> entries.put(e.getTerm(), e));
-        Batch batch = new Batch(user, language, plans.savedWordsLeft(user), entries);
+        Batch batch = new Batch(user, language, entries);
         for (ImportedWord w : words) {
             String key = key(w, language);
             if (!key.isEmpty() && key.length() <= MAX_TERM) {
@@ -55,16 +52,13 @@ public class VocabularyImporter {
         private final User user;
         private final Language language;
         private final Map<String, VocabularyEntry> entries;
-        private long budget;
         private int added;
         private int updated;
         private int unchanged;
-        private int overLimit;
 
-        Batch(User user, Language language, long budget, Map<String, VocabularyEntry> entries) {
+        Batch(User user, Language language, Map<String, VocabularyEntry> entries) {
             this.user = user;
             this.language = language;
-            this.budget = budget;
             this.entries = entries;
         }
 
@@ -76,8 +70,6 @@ public class VocabularyImporter {
                 } else {
                     unchanged++;
                 }
-            } else if (w.status() == WordStatus.LEARNING && budget <= 0) {
-                overLimit++;
             } else {
                 entries.put(key, create(key, w));
                 added++;
@@ -88,9 +80,7 @@ public class VocabularyImporter {
             String display = Elisions.shown(w.term(), key);
             VocabularyEntry entry = new VocabularyEntry(user, language, key, display.substring(0, Math.min(display.length(),
                     MAX_TERM)), key.contains(" ") ? EntryKind.PHRASE : EntryKind.WORD);
-            if (w.status() == WordStatus.LEARNING) {
-                budget--;
-            } else {
+            if (w.status() != WordStatus.LEARNING) {
                 apply(entry, w.status());
             }
             entry.setDefinition(w.definition());
@@ -124,7 +114,7 @@ public class VocabularyImporter {
         }
 
         ImportCounts counts() {
-            return new ImportCounts(added, updated, unchanged, overLimit);
+            return new ImportCounts(added, updated, unchanged, 0);
         }
     }
 }

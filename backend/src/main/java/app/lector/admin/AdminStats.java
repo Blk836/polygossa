@@ -8,7 +8,6 @@ import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
 import org.springframework.stereotype.Service;
@@ -19,12 +18,11 @@ public class AdminStats {
 
     public record DayValue(LocalDate day, long value) {}
 
-    public record Users(long total, Map<String, Long> perPlan, long suspended, long newToday) {}
+    public record Users(long total, long suspended, long newToday) {}
 
     public record LanguageUsers(String language, long users) {}
 
-    public record Content(long texts, long publicTexts, long videos, long playlists, long forumThreads,
-                          long forumPosts, long savedWords, long reviewsToday, long wordsReadToday,
+    public record Content(long texts, long publicTexts, long videos, long playlists, long savedWords, long reviewsToday, long wordsReadToday,
                           long aiCallsToday) {}
 
     public record Stats(Users users, List<DayValue> signups, List<DayValue> active, long activeToday, long active7,
@@ -48,7 +46,7 @@ public class AdminStats {
         Map<LocalDate, Long> activeByDay = new TreeMap<>();
         userDays.perDaySince(first).forEach(d -> activeByDay.put(d.getDay(), d.getUsers()));
         List<DayValue> active = series(first, today, activeByDay);
-        Users users = new Users(count("select count(u) from User u"), perPlan(),
+        Users users = new Users(count("select count(u) from User u"),
                 count("select count(u) from User u where u.suspended = true"), signups.getLast().value());
         return new Stats(users, signups, active, active.getLast().value(), userDays.distinctSince(today.minusDays(6)),
                 userDays.distinctSince(today.minusDays(29)), languages(), content(today));
@@ -61,15 +59,6 @@ public class AdminStats {
     private long sumToday(String jpql, LocalDate today) {
         Number n = em.createQuery(jpql, Number.class).setParameter("today", today).getSingleResult();
         return n == null ? 0 : n.longValue();
-    }
-
-    private Map<String, Long> perPlan() {
-        Map<String, Long> plans = new TreeMap<>(Map.of("free", 0L, "pro", 0L, "classroom", 0L));
-        for (Object[] row : em.createQuery("select u.tier, count(u) from User u group by u.tier", Object[].class)
-                .getResultList()) {
-            plans.put(row[0].toString().toLowerCase(Locale.ROOT), (Long) row[1]);
-        }
-        return plans;
     }
 
     private List<DayValue> signups(LocalDate first, LocalDate today) {
@@ -106,8 +95,6 @@ public class AdminStats {
                 count("select count(t) from Text t where t.isPublic = true"),
                 count("select count(t) from Text t where t.videoId is not null"),
                 count("select count(p) from Playlist p"),
-                count("select count(t) from ForumThread t"),
-                count("select count(p) from ForumPost p"),
                 count("select count(v) from VocabularyEntry v"),
                 sumToday("select count(r) from ReviewLog r where r.reviewDate = :today", today),
                 sumToday("select sum(w.words) from WordsRead w where w.day = :today", today),

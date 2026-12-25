@@ -32,7 +32,7 @@ class AnkiReviewApiTest {
     void setUp() throws Exception {
         api = new TestApi(mvc, json);
         anki = new AnkiApi(api, json);
-        me = api.signupPro();
+        me = api.signup();
         anki.chooseSpanish(me);
         anki.save(me, "perro", "learning");
         anki.save(me, "gato", "learning");
@@ -125,7 +125,7 @@ class AnkiReviewApiTest {
         assertThat(gato.get("promoted").asBoolean()).isFalse();
         api.get(me, "/api/anki/word?language=es&term=casa", 204);
         api.get(me, "/api/anki/word?language=fr&term=perro", 204);
-        api.get(api.signupPro(), "/api/anki/word?language=es&term=perro", 204);
+        api.get(api.signup(), "/api/anki/word?language=es&term=perro", 204);
     }
 
     @Test

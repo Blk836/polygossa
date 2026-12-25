@@ -7,7 +7,6 @@ import app.lector.text.TextRepository;
 import app.lector.token.Language;
 import app.lector.user.AuthUser;
 import app.lector.user.CurrentUser;
-import app.lector.user.PlanService;
 import app.lector.user.User;
 import app.lector.vocab.VocabularyRepository;
 import app.lector.vocabmap.KnownBaseWords;
@@ -55,15 +54,13 @@ public class DashboardController {
     private final ReadingSessionRepository sessions;
     private final TextRepository texts;
     private final ReviewService reviews;
-    private final PlanService plans;
     private final CurrentUser currentUser;
     private final ActivityService activity;
     private final WordsReadRepository wordsRead;
     private final KnownBaseWords baseWords;
 
     public DashboardController(VocabularyRepository vocabulary, ReadingSessionRepository sessions,
-                               TextRepository texts, ReviewService reviews, PlanService plans,
-                               CurrentUser currentUser, ActivityService activity, WordsReadRepository wordsRead,
+                               TextRepository texts, ReviewService reviews, CurrentUser currentUser, ActivityService activity, WordsReadRepository wordsRead,
                                KnownBaseWords baseWords) {
         this.baseWords = baseWords;
         this.activity = activity;
@@ -72,7 +69,6 @@ public class DashboardController {
         this.sessions = sessions;
         this.texts = texts;
         this.reviews = reviews;
-        this.plans = plans;
         this.currentUser = currentUser;
     }
 
@@ -87,7 +83,7 @@ public class DashboardController {
         List<LanguageProgress> languages = languageProgress(user);
         LocalDate today = LocalDate.now(zone);
         LocalDate growthFrom = period == null ? today.minusDays(span - 1L) : activity.periodStart(user, period.growthPeriod(), today);
-        ReviewService.Stats review = plans.hasFeature(user, PlanService.Feature.SRS) ? reviews.stats(user, null) : null;
+        ReviewService.Stats review = reviews.stats(user, null);
         return new Dashboard(languages,
                 languages.stream().mapToLong(LanguageProgress::sessions).sum(),
                 languages.stream().mapToLong(LanguageProgress::readingSeconds).sum(),

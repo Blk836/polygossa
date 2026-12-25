@@ -1,7 +1,6 @@
 package app.lector.config;
 
 import app.lector.user.AuthUser;
-import app.lector.user.UserRepository;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -18,15 +17,9 @@ import org.springframework.web.filter.OncePerRequestFilter;
 public class JwtAuthFilter extends OncePerRequestFilter {
 
     private final JwtService ownTokens;
-    private final CognitoTokens cognito;
-    private final UserRepository users;
-    private final boolean localAccounts;
 
-    public JwtAuthFilter(JwtService ownTokens, CognitoTokens cognito, UserRepository users, boolean localAccounts) {
+    public JwtAuthFilter(JwtService ownTokens) {
         this.ownTokens = ownTokens;
-        this.cognito = cognito;
-        this.users = users;
-        this.localAccounts = localAccounts;
     }
 
     @Override
@@ -44,13 +37,6 @@ public class JwtAuthFilter extends OncePerRequestFilter {
     }
 
     private Optional<AuthUser> authenticate(String token) {
-        Optional<AuthUser> fromCognito = cognito.access(token).flatMap(identity -> users.findByCognitoSub(identity.sub())
-                .filter(user -> user.acceptsTokenIssuedAt(identity.issuedAt()))
-                .map(user -> new AuthUser(user.getId(), user.getEmail())));
-        if (fromCognito.isPresent() || !localAccounts) {
-            return fromCognito;
-        }
-        return ownTokens.verifySession(token).filter(session -> users.findById(session.user().id())
-                .map(user -> user.acceptsTokenIssuedAt(session.issuedAt())).orElse(true)).map(JwtService.Verified::user);
+        return ownTokens.verifySession(token).map(JwtService.Verified::user);
     }
 }

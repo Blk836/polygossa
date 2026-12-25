@@ -16,8 +16,7 @@ import tools.jackson.databind.ObjectMapper;
 @SpringBootTest(properties = {
         "test.database=vocab",
         "app.seed-samples=false",
-        "app.storage.dir=build/test-uploads",
-        "app.billing.free-word-limit=2"
+        "app.storage.dir=build/test-uploads"
 })
 @AutoConfigureMockMvc
 class VocabularySaveTest {
@@ -91,17 +90,6 @@ class VocabularySaveTest {
         save("{\"language\":\"es\",\"term\":\"gato\",\"status\":\"ignored\"}", 201);
         assertThat(save("{\"language\":\"es\",\"term\":\"gato\",\"definition\":\"cat\"}", 201).get("status").asString())
                 .isEqualTo("ignored");
-    }
-
-    @Test
-    void freeLimitAppliesOnlyToLearningWords() throws Exception {
-        save("{\"language\":\"es\",\"term\":\"uno\"}", 201);
-        save("{\"language\":\"es\",\"term\":\"dos\"}", 201);
-        JsonNode err = save("{\"language\":\"es\",\"term\":\"tres\"}", 402);
-        assertThat(err.get("code").asString()).isEqualTo("upgrade_required");
-        save("{\"language\":\"es\",\"term\":\"tres\",\"status\":\"known\"}", 201);
-        save("{\"language\":\"es\",\"term\":\"tres\",\"status\":\"learning\"}", 402);
-        save("{\"language\":\"es\",\"term\":\"uno\",\"status\":\"learning\"}", 201);
     }
 
     @Test

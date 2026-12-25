@@ -61,8 +61,8 @@ class RecommendationLearningApiTest {
 
     @Test
     void rankedCardsCarryTheirScorePartsButContinueReadingDoesNot() throws Exception {
-        String author = api.signupPro();
-        String learner = api.signupPro();
+        String author = api.signup();
+        String learner = api.signup();
         fx.learnWords(learner);
         long started = fx.publicText(author, "Started", "travel");
         fx.publicText(author, "Fresh one", "travel");
@@ -90,8 +90,8 @@ class RecommendationLearningApiTest {
 
     @Test
     void impressionsAreLoggedWithTheirPartsAndOpensNeverAre() throws Exception {
-        String author = api.signupPro();
-        String learner = api.signupPro();
+        String author = api.signup();
+        String learner = api.signup();
         long text = fx.publicText(author, "Shown", "travel");
         api.post(learner, "/api/recommendations/events", "{\"type\":\"impression\",\"shelf\":\"for-you\",\"items\":["
                 + "{\"textId\":" + text + ",\"position\":0," + PARTS + "}]}", 204);
@@ -111,8 +111,8 @@ class RecommendationLearningApiTest {
 
     @Test
     void invalidScorePartsAreRejected() throws Exception {
-        String author = api.signupPro();
-        String learner = api.signupPro();
+        String author = api.signup();
+        String learner = api.signup();
         long text = fx.publicText(author, "Shown", "travel");
         String good = "{\"textId\":" + text + ",\"position\":0," + PARTS + "}";
         for (String bad : List.of(

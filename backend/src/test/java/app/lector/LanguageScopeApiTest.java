@@ -29,7 +29,7 @@ class LanguageScopeApiTest {
     @BeforeEach
     void setUp() throws Exception {
         api = new TestApi(mvc, json);
-        user = api.signupPro();
+        user = api.signup();
     }
 
     private static List<String> languages(JsonNode list) {
@@ -65,7 +65,7 @@ class LanguageScopeApiTest {
 
     @Test
     void bookmarksAreScopedToTheRequestedLanguage() throws Exception {
-        String author = api.signupPro();
+        String author = api.signup();
         long fr = api.createText(author, "fr", "Bonjour.", true);
         long es = api.createText(author, "es", "Hola.", true);
         api.send(put("/api/library/" + fr + "/bookmark"), user, 204);

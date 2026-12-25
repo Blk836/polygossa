@@ -60,7 +60,7 @@ app:
     base-url: ${OPENAI_BASE_URL:https://api.openai.com/v1}
     model: ${OPENAI_MODEL:gpt-4o-mini}
     daily-limit: ${AI_DAILY_LIMIT:1000}
-    system-daily-tokens: ${AI_SYSTEM_DAILY_TOKENS:500000}
+    system-daily-tokens: ${AI_SYSTEM_DAILY_TOKENS:2000000}
     embedding-model: ${OPENAI_EMBEDDING_MODEL:text-embedding-3-small}
     not-words-model: ${OPENAI_NOT_WORDS_MODEL:gpt-4.1}
     writing-model: ${OPENAI_WRITING_MODEL:gpt-4.1}
@@ -75,21 +75,10 @@ app:
     not-words-output-per-million-tokens: ${PRICE_NOT_WORDS_OUTPUT_PER_MILLION_TOKENS:8}
   recommend:
     feature-job: ${RECOMMEND_FEATURE_JOB:true}
-  billing:
-    enforce-limits: ${ENFORCE_PLAN_LIMITS:true}
-  stripe:
-    secret-key: ${STRIPE_SECRET_KEY:}
-    webhook-secret: ${STRIPE_WEBHOOK_SECRET:}
-    site-url: ${APP_URL:http://localhost:3000}
   cors-origins: ${CORS_ORIGINS:http://localhost:3000}
   seed-samples: ${SEED_SAMPLES:true}
-  login:
-    local-accounts: ${LOCAL_ACCOUNTS:true}
-    cognito-issuer: ${COGNITO_ISSUER:}
-    cognito-client-id: ${COGNITO_CLIENT_ID:}
   dev-auto-login: ${DEV_AUTO_LOGIN:true}
-  forum:
-    admins: ${FORUM_ADMINS:test@lector.local}
+  admins: ${ADMINS:${FORUM_ADMINS:test@lector.local}}
   curator-token: ${CURATOR_TOKEN:}
   youtube:
     audio:
@@ -99,4 +88,4 @@ app:
       cookies-from-browser: ${YTDLP_COOKIES_FROM_BROWSER:firefox}
   transcription:
     max-minutes: ${TRANSCRIPTION_MAX_MINUTES:70}
-    budget-usd: ${TRANSCRIPTION_BUDGET_USD:10}
+    budget-usd: ${TRANSCRIPTION_BUDGET_USD:50}

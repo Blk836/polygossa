@@ -28,7 +28,7 @@ class WritingTestWithoutAiTest {
     @Test
     void startingATopicWorksWithoutAKey() throws Exception {
         TestApi api = new TestApi(mvc, json);
-        JsonNode t = api.post(api.signupPro(), "/api/writing/tests", "{\"language\":\"es\",\"kind\":\"topic\"}", 201);
+        JsonNode t = api.post(api.signup(), "/api/writing/tests", "{\"language\":\"es\",\"kind\":\"topic\"}", 201);
         assertThat(t.get("status").asString()).isEqualTo("draft");
         assertThat(PromptBank.load().topics("A1", "introduce"))
                 .extracting(PromptBank.Prompt::situation).contains(t.get("prompt").asString());
@@ -37,7 +37,7 @@ class WritingTestWithoutAiTest {
     @Test
     void writingIsSavedUngradedWithAnExplanation() throws Exception {
         TestApi api = new TestApi(mvc, json);
-        String user = api.signupPro();
+        String user = api.signup();
         long id = api.post(user, "/api/writing/tests", "{\"language\":\"fr\",\"kind\":\"free\"}", 201).get("id").asLong();
         JsonNode saved = api.post(user, "/api/writing/tests/" + id + "/submit",
                 "{\"content\":\"" + "mot ".repeat(30).strip() + "\"}", 200);

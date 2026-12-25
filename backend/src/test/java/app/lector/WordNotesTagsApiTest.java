@@ -25,7 +25,7 @@ class WordNotesTagsApiTest {
     @BeforeEach
     void setUp() throws Exception {
         api = new TestApi(mvc, json);
-        token = api.signupPro();
+        token = api.signup();
         perro = save("perro", "");
     }
 
@@ -104,7 +104,7 @@ class WordNotesTagsApiTest {
         patch(perro, "{\"tags\":[\"animals\"]}", 200);
         long gato = save("gato", ",\"tags\":[\"animals\",\"pets\"]");
         save("comer", "");
-        String other = api.signupPro();
+        String other = api.signup();
         api.post(other, "/api/vocabulary", "{\"language\":\"es\",\"term\":\"vaca\",\"tags\":[\"farm\"]}", 201);
 
         JsonNode animals = api.get(token, "/api/vocabulary?language=es&tag=animals", 200);

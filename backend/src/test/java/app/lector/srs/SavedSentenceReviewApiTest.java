@@ -26,7 +26,7 @@ class SavedSentenceReviewApiTest {
     @BeforeEach
     void setUp() throws Exception {
         api = new TestApi(mvc, json);
-        token = api.signupPro();
+        token = api.signup();
     }
 
     private long saveSentence(long text) throws Exception {

@@ -96,7 +96,7 @@ class ImportLevelApiTest {
         YOUTUBE.add(CURATED, YouTubeStub.Video.withCaptions("Le marché", 60, "fr",
                 YouTubeStub.srv3("0|2000|Bonjour à tous.")));
         api = new TestApi(mvc, json);
-        user = api.signupPro();
+        user = api.signup();
     }
 
     private JsonNode paste(String content, String category, boolean isPublic, int status) throws Exception {

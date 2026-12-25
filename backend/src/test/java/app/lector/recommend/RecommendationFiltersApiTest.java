@@ -57,8 +57,8 @@ class RecommendationFiltersApiTest {
     void setUp() throws Exception {
         api = new TestApi(mvc, json);
         fx = new RecommendFixture(api);
-        learner = api.signupPro();
-        author = api.signupPro();
+        learner = api.signup();
+        author = api.signup();
         fx.learnWords(learner);
         text = fx.publicText(author, "Un texte", "food");
         video = videoOf(fx.publicText(author, "Une vidéo", "food"), "B1");

@@ -40,7 +40,7 @@ class WordImportHistoryApiTest {
     @BeforeEach
     void setUp() throws Exception {
         api = new TestApi(mvc, json);
-        me = api.signupPro();
+        me = api.signup();
     }
 
     private static String goodKey() {
@@ -195,7 +195,7 @@ class WordImportHistoryApiTest {
 
     @Test
     void onlyMyOwnHistoryChanges() throws Exception {
-        String other = api.signupPro();
+        String other = api.signup();
         long theirs = succeedLingq(other, "fr");
         succeedLingq(me, "fr");
         assertThat(history(other)).containsExactly(row(theirs, "lingq", "fr", "done"));

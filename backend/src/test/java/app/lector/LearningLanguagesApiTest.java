@@ -38,7 +38,7 @@ class LearningLanguagesApiTest {
     @BeforeEach
     void setUp() throws Exception {
         api = new TestApi(mvc, json);
-        user = api.signupPro();
+        user = api.signup();
     }
 
     private User me() throws Exception {
@@ -102,18 +102,16 @@ class LearningLanguagesApiTest {
     }
 
     @Test
-    void wordImportsClassesAndPlaylistsInThemAreRefused() throws Exception {
+    void wordImportsAndPlaylistsInThemAreRefused() throws Exception {
         for (String code : PAUSED) {
             notOffered(api.send(multipart("/api/word-imports/readlang")
                     .file(new MockMultipartFile("file", "w.csv", "text/csv", "word,translation\n猫,cat\n".getBytes()))
                     .param("language", code), user, 400));
             notOffered(api.post(user, "/api/word-imports/lingq",
                     "{\"apiKey\":\"0123456789abcdef0123456789abcdef01234567\",\"language\":\"" + code + "\"}", 400));
-            notOffered(api.post(user, "/api/classes", "{\"name\":\"C\",\"language\":\"" + code + "\"}", 400));
             notOffered(api.post(user, "/api/playlists", "{\"title\":\"P\",\"language\":\"" + code + "\"}", 400));
         }
         assertThat(api.get(user, "/api/word-imports", 200)).isEmpty();
-        assertThat(api.get(user, "/api/classes", 200)).isEmpty();
         assertThat(api.get(user, "/api/playlists", 200)).isEmpty();
     }
 

@@ -34,7 +34,7 @@ class AudioSyncApiTest {
     @BeforeEach
     void setUp() throws Exception {
         api = new TestApi(mvc, json);
-        pro = api.signupPro();
+        pro = api.signup();
     }
 
     private JsonNode upload(String token, long textId, MockMultipartFile file, int status) throws Exception {
@@ -47,9 +47,9 @@ class AudioSyncApiTest {
     }
 
     @Test
-    void freeUsersCannotAttachAudio() throws Exception {
-        String free = api.signup();
-        upload(free, api.createText(free, "es", "Hola.", false), MP3, 402);
+    void aNewAccountCanAttachAudio() throws Exception {
+        String fresh = api.signup();
+        upload(fresh, api.createText(fresh, "es", "Hola.", false), MP3, 200);
     }
 
     @Test
@@ -155,21 +155,6 @@ class AudioSyncApiTest {
     }
 
     @Test
-    void linkingAndAligningRequirePro() throws Exception {
-        String free = api.signup();
-        long id = api.createText(free, "es", "Hola.", false);
-        api.send(put("/api/texts/" + id + "/audio-url").contentType(MediaType.APPLICATION_JSON)
-                .content("{\"url\":\"https://cdn.example.com/a.mp3\"}"), free, 402);
-
-        long mine = api.createText(pro, "es", "Hola.", false);
-        upload(pro, mine, MP3, 200);
-        api.post(pro, "/api/me/plan", "{\"tier\":\"FREE\"}", 200);
-        api.post(pro, "/api/texts/" + mine + "/timings/auto", "{\"durationMs\":1000}", 402);
-        api.post(pro, "/api/texts/" + mine + "/timings/marks",
-                "{\"marks\":[{\"sentence\":0,\"startMs\":0}],\"durationMs\":1000}", 402);
-    }
-
-    @Test
     void sentenceMarkTimingsArePersisted() throws Exception {
         long id = api.createText(pro, "es", "Uno dos. Tres.", false);
         upload(pro, id, MP3, 200);
@@ -182,7 +167,7 @@ class AudioSyncApiTest {
     void onlyTheOwnerCanChangeAudioAndOnlyReadersCanStreamIt() throws Exception {
         long id = api.createText(pro, "es", "Hola.", true);
         upload(pro, id, MP3, 200);
-        String other = api.signupPro();
+        String other = api.signup();
         upload(other, id, MP3, 403);
         api.get(other, "/api/texts/" + id + "/audio", 200);
         long hidden = api.createText(pro, "es", "Secreto.", false);

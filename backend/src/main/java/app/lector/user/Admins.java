@@ -9,7 +9,7 @@ public class Admins {
 
     private final List<String> emails;
 
-    public Admins(@Value("${app.forum.admins:}") List<String> emails) {
+    public Admins(@Value("${app.admins:}") List<String> emails) {
         this.emails = emails.stream().map(String::strip).filter(e -> !e.isEmpty()).toList();
     }
 

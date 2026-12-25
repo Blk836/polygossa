@@ -94,7 +94,7 @@ class TextFeatureJobTest {
         AI.reply(TAGS);
         api = new TestApi(mvc, json);
         fx = new RecommendFixture(api);
-        author = api.signupPro();
+        author = api.signup();
         job.runOnce();
         AI.reset();
         AI.reply(TAGS);
