@@ -134,11 +134,11 @@ class WritingPracticeApiTest extends WritingApiBase {
     }
 
     @Test
-    void fourteenIsNotAPassAndTwoPassesInEverySkillMoveUpALevel() throws Exception {
-        graded(user, "topic", clean(14));
+    void fifteenIsNotAPassAndTwoPassesInEverySkillMoveUpALevel() throws Exception {
+        graded(user, "topic", clean(15));
         assertThat(ladder(user, "fr").get("skills").get(0).get("passed").asInt()).isZero();
         for (int i = 0; i < 16; i++) {
-            graded(user, "topic", clean(15));
+            graded(user, "topic", clean(16));
         }
         JsonNode ladder = ladder(user, "fr");
         assertThat(ladder.get("level").asString()).isEqualTo("A2");
@@ -162,14 +162,14 @@ class WritingPracticeApiTest extends WritingApiBase {
         JsonNode weak = submit(user, start(user, "fr", "topic", 201).get("id").asLong(), words(60), 200);
         assertThat(weak.get("points").asInt()).isEqualTo(16);
         assertThat(weak.get("passed").asBoolean()).isFalse();
-        assertThat(weak.get("passReasons").get(0).asString()).isEqualTo("grammar needs at least 3 / 5");
+        assertThat(weak.get("passReasons").get(0).asString()).isEqualTo("grammar needs at least 4 / 5");
         JsonNode skills = ladder(user, "fr").get("skills");
         assertThat(skills.get(0).get("passed").asInt() + skills.get(1).get("passed").asInt()).isEqualTo(1);
     }
 
     @Test
     void freeWritingHasNoPassLine() throws Exception {
-        AI.reply(clean(15));
+        AI.reply(clean(16));
         JsonNode free = submit(user, start(user, "fr", "free", 201).get("id").asLong(), words(30), 200);
         assertThat(free.has("passed")).isFalse();
         assertThat(free.has("passReasons")).isFalse();
@@ -178,7 +178,7 @@ class WritingPracticeApiTest extends WritingApiBase {
     @Test
     void everyFifthTopicAtALevelIsAReviewThatDoesNotCountForIt() throws Exception {
         for (int i = 0; i < 16; i++) {
-            graded(user, "topic", clean(15));
+            graded(user, "topic", clean(16));
         }
         for (int i = 0; i < 4; i++) {
             assertThat(start(user, "fr", "topic", 201).get("review").asBoolean()).isFalse();

@@ -80,7 +80,7 @@ class WritingImproveApiTest extends WritingApiBase {
 
     @Test
     void suggestionsForAPartAreAskedForOnceAndKept() throws Exception {
-        long id = submitted("topic", scores(5, 3, 4, 4, ""));
+        long id = submitted("topic", scores(5, 4, 4, 4, ""));
         coach();
         int calls = AI.requests().size();
         JsonNode vocabulary = suggest(id, "vocabulary", 200).get("improve").get("suggestions").get("vocabulary");
@@ -98,7 +98,7 @@ class WritingImproveApiTest extends WritingApiBase {
 
     @Test
     void grammarSuggestionsGetTheMistakesAndOnlyQuoteWhatIsInTheText() throws Exception {
-        long id = submitted("topic", scores(5, 3, 4, 4, MISTAKE));
+        long id = submitted("topic", scores(5, 4, 4, 4, MISTAKE));
         fixes(user, id, Map.of(0, "je suis allée"), 200);
         coach();
         JsonNode grammar = suggest(id, "grammar", 200).get("improve").get("suggestions").get("grammar");
@@ -109,11 +109,11 @@ class WritingImproveApiTest extends WritingApiBase {
 
     @Test
     void onlyAPartBelowFiveCanBeImprovedAndRevisingWaitsForTheCorrections() throws Exception {
-        long id = submitted("topic", scores(5, 3, 4, 4, ""));
+        long id = submitted("topic", scores(5, 4, 4, 4, ""));
         suggest(id, "task", 400);
         suggest(id, "spelling", 400);
         suggest(id, null, 400);
-        long correcting = submitted("free", scores(5, 3, 4, 4, MISTAKE));
+        long correcting = submitted("free", scores(5, 4, 4, 4, MISTAKE));
         suggest(correcting, null, 400);
         revise(correcting, words(60), 409);
         draftRevision(correcting, "x", 409);
@@ -121,7 +121,7 @@ class WritingImproveApiTest extends WritingApiBase {
 
     @Test
     void aPassNeverRequiresARevisionNorDoesFreeWriting() throws Exception {
-        assertThat(piece(submitted("topic", scores(5, 3, 4, 4, ""))).get("status").asString()).isEqualTo("finished");
+        assertThat(piece(submitted("topic", scores(5, 4, 4, 4, ""))).get("status").asString()).isEqualTo("finished");
         long free = submitted("free", scores(1, 1, 1, 1, ""));
         assertThat(piece(free).get("status").asString()).isEqualTo("finished");
         coach();
@@ -175,18 +175,65 @@ class WritingImproveApiTest extends WritingApiBase {
         assertThat(piece(id).get("improve").has("draft")).isFalse();
     }
 
+    private int passes() throws Exception {
+        int n = 0;
+        for (JsonNode skill : ladder(user, "fr").get("skills")) {
+            n += skill.get("passed").asInt();
+        }
+        return n;
+    }
+
     @Test
-    void theFirstScoreStaysTheOneThatCounts() throws Exception {
+    void aRevisionThatReachesTheBarPassesThePieceForGood() throws Exception {
         long id = missed();
-        AI.reply(scores(5, 5, 5, 5, ""));
-        JsonNode done = revise(id, words(61), 200);
+        AI.reply(scores(5, 3, 5, 5, ""));
+        JsonNode close = revise(id, words(61), 200);
+        assertThat(close.get("passed").asBoolean()).isFalse();
+        assertThat(close.has("revisedPoints")).isFalse();
+        assertThat(close.get("improve").get("passReasons").get(0).asString()).isEqualTo("grammar needs at least 4 / 5");
+        assertThat(passes()).isZero();
+
+        String levelBefore = api.get(user, "/api/levels?language=fr", 200).get("writing").toString();
+        AI.reply(scores(4, 4, 5, 4, ""));
+        JsonNode done = revise(id, words(62), 200);
+        assertThat(done.get("passed").asBoolean()).isTrue();
         assertThat(done.get("points").asInt()).isEqualTo(16);
-        assertThat(done.get("passed").asBoolean()).isFalse();
+        assertThat(done.get("revisedPoints").asInt()).isEqualTo(17);
+        assertThat(done.get("improve").get("passReasons")).isEmpty();
         assertThat(done.get("content").asString()).isEqualTo(words(60));
-        assertThat(done.get("improve").get("revision").get("grade").get("rubric").get(1).get("score").asInt()).isEqualTo(5);
-        assertThat(ladder(user, "fr").get("skills")).allSatisfy(s -> assertThat(s.get("passed").asInt()).isZero());
-        assertThat(api.get(user, "/api/writing/topics?language=fr", 200).toString()).contains("\"points\":16")
-                .doesNotContain("\"points\":20");
+        assertThat(passes()).isEqualTo(1);
+        assertThat(api.get(user, "/api/writing/topics?language=fr", 200).toString()).contains("\"points\":17");
+        assertThat(api.get(user, "/api/levels?language=fr", 200).get("writing")).hasToString(levelBefore);
+
+        AI.reply(scores(1, 1, 1, 1, ""));
+        JsonNode worse = revise(id, words(63), 200);
+        assertThat(worse.get("passed").asBoolean()).isTrue();
+        assertThat(worse.get("revisedPoints").asInt()).isEqualTo(17);
+        assertThat(passes()).isEqualTo(1);
+    }
+
+    @Test
+    void aRevisionHandedInBeforeRevisionsCouldPassCounts() throws Exception {
+        long id = missed();
+        AI.reply(scores(4, 4, 4, 4, ""));
+        revise(id, words(61), 200);
+        jdbc.update("update writing_tests set improve_json = (improve_json::jsonb - 'best')::text where id = ?", id);
+        assertThat(piece(id).get("passed").asBoolean()).isTrue();
+        assertThat(passes()).isEqualTo(1);
+    }
+
+    @Test
+    void aRevisionMarkedLaterCanPassAndAFreePieceNeverHasAPass() throws Exception {
+        long id = missed();
+        AI.setFailing(true);
+        revise(id, words(61), 200);
+        AI.setFailing(false);
+        AI.reply(scores(4, 4, 4, 4, ""));
+        assertThat(api.post(user, path(id, "/revision/grade"), "{}", 200).get("passed").asBoolean()).isTrue();
+        long free = submitted("free", scores(1, 1, 1, 1, ""));
+        AI.reply(scores(5, 5, 5, 5, ""));
+        JsonNode revised = revise(free, words(61), 200);
+        assertThat(revised.has("passed") || revised.has("revisedPoints") || revised.get("improve").has("passReasons")).isFalse();
     }
 
     @Test
@@ -214,7 +261,7 @@ class WritingImproveApiTest extends WritingApiBase {
         AI.reply("{}");
         suggest(id, null, 502);
         assertThat(piece(id).get("improve").get("suggestions")).isEmpty();
-        AI.reply(scores(5, 3, 4, 5, ""));
+        AI.reply(scores(5, 4, 4, 5, ""));
         assertThat(revise(id, words(61), 200).get("status").asString()).isEqualTo("finished");
     }
 
@@ -281,7 +328,7 @@ class WritingImproveApiTest extends WritingApiBase {
 
     @Test
     void aPassHasNothingRequiredWhileCorrecting() throws Exception {
-        JsonNode piece = piece(submitted("topic", scores(5, 3, 4, 4, MISTAKE)));
+        JsonNode piece = piece(submitted("topic", scores(5, 4, 4, 4, MISTAKE)));
         assertThat(piece.get("status").asString()).isEqualTo("correcting");
         assertThat(piece.get("improve").has("required")).isFalse();
     }

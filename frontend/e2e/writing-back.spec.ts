@@ -1,0 +1,64 @@
+import { expect, test, type Page } from "@playwright/test";
+import type { WritingPiece } from "../lib/writing-types";
+import { MISTAKES, answerFor, correcting, finished, holdSubmit, ok, proLearner, startFree, startPiece, startTopic, submitButton, writingBox } from "./writing-helpers";
+
+const back = (page: Page) => page.getByRole("button", { name: "Back", exact: true });
+const pastWriting = (page: Page) => page.getByRole("region", { name: "Past writing" });
+const history = (page: Page, pieces: () => WritingPiece[]) =>
+  page.route("**/api/writing/tests?language=es", (route) => route.fulfill({ json: pieces() }));
+
+test.describe("the way back", () => {
+  test("from corrections it leads to the start page, where Continue returns to them", async ({ browser }) => {
+    const { context, page } = await proLearner(browser);
+    const t = await startPiece(page, "topic");
+    await history(page, () => [correcting(t, `la perro. yo soy ido. ${answerFor(t)}`)]);
+    await page.goto("/writing");
+    const step = page.getByRole("heading", { name: `Corrections to do: ${MISTAKES.length}` });
+    await expect(step).toBeVisible();
+    await back(page).click();
+    const unfinished = page.getByRole("region", { name: "Unfinished piece" });
+    await expect(unfinished).toContainText("Corrections to do");
+    await expect(step).toHaveCount(0);
+    await expect(startTopic(page).first()).toBeDisabled();
+    await expect(startFree(page)).toBeDisabled();
+    await unfinished.getByRole("button", { name: "Continue" }).click();
+    await expect(step).toBeVisible();
+    await page.reload();
+    await expect(step).toBeVisible();
+    await context.close();
+  });
+
+  test("from a result and from the writing box it leads to the start page", async ({ browser }) => {
+    const { context, page } = await proLearner(browser);
+    const t = await startPiece(page, "topic");
+    await history(page, () => [finished(t, answerFor(t))]);
+    await page.goto("/writing");
+    await pastWriting(page).getByRole("button").first().click();
+    await expect(page.getByTestId("writing-score")).toBeVisible();
+    await back(page).click();
+    await expect(pastWriting(page)).toBeVisible();
+    await expect(page.getByRole("region", { name: "Unfinished piece" })).toHaveCount(0);
+    await startFree(page).click();
+    await expect(writingBox(page)).toBeVisible();
+    await back(page).click();
+    await expect(pastWriting(page)).toBeVisible();
+    await context.close();
+  });
+
+  test("leaving while a piece is marked doesn't pull me back", async ({ browser }) => {
+    const { context, page } = await proLearner(browser);
+    const t = await startPiece(page, "topic");
+    const answer = answerFor(t);
+    const submit = holdSubmit(page, [ok(answer)], t);
+    await page.goto("/writing");
+    await startTopic(page).first().click();
+    await writingBox(page).fill(answer);
+    await submitButton(page).click();
+    await expect(page.getByText("Grading your writing…")).toBeVisible();
+    await back(page).click();
+    submit.release();
+    await expect(pastWriting(page).getByText("12/15")).toBeVisible();
+    await expect(page.getByTestId("writing-score")).toHaveCount(0);
+    await context.close();
+  });
+});

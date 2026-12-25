@@ -16,17 +16,17 @@ class WritingWeakPartsTest {
     }
 
     @Test
-    void everyPartUnderThreeMustBeStrengthened() {
-        assertThat(toStrengthen(2, 1, 2, 5)).containsExactly("task", "grammar", "vocabulary");
+    void everyPartUnderFourMustBeStrengthened() {
+        assertThat(toStrengthen(3, 1, 3, 5)).containsExactly("task", "grammar", "vocabulary");
     }
 
     @Test
     void withNoFailedPartItIsTheLowest() {
-        assertThat(toStrengthen(4, 3, 4, 4)).containsExactly("grammar");
+        assertThat(toStrengthen(5, 4, 5, 5)).containsExactly("grammar");
     }
 
     @Test
     void whenPartsTieForLowestItIsTheFirstTwo() {
-        assertThat(toStrengthen(4, 3, 3, 3)).containsExactly("grammar", "vocabulary");
+        assertThat(toStrengthen(5, 4, 4, 4)).containsExactly("grammar", "vocabulary");
     }
 }
