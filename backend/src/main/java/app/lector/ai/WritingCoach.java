@@ -24,7 +24,7 @@ public class WritingCoach {
     public record Suggestion(String quote, String advice) {}
 
     public record Piece(Language language, String level, String situation, String text, Grade grade,
-                        List<Correction> unsolved) {}
+                        List<Correction> unsolved, boolean revised) {}
 
     private static final int TELLING_LENGTH = 4;
 
@@ -74,7 +74,10 @@ public class WritingCoach {
     private static String system(Piece piece, List<String> parts) {
         String lang = piece.language().displayName();
         String level = piece.level();
-        String stage = piece.unsolved().isEmpty() ? "Their mistakes are already corrected; they will now revise"
+        String stage = piece.revised() ? "They have already revised this text once and have seen the corrections of the "
+                + "mistakes listed below, so don't repeat those; they will now revise it again. Suggest what would "
+                + "help this version, not what it already does, as they work on"
+                : piece.unsolved().isEmpty() ? "Their mistakes are already corrected; they will now revise"
                 : "They are still correcting the mistakes listed below by themselves, so never reveal or hint at a "
                         + "corrected form, and never quote a mistake. Afterwards they will revise";
         String shape = parts.stream().map(p -> "\"" + p + "\": [{\"quote\": string, \"advice\": string}]")
@@ -106,7 +109,8 @@ public class WritingCoach {
         String situation = piece.situation();
         String scores = grade.rubric().stream().filter(r -> parts.contains(r.criterion()))
                 .map(r -> r.criterion() + " " + r.score() + " / 5: " + r.comment()).collect(Collectors.joining("\n"));
-        String mistakes = grade.corrections().isEmpty() || !parts.contains("grammar") && piece.unsolved().isEmpty() ? ""
+        String mistakes = grade.corrections().isEmpty()
+                || !parts.contains("grammar") && piece.unsolved().isEmpty() && !piece.revised() ? ""
                 : "\n\nThe learner's mistakes:\n" + grade.corrections().stream()
                         .map(c -> line(c, piece.unsolved().contains(c))).collect(Collectors.joining("\n"));
         return (situation == null ? "Free writing (no topic)." : "Topic: " + situation) + "\n\nTeacher's scores:\n"

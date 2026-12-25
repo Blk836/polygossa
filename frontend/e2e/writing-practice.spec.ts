@@ -165,6 +165,7 @@ test.describe("writing practice", () => {
     await (await openMistake(page, MISTAKES[1].original)).fill("yo he ido");
     await check(page).click();
     await page.getByRole("button", { name: "Finish" }).click();
+    await page.getByText("Corrected text and audio").click();
     await expect(page.getByText("El perro y yo he ido.")).toBeVisible();
     await expect(page.getByText("Corrected", { exact: true })).toBeVisible();
     await expect(results(page)).toBeVisible();

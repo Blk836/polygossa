@@ -36,6 +36,7 @@ function stillMotion(): boolean {
 export function usePollyFlights(count: number, target: () => Element | null): { flight: Flight | null; shown: number; land: () => void } {
   const [pending, setPending] = useState<Flight | null>(null);
   const [flight, setFlight] = useState<Flight | null>(null);
+  const [held, setHeld] = useState<number | null>(null);
   const [seen, setSeen] = useState(count);
   const latest = useRef(count);
   const marked = useRef<number | null>(null);
@@ -55,13 +56,21 @@ export function usePollyFlights(count: number, target: () => Element | null): { 
     const listen = (e: Event) => {
       const before = marked.current ?? latest.current;
       marked.current = null;
+      setHeld(null);
       if (stillMotion() || !onScreen(target()?.getBoundingClientRect())) return;
       const waiting: Flight = { id: Date.now(), from: (e as CustomEvent<Box>).detail, before };
+      if (latest.current > before) {
+        setFlight((f) => f ?? waiting);
+        return;
+      }
       setPending(waiting);
       setTimeout(() => setPending((p) => (p?.id === waiting.id ? null : p)), WAIT_MS);
     };
     const mark = () => {
-      marked.current = latest.current;
+      const before = latest.current;
+      marked.current = before;
+      setHeld(before);
+      setTimeout(() => setHeld((h) => (h === before ? null : h)), WAIT_MS);
     };
     window.addEventListener(EVENT, listen);
     window.addEventListener(MARKING, mark);
@@ -71,7 +80,7 @@ export function usePollyFlights(count: number, target: () => Element | null): { 
     };
   }, [target]);
   const land = useCallback(() => setFlight(null), []);
-  return { flight: current, shown: current ? current.before : count, land };
+  return { flight: current, shown: current ? current.before : Math.min(held ?? count, count), land };
 }
 
 export function PollyFlight({ flight, target, onLand }: { flight: Flight; target: () => Element | null; onLand: () => void }) {

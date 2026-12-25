@@ -23,13 +23,13 @@ test.describe("writing pass rule", () => {
     await context.close();
   });
 
-  test("a piece that doesn't pass lists every reason", async ({ browser }) => {
+  test("a piece that doesn't pass says what it needs", async ({ browser }) => {
     const { context, page } = await writingLearner(browser);
     await submitWith(page, "topic", () => ({
       passed: false,
       passReasons: ["grammar needs at least 4 / 5", "coherence needs at least 4 / 5"],
     }));
-    await expect(passLine(page)).toHaveText("Not a pass yet: grammar needs at least 4 / 5; coherence needs at least 4 / 5");
+    await expect(passLine(page)).toHaveText("Not a pass yet: every part needs at least 4 / 5");
     await context.close();
   });
 

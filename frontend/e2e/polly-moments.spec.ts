@@ -228,6 +228,33 @@ test.describe("a small Polly flies to the jar", () => {
     expect(await flights()).toBe(1);
   });
 
+  test("Polly still flies when the new count arrives before the word is saved", async ({ page }) => {
+    const h = await stubHeader(page);
+    const newCount = Promise.withResolvers<void>();
+    await page.route("**/api/dashboard/header*", async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      await route.fallback();
+      if (h.knownWords === 11) setTimeout(newCount.resolve, 300);
+    });
+    await page.route("**/api/vocabulary", async (route) => {
+      if (route.request().method() === "POST" && route.request().postDataJSON().status === "known") {
+        h.knownWords++;
+        await newCount.promise;
+      }
+      await route.fallback();
+    });
+    const flights = await recordFlights(page);
+    created = await createTextWith(page, (w) => `${w(0)} ${w(1)} ${w(2)}.`);
+    await openReader(page, `/read/${created.id}`);
+    await expect(known(page)).toHaveText("10 known");
+    await wordAt(page, 2).click();
+    await expect(page.getByRole("button", { name: "Known", exact: true })).toBeVisible();
+    await page.keyboard.press("k");
+    await expect(known(page)).toHaveText("11 known");
+    expect(await flights()).toBe(1);
+    await expect(jar(page)).toHaveAttribute("data-wobbles", "1");
+  });
+
   test("turning a page that marks many words known sends no Polly, and the jar wobbles once", async ({ page }) => {
     const h = await stubHeader(page);
     await page.route("**/mark-known", async (route) => {

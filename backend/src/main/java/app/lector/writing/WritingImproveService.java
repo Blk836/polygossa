@@ -41,13 +41,13 @@ public class WritingImproveService {
         if (!WritingViews.marked(piece)) {
             throw ApiException.conflict("Only a marked piece can be improved");
         }
-        Grade grade = views.grade(piece);
-        List<String> parts = piece.awaitsRevision() ? WritingPass.toStrengthen(grade) : List.of(chosen(grade, part));
         WritingImprovement improvement = views.improvement(piece);
-        List<String> missing = parts.stream().filter(p -> !improvement.suggestions().containsKey(p)).toList();
+        Grade grade = improvement.remarked() ? improvement.revision().grade() : views.grade(piece);
+        List<String> parts = piece.awaitsRevision() ? WritingPass.toStrengthen(grade) : List.of(chosen(grade, part));
+        List<String> missing = parts.stream().filter(p -> !improvement.current().containsKey(p)).toList();
         if (!missing.isEmpty()) {
             piece.improve(views.write(improvement.suggested(allowance.call(piece.getUser(), () -> coach.suggest(
-                    views.coached(piece, grade), missing)))));
+                    views.coached(piece, grade, improvement), missing)))));
         }
         return views.dto(piece);
     }

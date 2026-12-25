@@ -152,10 +152,11 @@ test.describe("fixing mistakes inside the essay", () => {
     await rewrite(page, ELEVEN[10].original).fill(ELEVEN[10].corrected!);
     const finish = page.getByRole("button", { name: "Finish" });
     await expect(finish).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Corrections", exact: true })).toHaveCount(0);
+    const all = page.getByRole("region", { name: "Your text" });
+    await expect(all).toHaveCount(0);
     await finish.click();
-    const all = page.getByRole("heading", { name: "Corrections", exact: true }).locator("..").getByRole("listitem");
-    await expect(all).toHaveCount(11);
+    await expect(all).toContainText("11 mistakes. Click one to see the fix.");
+    await expect(all.getByRole("button")).toHaveCount(11);
     await context.close();
   });
 

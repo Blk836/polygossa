@@ -1,17 +1,15 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { Polly } from "@/components/polly";
 import { Bone, ButtonBone, CardFrame, SectionLoading } from "@/components/skeletons/parts";
 import { Button, FailureNote } from "@/components/ui";
-import { ImprovePart, RevisionResult } from "@/components/writing/improve";
-import { Listen } from "@/components/writing/listen";
-import { ReviseBox } from "@/components/writing/revise-box";
+import { PartCards, type PartAction } from "@/components/writing/part-cards";
+import { Result } from "@/components/writing/result";
 import { TextBlock } from "@/components/writing/text-block";
 import { ApiError, api } from "@/lib/api";
-import type { RubricScore } from "@/lib/types";
 import type { WritingGrade, WritingPiece } from "@/lib/writing-types";
-import { criterionName, scoreBand, scoreBreakdown } from "@/lib/writing";
+import { fullPassLine, scoreBand, scoreBreakdown } from "@/lib/writing";
 
 const CRITERIA = ["task", "grammar", "vocabulary", "coherence"];
 
@@ -23,8 +21,12 @@ export function GradeView({ piece, onChanged, onNew }: {
   return (
     <div className="space-y-5">
       <Situation piece={piece} />
-      {piece.grade ? <Grade grade={piece.grade} test={piece} onChanged={onChanged} /> : <Ungraded test={piece} onChanged={onChanged} />}
-      <Button onClick={onNew}>Write another</Button>
+      {piece.grade ? <Result piece={piece} first={piece.grade} onChanged={onChanged} onNew={onNew} /> : (
+        <>
+          <Ungraded test={piece} onChanged={onChanged} />
+          <Button onClick={onNew}>Write another</Button>
+        </>
+      )}
     </div>
   );
 }
@@ -42,19 +44,10 @@ export function Situation({ piece }: { piece: WritingPiece }) {
   );
 }
 
-function passLine(test: WritingPiece) {
-  if (test.revisedPoints !== undefined) {
-    const change = `${test.points} → ${test.revisedPoints}`;
-    return test.review ? `Review passed after revision: ${change}` : `Passed after revision: ${change}, counts towards “${test.skill}”`;
-  }
-  if (test.passed) return test.review ? "Review passed" : `Pass: counts towards “${test.skill}”`;
-  return `${test.review ? "Review not passed" : "Not a pass yet"}: ${(test.passReasons ?? []).join("; ")}`;
-}
-
 export function ScoreCard({ grade, test, partAction }: {
   grade: WritingGrade;
   test: WritingPiece;
-  partAction?: (r: RubricScore) => ReactNode;
+  partAction?: PartAction;
 }) {
   const points = test.points ?? grade.rubric.reduce((sum, r) => sum + r.score, 0);
   const outOf = test.outOf ?? grade.rubric.length * 5;
@@ -70,27 +63,13 @@ export function ScoreCard({ grade, test, partAction }: {
           {grade.level && <p className="text-sm text-muted">Your writing reads at about {grade.level}.</p>}
           {test.passed !== undefined && (
             <p data-testid="writing-pass" className={`mt-1 text-sm font-medium ${test.passed ? "text-good" : "text-ink"}`}>
-              {passLine(test)}
+              {fullPassLine(test)}
             </p>
           )}
           <p className="mt-2">{grade.summary}</p>
         </div>
       </div>
-      <div className="grid gap-3 sm:grid-cols-2">
-        {grade.rubric.map((r) => (
-          <div key={r.criterion} className="rounded-xl border border-line bg-card p-4">
-            <div className="flex items-baseline justify-between">
-              <p className="font-medium">{criterionName(r.criterion)}</p>
-              <p className="text-sm tabular-nums text-muted">{r.score} / 5</p>
-            </div>
-            <div className="mt-2 flex gap-1" aria-hidden>
-              {[1, 2, 3, 4, 5].map((n) => <span key={n} className={`h-1.5 flex-1 rounded-full ${n <= r.score ? "bg-accent" : "bg-line"}`} />)}
-            </div>
-            {r.comment && <p className="mt-2 text-sm text-muted">{r.comment}</p>}
-            {partAction?.(r)}
-          </div>
-        ))}
-      </div>
+      <PartCards rubric={grade.rubric} partAction={partAction} />
       {(grade.tips?.length ?? 0) > 0 && (
         <section className="rounded-xl border border-line bg-card p-5">
           <h2 className="font-display text-lg font-semibold">Tips <span className="text-sm font-normal text-muted">(optional)</span></h2>
@@ -119,74 +98,20 @@ export function GradingOutline({ piece }: { piece: WritingPiece }) {
       <SectionLoading label="results">
         <div className="space-y-5">
           <CardFrame part="score" className="flex flex-wrap items-center gap-6">
-            <div className="flex flex-col items-center gap-2"><Bone className="h-14 w-20" /><Bone className="h-3.5 w-16" /></div>
-            <div className="flex-1 space-y-2"><Bone className="h-7 w-32" /><Bone className="h-3.5 w-56" /><Bone className="h-4 w-3/4" /></div>
+            <Bone className="h-12 w-32" />
+            <div className="flex-1 space-y-2"><Bone className="h-4 w-56" /><Bone className="h-4 w-3/4" /><ButtonBone className="w-40" /></div>
           </CardFrame>
-          <div data-skeleton="rubric" className="grid gap-3 sm:grid-cols-2">
+          <div data-skeleton="rubric" className="divide-y divide-line rounded-xl border border-line bg-card px-5">
             {CRITERIA.map((c) => (
-              <div key={c} className="rounded-xl border border-line bg-card p-4">
-                <div className="flex justify-between"><Bone className="h-4 w-24" /><Bone className="h-3.5 w-10" /></div>
-                <Bone className="mt-2 h-1.5 w-full rounded-full" />
-                <Bone className="mt-2 h-3.5 w-3/4" />
-              </div>
+              <div key={c} className="flex items-center gap-4 py-3.5"><Bone className="h-4 w-24" /><Bone className="h-1.5 w-24 rounded-full" /><Bone className="h-3.5 flex-1" /></div>
             ))}
           </div>
-          <div data-skeleton="texts" className="grid gap-3 md:grid-cols-2">
-            {[0, 1].map((i) => <CardFrame key={i}><Bone className="h-3.5 w-28" /><div className="mt-3 space-y-2"><Bone className="h-4 w-full" /><Bone className="h-4 w-5/6" /><Bone className="h-4 w-2/3" /></div></CardFrame>)}
+          <div data-skeleton="texts">
+            <CardFrame><Bone className="h-5 w-28" /><div className="mt-3 space-y-2"><Bone className="h-4 w-full" /><Bone className="h-4 w-5/6" /><Bone className="h-4 w-2/3" /></div></CardFrame>
           </div>
-          <ButtonBone className="w-40" />
         </div>
       </SectionLoading>
     </div>
-  );
-}
-
-function ImprovableScore({ grade, test, onChanged }: { grade: WritingGrade; test: WritingPiece; onChanged: (t: WritingPiece) => void }) {
-  const [revising, setRevising] = useState(false);
-  const { improve } = test;
-  if (!improve) return <ScoreCard grade={grade} test={test} />;
-  const revise = () => setRevising(true);
-  const revised = (t: WritingPiece) => {
-    setRevising(false);
-    onChanged(t);
-  };
-  return (
-    <>
-      {improve.revision && <RevisionResult piece={test} revision={improve.revision} onChanged={onChanged} />}
-      <ScoreCard grade={grade} test={test} partAction={(r) => r.score < 5
-        && <ImprovePart piece={test} part={r.criterion} onChanged={onChanged} onRevise={revising ? undefined : revise} />} />
-      {revising && <ReviseBox piece={test} onDone={revised} />}
-      {!revising && (improve.draft !== undefined || improve.revision) && (
-        <Button variant="secondary" onClick={revise}>{improve.draft !== undefined ? "Continue your revision" : "Revise again"}</Button>
-      )}
-    </>
-  );
-}
-
-function Grade({ grade, test, onChanged }: { grade: WritingGrade; test: WritingPiece; onChanged: (t: WritingPiece) => void }) {
-  return (
-    <>
-      <ImprovableScore grade={grade} test={test} onChanged={onChanged} />
-      {grade.corrections.length > 0 && (
-        <section className="rounded-xl border border-line bg-card p-5">
-          <h2 className="font-display text-lg font-semibold">Corrections</h2>
-          <ul className="mt-3 space-y-3" lang={test.language}>
-            {grade.corrections.map((c, i) => (
-              <li key={i} className="text-sm">
-                <span className="text-bad line-through">{c.original}</span> → <span className="font-medium text-good">{c.corrected}</span>
-                <p className="text-muted" lang="en">{c.explanation}</p>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-      <div className={`grid gap-3 ${test.improve?.revision ? "" : "md:grid-cols-2"}`}>
-        {!test.improve?.revision && <TextBlock title="What you wrote" text={test.content ?? ""} language={test.language} />}
-        {test.status === "finished"
-          ? <Listen piece={test} text={grade.correctedText ?? ""} />
-          : <TextBlock title="Corrected" text={grade.correctedText ?? ""} language={test.language} />}
-      </div>
-    </>
   );
 }
 
