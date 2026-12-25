@@ -31,6 +31,14 @@ export function scoreChanges(first: RubricScore[], revised: RubricScore[]): Scor
   });
 }
 
+export function afterCorrections(piece: Pick<WritingPiece, "grade" | "improve">): string | null {
+  if (!piece.improve) return null;
+  const { required } = piece.improve;
+  if (required?.length) return `Next: strengthen ${new Intl.ListFormat("en").format(required)}.`;
+  const improvable = piece.grade?.rubric.some((r) => r.score < 5);
+  return improvable ? "Fix these first, then you can revise to improve any part below 5." : null;
+}
+
 export function revisionStart(piece: Pick<WritingPiece, "content" | "grade" | "improve">): string {
   const { draft, revision } = piece.improve ?? {};
   return draft ?? revision?.content ?? piece.grade?.correctedText ?? piece.content ?? "";

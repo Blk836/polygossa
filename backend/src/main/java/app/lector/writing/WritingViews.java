@@ -1,5 +1,6 @@
 package app.lector.writing;
 
+import app.lector.ai.WritingCoach;
 import app.lector.ai.WritingCoach.Suggestion;
 import app.lector.ai.WritingGrader;
 import app.lector.ai.WritingGrader.Correction;
@@ -100,12 +101,27 @@ public class WritingViews {
         return pass(t, grade).map(p -> !p.passed()).orElse(false);
     }
 
+    static boolean marked(WritingTest t) {
+        return t.getKind() != WritingKind.TEST && t.getGradeJson() != null;
+    }
+
+    WritingCoach.Piece coached(WritingTest t, Grade grade) {
+        boolean correcting = "correcting".equals(status(t));
+        List<Fix> fixes = fixes(t);
+        List<Correction> unsolved = correcting ? IntStream.range(0, fixes.size())
+                .filter(i -> !fixes.get(i).fixed() && !fixes.get(i).revealed())
+                .mapToObj(i -> grade.corrections().get(i)).toList() : List.of();
+        return new WritingCoach.Piece(t.getLanguage(), t.getLevel(), t.getSituation(),
+                correcting ? t.getContent() : grade.correctedText(), grade, unsolved);
+    }
+
     private ImproveDto improve(WritingTest t, Grade grade, String status) {
-        if (t.getKind() == WritingKind.TEST || !("finished".equals(status) || "strengthening".equals(status))) {
+        if (!marked(t)) {
             return null;
         }
         WritingImprovement i = improvement(t);
-        return new ImproveDto(t.awaitsRevision() ? WritingPass.toStrengthen(grade) : null, i.suggestions(), i.draft(),
+        boolean revisionDue = t.awaitsRevision() || "correcting".equals(status) && missed(t, grade);
+        return new ImproveDto(revisionDue ? WritingPass.toStrengthen(grade) : null, i.suggestions(), i.draft(),
                 i.revision());
     }
 

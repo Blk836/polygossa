@@ -108,13 +108,13 @@ class WritingImproveApiTest extends WritingApiBase {
     }
 
     @Test
-    void onlyAPartBelowFiveOfAFinishedPieceCanBeImproved() throws Exception {
+    void onlyAPartBelowFiveCanBeImprovedAndRevisingWaitsForTheCorrections() throws Exception {
         long id = submitted("topic", scores(5, 3, 4, 4, ""));
         suggest(id, "task", 400);
         suggest(id, "spelling", 400);
         suggest(id, null, 400);
         long correcting = submitted("free", scores(5, 3, 4, 4, MISTAKE));
-        suggest(correcting, "grammar", 409);
+        suggest(correcting, null, 400);
         revise(correcting, words(60), 409);
         draftRevision(correcting, "x", 409);
     }
@@ -254,6 +254,53 @@ class WritingImproveApiTest extends WritingApiBase {
         revise(id, words(61), 404);
         draftRevision(id, "x", 404);
         api.post(user, path(id, "/revision/grade"), "{}", 404);
+    }
+
+    @Test
+    void suggestionsWhileCorrectingComeFromMyOwnTextAndGiveNoAnswerAway() throws Exception {
+        long id = submitted("topic", scores(5, 2, 4, 5, MISTAKE).replace("je suis allé\"", "mot mot mot mot\""));
+        AI.replyWhen(COACH, """
+                {"suggestions": {"grammar": [{"quote": "mot mot mot mot mot", "advice": "Check the agreement"},
+                 {"quote": "", "advice": "Write Je suis allée instead"}, {"quote": "", "advice": "Watch your verbs"}]}}
+                """);
+        JsonNode piece = suggest(id, "grammar", 200);
+        assertThat(piece.get("status").asString()).isEqualTo("correcting");
+        assertThat(piece.get("improve").get("required")).hasSize(1);
+        JsonNode grammar = piece.get("improve").get("suggestions").get("grammar");
+        assertThat(grammar).hasSize(2);
+        assertThat(grammar.get(0).has("quote")).isFalse();
+        assertThat(grammar.get(1).get("advice").asString()).isEqualTo("Watch your verbs");
+        assertThat(piece.toString()).doesNotContain("allée").doesNotContain("Je mange du pain.");
+        assertThat(AI.requests().getLast()).contains(words(60)).contains("never reveal")
+                .doesNotContain("allée").doesNotContain("Je mange du pain.");
+        int calls = AI.requests().size();
+        assertThat(fixes(user, id, Map.of(0, "je suis allée"), 200).get("status").asString()).isEqualTo("strengthening");
+        assertThat(suggest(id, null, 200).get("improve").get("suggestions").get("grammar")).hasSize(2);
+        assertThat(AI.requests()).hasSize(calls);
+    }
+
+    @Test
+    void aPassHasNothingRequiredWhileCorrecting() throws Exception {
+        JsonNode piece = piece(submitted("topic", scores(5, 3, 4, 4, MISTAKE)));
+        assertThat(piece.get("status").asString()).isEqualTo("correcting");
+        assertThat(piece.get("improve").has("required")).isFalse();
+    }
+
+    @Test
+    void aFixCheckedWhileSuggestionsLoadLosesNeither() throws Exception {
+        long id = submitted("topic", scores(5, 2, 4, 5, MISTAKE));
+        AI.replyWhen(COACH, SUGGESTIONS);
+        AI.replyWhen("You check a learner's corrections", "{\"results\": [{\"index\": 0, \"ok\": false, \"hint\": \"Gender\"}]}");
+        AI.delay(java.time.Duration.ofMillis(900));
+        try (var pool = java.util.concurrent.Executors.newSingleThreadExecutor()) {
+            var fix = pool.submit(() -> fixes(user, id, Map.of(0, "je suis allez"), 200));
+            Thread.sleep(400);
+            suggest(id, "grammar", 200);
+            fix.get();
+        }
+        JsonNode piece = piece(id);
+        assertThat(piece.get("fixes").get(0).get("attempts").asInt()).isEqualTo(1);
+        assertThat(piece.get("improve").get("suggestions").has("grammar")).isTrue();
     }
 
     private JsonNode draftRevision(long id, String text, int status) throws Exception {

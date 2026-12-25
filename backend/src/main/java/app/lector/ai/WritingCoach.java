@@ -8,6 +8,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Collectors;
 import org.springframework.http.HttpStatus;
@@ -22,19 +23,23 @@ public class WritingCoach {
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record Suggestion(String quote, String advice) {}
 
+    public record Piece(Language language, String level, String situation, String text, Grade grade,
+                        List<Correction> unsolved) {}
+
+    private static final int TELLING_LENGTH = 4;
+
     private final AiClient ai;
 
     public WritingCoach(AiClient ai) {
         this.ai = ai;
     }
 
-    public Map<String, List<Suggestion>> suggest(Language language, String level, String situation, Grade grade,
-                                                 List<String> parts) {
-        JsonNode r = ai.reply(AiJob.WRITING_SUGGEST, ai.writingModel(), system(language, level, parts),
-                user(situation, grade, parts)).json();
+    public Map<String, List<Suggestion>> suggest(Piece piece, List<String> parts) {
+        JsonNode r = ai.reply(AiJob.WRITING_SUGGEST, ai.writingModel(), system(piece, parts), user(piece, parts))
+                .json();
         Map<String, List<Suggestion>> out = new LinkedHashMap<>();
         for (String part : parts) {
-            List<Suggestion> found = read(r.path("suggestions").path(part), grade.correctedText());
+            List<Suggestion> found = read(r.path("suggestions").path(part), piece);
             if (found.isEmpty()) {
                 throw new ApiException(HttpStatus.BAD_GATEWAY, "ai_error", "The AI service returned no suggestions");
             }
@@ -43,24 +48,39 @@ public class WritingCoach {
         return out;
     }
 
-    private static List<Suggestion> read(JsonNode nodes, String text) {
+    private static List<Suggestion> read(JsonNode nodes, Piece piece) {
         List<Suggestion> out = new ArrayList<>();
         for (JsonNode node : nodes) {
             String advice = node.path("advice").asString("").strip();
             String quote = node.path("quote").asString("").strip();
-            if (!advice.isEmpty() && out.size() < MAX_SUGGESTIONS) {
-                out.add(new Suggestion(quote.isEmpty() || !text.contains(quote) ? null : quote, advice));
+            if (!advice.isEmpty() && !givesAnAnswerAway(advice, piece) && out.size() < MAX_SUGGESTIONS) {
+                out.add(new Suggestion(quotable(quote, piece) ? quote : null, advice));
             }
         }
         return out;
     }
 
-    private static String system(Language language, String level, List<String> parts) {
-        String lang = language.displayName();
+    private static boolean givesAnAnswerAway(String advice, Piece piece) {
+        String said = advice.toLowerCase(Locale.ROOT);
+        return piece.unsolved().stream().map(c -> c.corrected().toLowerCase(Locale.ROOT))
+                .anyMatch(answer -> answer.length() >= TELLING_LENGTH && said.contains(answer));
+    }
+
+    private static boolean quotable(String quote, Piece piece) {
+        return !quote.isEmpty() && piece.text().contains(quote) && piece.unsolved().stream()
+                .noneMatch(c -> quote.contains(c.original()) || c.original().contains(quote));
+    }
+
+    private static String system(Piece piece, List<String> parts) {
+        String lang = piece.language().displayName();
+        String level = piece.level();
+        String stage = piece.unsolved().isEmpty() ? "Their mistakes are already corrected; they will now revise"
+                : "They are still correcting the mistakes listed below by themselves, so never reveal or hint at a "
+                        + "corrected form, and never quote a mistake. Afterwards they will revise";
         String shape = parts.stream().map(p -> "\"" + p + "\": [{\"quote\": string, \"advice\": string}]")
                 .collect(Collectors.joining(", "));
         return "You are a writing coach for a " + lang + " learner" + (level == null ? "" : " at CEFR " + level)
-                + ". Their mistakes are already corrected; they will now revise the text themselves to raise the "
+                + ". " + stage + " the text themselves to raise the "
                 + "score of these parts: " + String.join(", ", parts) + ". For each part give 2 or 3 suggestions, the "
                 + "most useful first, within the learner's reach at their level. Each points to one place in the "
                 + "text or names something to add. \"quote\" is copied exactly from the text (a few words), or empty "
@@ -81,17 +101,19 @@ public class WritingCoach {
         }).collect(Collectors.joining());
     }
 
-    private static String user(String situation, Grade grade, List<String> parts) {
+    private static String user(Piece piece, List<String> parts) {
+        Grade grade = piece.grade();
+        String situation = piece.situation();
         String scores = grade.rubric().stream().filter(r -> parts.contains(r.criterion()))
                 .map(r -> r.criterion() + " " + r.score() + " / 5: " + r.comment()).collect(Collectors.joining("\n"));
-        String mistakes = !parts.contains("grammar") || grade.corrections().isEmpty() ? ""
-                : "\n\nMistakes the learner made and has corrected:\n" + grade.corrections().stream()
-                        .map(WritingCoach::line).collect(Collectors.joining("\n"));
+        String mistakes = grade.corrections().isEmpty() || !parts.contains("grammar") && piece.unsolved().isEmpty() ? ""
+                : "\n\nThe learner's mistakes:\n" + grade.corrections().stream()
+                        .map(c -> line(c, piece.unsolved().contains(c))).collect(Collectors.joining("\n"));
         return (situation == null ? "Free writing (no topic)." : "Topic: " + situation) + "\n\nTeacher's scores:\n"
-                + scores + mistakes + "\n\nText:\n" + grade.correctedText();
+                + scores + mistakes + "\n\nText:\n" + piece.text();
     }
 
-    private static String line(Correction c) {
-        return c.original() + " -> " + c.corrected() + " (" + c.explanation() + ")";
+    private static String line(Correction c, boolean unsolved) {
+        return c.original() + (unsolved ? "" : " -> " + c.corrected()) + " (" + c.explanation() + ")";
     }
 }

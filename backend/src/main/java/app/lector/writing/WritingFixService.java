@@ -38,7 +38,7 @@ public class WritingFixService {
 
     @Transactional
     public PieceDto fix(User user, Long id, List<Attempt> attempts, boolean quiet) {
-        WritingTest piece = tests.owned(user, id);
+        WritingTest piece = tests.ownedForUpdate(user, id);
         if (!"correcting".equals(WritingViews.status(piece))) {
             throw ApiException.conflict("This piece has no corrections waiting");
         }

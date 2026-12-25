@@ -5,8 +5,11 @@ import { useHoldPage } from "@/components/page-restart";
 import { Button, FailureNote } from "@/components/ui";
 import { FixBox } from "@/components/writing/fix-box";
 import { ScoreCard, Situation } from "@/components/writing/grade-view";
+import { ImprovePart } from "@/components/writing/improve";
 import { MarkedEssay } from "@/components/writing/marked-essay";
 import { useCorrections } from "@/components/writing/use-corrections";
+import { afterCorrections } from "@/lib/writing";
+import type { RubricScore } from "@/lib/types";
 import type { WritingPiece } from "@/lib/writing-types";
 
 export function CorrectionStep({ piece: first, onChanged }: { piece: WritingPiece; onChanged: (t: WritingPiece) => void }) {
@@ -18,11 +21,12 @@ export function CorrectionStep({ piece: first, onChanged }: { piece: WritingPiec
   return (
     <div className="space-y-5">
       <Situation piece={piece} />
-      <ScoreCard grade={grade} test={piece} />
+      <ScoreCard grade={grade} test={piece} partAction={(r) => <PartAhead piece={piece} part={r} onChanged={c.suggested} />} />
       <section aria-label="Your corrections" className="space-y-4 rounded-xl border border-line bg-card p-5">
         <div>
           <h2 className="font-display text-lg font-semibold">Corrections to do: {piece.correctionsLeft ?? 0}</h2>
           <p className="mt-1 text-sm text-muted">Click a red part to fix it. A right fix turns green by itself.</p>
+          <WhatsNext piece={piece} />
         </div>
         <div className="relative" style={shown ? { minHeight: shown.top + boxHeight } : undefined}>
           <MarkedEssay content={piece.content ?? ""} language={piece.language} corrections={grade.corrections} fixes={fixes}
@@ -41,4 +45,19 @@ export function CorrectionStep({ piece: first, onChanged }: { piece: WritingPiec
       </section>
     </div>
   );
+}
+
+function PartAhead({ piece, part, onChanged }: { piece: WritingPiece; part: RubricScore; onChanged: (t: WritingPiece) => void }) {
+  if (!piece.improve || part.score >= 5) return null;
+  return (
+    <>
+      {piece.improve.required?.includes(part.criterion) && <p className="mt-2 text-sm font-medium">You&apos;ll revise this next</p>}
+      <ImprovePart piece={piece} part={part.criterion} onChanged={onChanged} />
+    </>
+  );
+}
+
+function WhatsNext({ piece }: { piece: WritingPiece }) {
+  const next = afterCorrections(piece);
+  return next && <p className="mt-1 text-sm">{next}</p>;
 }
