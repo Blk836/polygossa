@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countWriting, highlightParts, historyLabel, ladderText, scoreBand, scoreBreakdown } from "./writing";
+import { countWriting, highlightParts, historyLabel, ladderText, revisionStart, scoreBand, scoreBreakdown, scoreChanges } from "./writing";
 import type { RubricScore } from "./types";
 
 describe("countWriting (mirrors the server's WritingRules.count)", () => {
@@ -82,5 +82,24 @@ describe("ladderText", () => {
     const skill = (passed: number) => ({ key: "k", name: "n", passed, needed: 2 });
     expect(ladderText({ level: "A1", top: false, skills: [skill(0), skill(2), skill(1)], revisit: [] })).toBe("A1 · 1 of 3 skills");
     expect(ladderText({ level: "C1", top: true, skills: [skill(2)], revisit: [] })).toBe("C1 · top level for now");
+  });
+});
+
+describe("scoreChanges", () => {
+  it("pairs each part's first score with the revision's", () => {
+    const first: RubricScore[] = [{ criterion: "grammar", score: 3, comment: "" }, { criterion: "vocabulary", score: 4, comment: "" }];
+    const revised: RubricScore[] = [{ criterion: "vocabulary", score: 5, comment: "" }];
+    expect(scoreChanges(first, revised)).toEqual([{ name: "Vocabulary", before: 4, after: 5 }]);
+  });
+});
+
+describe("revisionStart", () => {
+  const grade = { score: 60, level: null, rubric: [], corrections: [], summary: "", correctedText: "fixed" };
+  const revision = { content: "revised", wordCount: 1, at: "" };
+  it("continues the draft, then the last revision, then the corrected text", () => {
+    expect(revisionStart({ content: "mine", grade, improve: { suggestions: {}, draft: "", revision } })).toBe("");
+    expect(revisionStart({ content: "mine", grade, improve: { suggestions: {}, revision } })).toBe("revised");
+    expect(revisionStart({ content: "mine", grade, improve: { suggestions: {} } })).toBe("fixed");
+    expect(revisionStart({ content: "mine" })).toBe("mine");
   });
 });

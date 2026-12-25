@@ -122,7 +122,10 @@ abstract class WritingApiBase {
     long graded(String token, String kind, String grade) throws Exception {
         AI.reply(grade);
         long id = start(token, "fr", kind, 201).get("id").asLong();
-        submit(token, id, words(300), 200);
+        if ("strengthening".equals(submit(token, id, words(300), 200).get("status").asString())) {
+            api.post(token, "/api/writing/tests/" + id + "/revision",
+                    json.writeValueAsString(Map.of("content", words(301))), 200);
+        }
         return id;
     }
 

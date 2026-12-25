@@ -155,7 +155,10 @@ class AiAllowanceApiTest {
         assertThat(AI.requests()).hasSize(sent);
 
         CLOCK.advance(Duration.ofDays(1));
-        AI.reply("{\"score\": 70, \"level\": \"A1\"}");
+        AI.reply("""
+                {"level": "A1", "rubric": {"task": {"score": 4}, "grammar": {"score": 4}, "vocabulary": {"score": 4},
+                 "coherence": {"score": 4}}}
+                """);
         JsonNode graded = api.post(user, "/api/writing/tests/" + id + "/grade", "{}", 200);
         assertThat(graded.get("status").asString()).isEqualTo("finished");
     }

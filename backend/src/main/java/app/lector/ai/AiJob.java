@@ -7,6 +7,7 @@ public enum AiJob {
     WRITING_FEEDBACK(false, 600, 2),
     WRITING_GRADE(false, 1500, 2),
     WRITING_CHECK(false, 400, 0.5),
+    WRITING_SUGGEST(false, 900, 0),
     WORD_MEANING(false, 200, 0),
     CONTENT_REVIEW(false, 150, 0),
     TOPIC_TAGS(true, 400, 0),

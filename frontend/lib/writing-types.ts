@@ -30,6 +30,26 @@ export interface WritingFix {
   answer?: string;
 }
 
+export interface WritingSuggestion {
+  quote?: string;
+  advice: string;
+}
+
+export interface WritingRevision {
+  content: string;
+  wordCount: number;
+  at: string;
+  grade?: WritingGrade;
+  error?: string;
+}
+
+export interface WritingImprove {
+  required?: string[];
+  suggestions: Record<string, WritingSuggestion[]>;
+  draft?: string;
+  revision?: WritingRevision;
+}
+
 export interface WritingPiece {
   id: number;
   kind: "free" | "topic" | "test";
@@ -41,7 +61,7 @@ export interface WritingPiece {
   minWords: number;
   unit: "words" | "characters";
   startedAt: string;
-  status: "draft" | "expired" | "ungraded" | "correcting" | "finished";
+  status: "draft" | "expired" | "ungraded" | "correcting" | "strengthening" | "finished";
   content?: string;
   wordCount?: number;
   submittedAt?: string;
@@ -56,6 +76,7 @@ export interface WritingPiece {
   fixes?: WritingFix[];
   correctionsLeft?: number;
   checkError?: string;
+  improve?: WritingImprove;
 }
 
 export interface WritingSkillProgress {
