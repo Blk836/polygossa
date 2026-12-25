@@ -63,4 +63,32 @@ test.describe("the way back", () => {
     await expect(page.getByTestId("writing-score")).toHaveCount(0);
     await context.close();
   });
+
+  test("a slow list doesn't undo a result that came in first", async ({ browser }) => {
+    const { context, page } = await proLearner(browser);
+    const t = await startPiece(page, "topic");
+    const answer = answerFor(t);
+    const submit = holdSubmit(page, [ok(answer)], t);
+    await page.goto("/writing");
+    await startTopic(page).first().click();
+    await writingBox(page).fill(answer);
+    await submitButton(page).click();
+    await expect(page.getByText("Grading your writing…")).toBeVisible();
+    let releaseList = () => {};
+    const held = new Promise<void>((resolve) => (releaseList = resolve));
+    await page.route("**/api/writing/tests?language=es", async (route) => {
+      await held;
+      await route.fulfill({ json: [{ ...t, status: "ungraded", content: answer }] });
+    });
+    await back(page).click();
+    submit.release();
+    await expect(pastWriting(page).getByText("12/15")).toBeVisible();
+    const listed = page.waitForResponse((r) => r.url().includes("/api/writing/tests?language=es"));
+    releaseList();
+    await (await listed).finished();
+    await page.waitForTimeout(300);
+    await expect(pastWriting(page).getByText("12/15")).toBeVisible();
+    await expect(pastWriting(page).getByRole("listitem")).toHaveCount(1);
+    await context.close();
+  });
 });
