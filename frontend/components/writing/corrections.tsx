@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useHoldPage } from "@/components/page-restart";
 import { Button, FailureNote } from "@/components/ui";
 import { FixBox } from "@/components/writing/fix-box";
@@ -8,13 +9,12 @@ import { MarkedEssay } from "@/components/writing/marked-essay";
 import { useCorrections } from "@/components/writing/use-corrections";
 import type { WritingPiece } from "@/lib/writing-types";
 
-const BOX_ROOM = 240;
-
 export function CorrectionStep({ piece: first, onChanged }: { piece: WritingPiece; onChanged: (t: WritingPiece) => void }) {
   const c = useCorrections(first);
   useHoldPage();
   const { piece, fixes, shown } = c;
   const grade = piece.grade!;
+  const [boxHeight, setBoxHeight] = useState(0);
   return (
     <div className="space-y-5">
       <Situation piece={piece} />
@@ -24,12 +24,12 @@ export function CorrectionStep({ piece: first, onChanged }: { piece: WritingPiec
           <h2 className="font-display text-lg font-semibold">Corrections to do: {piece.correctionsLeft ?? 0}</h2>
           <p className="mt-1 text-sm text-muted">Click a red part to fix it. A right fix turns green by itself.</p>
         </div>
-        <div className="relative" style={shown ? { minHeight: shown.top + BOX_ROOM } : undefined}>
+        <div className="relative" style={shown ? { minHeight: shown.top + boxHeight } : undefined}>
           <MarkedEssay content={piece.content ?? ""} language={piece.language} corrections={grade.corrections} fixes={fixes}
             openIndex={shown?.index ?? null} onOpen={c.openAt} markRef={c.markRef} />
           {shown && (
             <FixBox key={shown.index} mistake={grade.corrections[shown.index]} fix={fixes[shown.index]}
-              language={piece.language} value={c.rewrites[shown.index] ?? ""} top={shown.top}
+              language={piece.language} value={c.rewrites[shown.index] ?? ""} top={shown.top} onHeight={setBoxHeight}
               onChange={(v) => c.change(shown.index, v)} onNow={() => void c.quiet(shown.index, c.rewrites[shown.index] ?? "")}
               onNext={() => c.next(shown.index)} onClose={c.close} />
           )}
