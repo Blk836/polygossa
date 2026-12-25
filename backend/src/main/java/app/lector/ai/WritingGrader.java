@@ -16,7 +16,7 @@ public class WritingGrader {
     public static final List<String> CRITERIA = List.of("task", "grammar", "vocabulary", "coherence");
     public static final List<String> FREE_CRITERIA = List.of("grammar", "vocabulary", "coherence");
 
-    public static final String PROMPT_VERSION = "2026-12-05.4";
+    public static final String PROMPT_VERSION = "2026-12-25.1";
 
     static final int MAX_CORRECTIONS = 15;
     static final int MAX_TIPS = 3;

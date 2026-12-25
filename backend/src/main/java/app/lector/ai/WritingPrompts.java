@@ -25,8 +25,12 @@ final class WritingPrompts {
                 + "List in \"corrections\" every definite error (spelling, accents, grammar, agreement, verb forms, "
                 + "wrong word, wrong preposition), at most " + WritingGrader.MAX_CORRECTIONS + ", in the order they "
                 + "appear. The learner must rewrite each one, so never list anything that is already correct, and "
-                + "never list a mere preference. \"original\" is copied exactly from the text and is the shortest "
-                + "span that shows the error (a few words); \"corrected\" replaces exactly that span. Correct but "
+                + "never list a mere preference. \"original\" is copied exactly from the text: a few words, "
+                + "but enough of them that the sentence is right once \"corrected\" replaces exactly that span. "
+                + "Before answering, reread each whole sentence with its corrections applied: it must be fully "
+                + "correct " + lang + ". Corrections must "
+                + "include any missing word the sentence needs, such as a subject, and every verb must agree with "
+                + "its own subject in that sentence. Correct but "
                 + "unnatural phrasing goes in \"tips\" (at most " + WritingGrader.MAX_TIPS + "), never in corrections. "
                 + "Comments and explanations in English, one short sentence each. Reply with JSON: "
                 + "{\"level\": CEFR level the writing shows, \"rubric\": {" + rubric + "}, "
@@ -79,8 +83,10 @@ final class WritingPrompts {
                 + "mistaken span, why it was wrong, the teacher's suggested fix and the learner's rewrite of that "
                 + "span. \"ok\" is true when the rewrite fixes the mistake and is itself correct " + lang + " that "
                 + "fits the sentence and keeps its meaning, even if it differs from the suggested fix; spelling and "
-                + "accents count. When it is not ok, \"hint\" is one short English sentence that helps without "
-                + "giving the answer. Reply with JSON: {\"results\": [{\"index\": number, \"ok\": boolean, "
+                + "accents count. To decide, put the rewrite back into its whole sentence in the text: a rewrite "
+                + "that is right alone but leaves the sentence wrong is not ok, unless what is wrong is another "
+                + "mistake elsewhere in the sentence. When it is not ok, \"hint\" is one short English "
+                + "sentence that helps without giving the answer. Reply with JSON: {\"results\": [{\"index\": number, \"ok\": boolean, "
                 + "\"hint\": string}]}.";
     }
 
