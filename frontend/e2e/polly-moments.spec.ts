@@ -230,18 +230,16 @@ test.describe("a small Polly flies to the jar", () => {
 
   test("Polly still flies when the new count arrives before the word is saved", async ({ page }) => {
     const h = await stubHeader(page);
-    let servedNewCount = () => {};
-    const newCount = new Promise<void>((resolve) => (servedNewCount = resolve));
+    const newCount = Promise.withResolvers<void>();
     await page.route("**/api/dashboard/header*", async (route) => {
       await new Promise((resolve) => setTimeout(resolve, 100));
       await route.fallback();
-      if (h.knownWords === 11) servedNewCount();
+      if (h.knownWords === 11) setTimeout(newCount.resolve, 300);
     });
     await page.route("**/api/vocabulary", async (route) => {
       if (route.request().method() === "POST" && route.request().postDataJSON().status === "known") {
         h.knownWords++;
-        await newCount;
-        await page.waitForTimeout(300);
+        await newCount.promise;
       }
       await route.fallback();
     });
