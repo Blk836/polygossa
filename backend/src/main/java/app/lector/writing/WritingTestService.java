@@ -1,6 +1,5 @@
 package app.lector.writing;
 
-import app.lector.ai.AiAllowance;
 import app.lector.ai.WritingGrader;
 import app.lector.ai.WritingGrader.Grade;
 import app.lector.common.ApiException;
@@ -21,17 +20,17 @@ public class WritingTestService {
 
     private final WritingTestRepository tests;
     private final WritingGrader grader;
-    private final AiAllowance allowance;
+    private final WritingMarker marker;
     private final PlanService plans;
     private final WritingViews views;
     private final Clock clock;
     private final PromptBank bank = PromptBank.load();
 
-    public WritingTestService(WritingTestRepository tests, WritingGrader grader, AiAllowance allowance,
+    public WritingTestService(WritingTestRepository tests, WritingGrader grader, WritingMarker marker,
                               PlanService plans, WritingViews views, Clock clock) {
         this.tests = tests;
         this.grader = grader;
-        this.allowance = allowance;
+        this.marker = marker;
         this.plans = plans;
         this.views = views;
         this.clock = clock;
@@ -40,6 +39,9 @@ public class WritingTestService {
     @Transactional
     public PieceDto start(User user, Language language, WritingKind kind) {
         plans.require(user, PlanService.Feature.AI);
+        if (tests.existsByUserIdAndLanguageAndStrengtheningTrueAndFinishedAtIsNull(user.getId(), language)) {
+            throw ApiException.conflict("Strengthen your last piece first");
+        }
         if (tests.existsByUserIdAndLanguageAndKindNotAndGradeJsonIsNotNullAndFinishedAtIsNull(user.getId(), language,
                 WritingKind.TEST)) {
             throw ApiException.conflict("Finish correcting your last piece first");
@@ -108,16 +110,7 @@ public class WritingTestService {
     public PieceDto submit(User user, Long id, String content) {
         WritingTest piece = open(user, id);
         String text = content == null ? "" : content.strip();
-        int count = WritingRules.count(text, piece.getLanguage());
-        String unit = WritingRules.unit(piece.getLanguage());
-        if (count == 0) {
-            throw ApiException.badRequest("Write something before submitting");
-        }
-        if (count < piece.getMinimum()) {
-            throw ApiException.badRequest(piece.getKind() == WritingKind.FREE
-                    ? "Write at least a sentence (" + piece.getMinimum() + " " + unit + ") before submitting"
-                    : "Write at least " + piece.getMinimum() + " " + unit + " before submitting (you have " + count + ")");
-        }
+        int count = WritingMarker.checkedCount(piece, text);
         piece.handIn(text, count, clock.instant());
         tryGrade(piece);
         return views.dto(piece);
@@ -143,19 +136,15 @@ public class WritingTestService {
     }
 
     private void tryGrade(WritingTest piece) {
-        String unit = WritingRules.unit(piece.getLanguage());
-        var skill = bank.prompt(piece.getPromptId()).flatMap(t -> bank.skill(t.level(), t.skill()));
         try {
-            Grade grade = allowance.call(piece.getUser(), () -> grader.grade(new WritingGrader.Submission(
-                    piece.getLanguage(), piece.getLevel(), piece.getSituation(), piece.getMinimum(), unit,
-                    piece.getWordCount(), piece.getContent(), skill.map(PromptBank.Skill::name).orElse(null),
-                    skill.map(PromptBank.Skill::check).orElse(null),
-                    skill.map(PromptBank.Skill::structure).orElse(null))));
+            Grade grade = marker.mark(piece, piece.getContent(), piece.getWordCount());
             piece.graded(views.write(grade), grader.model(), WritingGrader.PROMPT_VERSION);
             if (piece.getKind() != WritingKind.TEST) {
                 int mistakes = grade.corrections().size();
-                piece.corrected(views.write(Collections.nCopies(mistakes, Fix.none())),
-                        mistakes == 0 ? clock.instant() : null);
+                piece.corrected(views.write(Collections.nCopies(mistakes, Fix.none())));
+                if (mistakes == 0) {
+                    piece.allCorrected(WritingViews.missed(piece, grade), clock.instant());
+                }
             }
         } catch (ApiException e) {
             piece.gradingFailed(e.getMessage());

@@ -1,5 +1,6 @@
 package app.lector.writing;
 
+import app.lector.ai.WritingCoach.Suggestion;
 import app.lector.ai.WritingGrader;
 import app.lector.ai.WritingGrader.Correction;
 import app.lector.ai.WritingGrader.Grade;
@@ -9,6 +10,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.IntStream;
 import org.springframework.stereotype.Component;
@@ -27,17 +29,22 @@ public class WritingViews {
                            Instant submittedAt, Grade grade, Integer points, Integer outOf, Boolean passed,
                            List<String> passReasons, String gradeError,
                            String gradeModel,
-                           String gradePromptVersion, List<FixDto> fixes, Integer correctionsLeft, String checkError) {
+                           String gradePromptVersion, List<FixDto> fixes, Integer correctionsLeft, String checkError,
+                           ImproveDto improve) {
 
         PieceDto withCheckError(String error) {
             return new PieceDto(id, kind, language, level, prompt, skill, review, minWords, unit, startedAt, status, content,
                     wordCount, submittedAt, grade, points, outOf, passed, passReasons, gradeError, gradeModel, gradePromptVersion, fixes,
-                    correctionsLeft, error);
+                    correctionsLeft, error, improve);
         }
     }
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record FixDto(boolean fixed, int attempts, String rewrite, String hint, String answer) {}
+
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public record ImproveDto(List<String> required, Map<String, List<Suggestion>> suggestions, String draft,
+                             WritingImprovement.Revision revision) {}
 
     public record Fix(boolean fixed, int attempts, String rewrite, String hint) {
 
@@ -64,7 +71,10 @@ public class WritingViews {
         if (t.getGradeJson() == null) {
             return "ungraded";
         }
-        return t.getKind() != WritingKind.TEST && t.getFinishedAt() == null ? "correcting" : "finished";
+        if (t.getKind() == WritingKind.TEST || t.getFinishedAt() != null) {
+            return "finished";
+        }
+        return t.awaitsRevision() ? "strengthening" : "correcting";
     }
 
     private String skillName(WritingTest t) {
@@ -79,6 +89,24 @@ public class WritingViews {
     public List<Fix> fixes(WritingTest t) {
         return t.getFixesJson() == null ? new ArrayList<>()
                 : new ArrayList<>(json.readValue(t.getFixesJson(), new TypeReference<List<Fix>>() {}));
+    }
+
+    public WritingImprovement improvement(WritingTest t) {
+        return t.getImproveJson() == null ? WritingImprovement.none()
+                : json.readValue(t.getImproveJson(), WritingImprovement.class);
+    }
+
+    static boolean missed(WritingTest t, Grade grade) {
+        return pass(t, grade).map(p -> !p.passed()).orElse(false);
+    }
+
+    private ImproveDto improve(WritingTest t, Grade grade, String status) {
+        if (t.getKind() == WritingKind.TEST || !("finished".equals(status) || "strengthening".equals(status))) {
+            return null;
+        }
+        WritingImprovement i = improvement(t);
+        return new ImproveDto(t.awaitsRevision() ? WritingPass.toStrengthen(grade) : null, i.suggestions(), i.draft(),
+                i.revision());
     }
 
     public String write(Object value) {
@@ -98,7 +126,7 @@ public class WritingViews {
                 grade == null ? null : WritingGrader.outOf(grade), pass(t, grade).map(WritingPass.Result::passed).orElse(null),
                 pass(t, grade).map(WritingPass.Result::reasons).orElse(null), grade == null ? t.getGradeError() : null,
                 t.getGradeModel(), t.getGradePromptVersion(), fixes.isEmpty() ? null : views(fixes, grade),
-                correctionsLeft(t, grade, fixes), null);
+                correctionsLeft(t, grade, fixes), null, improve(t, grade, status));
     }
 
     private static Optional<WritingPass.Result> pass(WritingTest t, Grade grade) {

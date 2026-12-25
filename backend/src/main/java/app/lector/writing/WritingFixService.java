@@ -54,8 +54,10 @@ public class WritingFixService {
             }
         }
         String error = toCheck.isEmpty() ? null : check(piece, fixes, toCheck, quiet);
-        boolean done = fixes.stream().allMatch(Fix::fixed);
-        piece.corrected(views.write(fixes), done ? clock.instant() : null);
+        piece.corrected(views.write(fixes));
+        if (fixes.stream().allMatch(Fix::fixed)) {
+            piece.allCorrected(WritingViews.missed(piece, views.grade(piece)), clock.instant());
+        }
         return views.dto(piece).withCheckError(error);
     }
 

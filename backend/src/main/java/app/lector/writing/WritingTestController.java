@@ -32,13 +32,18 @@ public class WritingTestController {
 
     public record FixRequest(@NotNull @Size(max = 50) List<WritingFixService.Attempt> rewrites, boolean quiet) {}
 
+    public record SuggestRequest(@Size(max = 16) String part) {}
+
     private final WritingTestService service;
+    private final WritingImproveService improve;
     private final WritingFixService fixes;
     private final CurrentUser currentUser;
 
-    public WritingTestController(WritingTestService service, WritingFixService fixes, CurrentUser currentUser) {
+    public WritingTestController(WritingTestService service, WritingFixService fixes, WritingImproveService improve,
+                                 CurrentUser currentUser) {
         this.service = service;
         this.fixes = fixes;
+        this.improve = improve;
         this.currentUser = currentUser;
     }
 
@@ -63,6 +68,29 @@ public class WritingTestController {
     public PieceDto fix(@AuthenticationPrincipal AuthUser principal, @PathVariable Long id,
                         @Valid @RequestBody FixRequest req) {
         return fixes.fix(currentUser.load(principal), id, req.rewrites(), req.quiet());
+    }
+
+    @PostMapping("/{id}/suggestions")
+    public PieceDto suggestions(@AuthenticationPrincipal AuthUser principal, @PathVariable Long id,
+                                @Valid @RequestBody SuggestRequest req) {
+        return improve.suggest(currentUser.load(principal), id, req.part());
+    }
+
+    @PutMapping("/{id}/revision/draft")
+    public PieceDto revisionDraft(@AuthenticationPrincipal AuthUser principal, @PathVariable Long id,
+                                  @Valid @RequestBody SubmitRequest req) {
+        return improve.draft(currentUser.load(principal), id, req.content());
+    }
+
+    @PostMapping("/{id}/revision")
+    public PieceDto revise(@AuthenticationPrincipal AuthUser principal, @PathVariable Long id,
+                           @Valid @RequestBody SubmitRequest req) {
+        return improve.revise(currentUser.load(principal), id, req.content());
+    }
+
+    @PostMapping("/{id}/revision/grade")
+    public PieceDto markRevision(@AuthenticationPrincipal AuthUser principal, @PathVariable Long id) {
+        return improve.markLater(currentUser.load(principal), id);
     }
 
     @GetMapping

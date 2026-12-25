@@ -3,10 +3,12 @@ package app.lector.writing;
 import app.lector.common.ApiException;
 import app.lector.token.Language;
 import app.lector.user.User;
+import jakarta.persistence.LockModeType;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -17,6 +19,16 @@ public interface WritingTestRepository extends JpaRepository<WritingTest, Long> 
 
     boolean existsByUserIdAndLanguageAndKindNotAndGradeJsonIsNotNullAndFinishedAtIsNull(Long userId, Language language,
                                                                                     WritingKind kind);
+
+    boolean existsByUserIdAndLanguageAndStrengtheningTrueAndFinishedAtIsNull(Long userId, Language language);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select t from WritingTest t where t.id = :id and t.user.id = :userId")
+    Optional<WritingTest> lock(@Param("userId") Long userId, @Param("id") Long id);
+
+    default WritingTest ownedForUpdate(User user, Long id) {
+        return lock(user.getId(), id).orElseThrow(() -> ApiException.notFound("Writing piece"));
+    }
 
     List<WritingTest> findByUserIdAndLanguageAndKindOrderByStartedAtAscIdAsc(Long userId, Language language,
                                                                             WritingKind kind);

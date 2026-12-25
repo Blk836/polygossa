@@ -77,6 +77,11 @@ public class WritingTest {
 
     private boolean review;
 
+    private boolean strengthening;
+
+    @Column(columnDefinition = "text")
+    private String improveJson;
+
     protected WritingTest() {}
 
     private WritingTest(User user, Language language, WritingKind kind, int minimum, Instant startedAt) {
@@ -111,6 +116,7 @@ public class WritingTest {
     public String getFixesJson() { return fixesJson; }
     public Instant getFinishedAt() { return finishedAt; }
     public String getAudioJson() { return audioJson; }
+    public String getImproveJson() { return improveJson; }
     public boolean isReview() { return review; }
     public User getUser() { return user; }
     public Language getLanguage() { return language; }
@@ -136,9 +142,28 @@ public class WritingTest {
         this.content = content;
     }
 
-    public void corrected(String fixesJson, Instant finishedAt) {
+    public void corrected(String fixesJson) {
         this.fixesJson = fixesJson;
-        this.finishedAt = finishedAt;
+    }
+
+    public void allCorrected(boolean missed, Instant at) {
+        if (missed) {
+            this.strengthening = true;
+        } else {
+            finish(at);
+        }
+    }
+
+    public boolean awaitsRevision() {
+        return strengthening && finishedAt == null;
+    }
+
+    public void improve(String improveJson) {
+        this.improveJson = improveJson;
+    }
+
+    public void finish(Instant at) {
+        this.finishedAt = at;
     }
 
     public void handIn(String content, int wordCount, Instant at) {
