@@ -62,8 +62,12 @@ Feature: A piece can be improved until it passes
 
     Scenario: Back is at the top of every piece
       Given I'm writing, correcting, strengthening or looking at a result
-      When I click "Back"
+      When I click "← Writing"
       Then I'm on Writing's start page, with my work saved
+
+    Scenario: The way back looks like the rest of the app
+      When I open a piece
+      Then "← Writing" is the same small grey text link as on the All topics page, in the same place
 
     Scenario: An unfinished piece can be picked up again
       Given I went back from a piece with corrections or a revision still to do
@@ -72,6 +76,6 @@ Feature: A piece can be improved until it passes
       Then I'm back where I was
 
     Scenario: Leaving while a piece is being marked doesn't pull me back
-      Given I submitted a piece and clicked "Back" before the marking finished
+      Given I submitted a piece and clicked "← Writing" before the marking finished
       When the marking finishes
       Then I stay on the start page
