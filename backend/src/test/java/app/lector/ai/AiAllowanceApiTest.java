@@ -35,7 +35,7 @@ class AiAllowanceApiTest {
 
     static final MutableClock CLOCK = new MutableClock();
     private static final OpenAiStub AI = startAi();
-    private static final String LIMIT_MESSAGE = "You've used today's AI allowance; it resets at midnight";
+    private static final String LIMIT_MESSAGE = "Today's AI allowance for everyone is used up; it resets at midnight UTC";
 
     private static OpenAiStub startAi() {
         try {
@@ -79,7 +79,7 @@ class AiAllowanceApiTest {
         AI.reset();
         AI.reply("{\"translation\": \"hello\", \"sentence\": \"Hola.\", \"senses\": [{\"definition\": \"hi\"}]}");
         api = new TestApi(mvc, json);
-        user = api.signupPro();
+        user = api.signup();
     }
 
     private JsonNode translate(String token, int status) throws Exception {
@@ -137,9 +137,10 @@ class AiAllowanceApiTest {
     }
 
     @Test
-    void explainIsForPro() throws Exception {
-        api.get(api.signup(), "/api/dictionary/explain?language=es&term=zzqx", 402);
-        assertThat(AI.requests()).isEmpty();
+    void aNewAccountUsesEveryAiFeatureWithoutUpgrading() throws Exception {
+        String fresh = api.signup();
+        api.get(fresh, "/api/dictionary/explain?language=es&term=zzqx", 200);
+        api.post(fresh, "/api/writing/tests", "{\"language\":\"es\",\"kind\":\"topic\"}", 201);
     }
 
     @Test
@@ -175,13 +176,14 @@ class AiAllowanceApiTest {
     }
 
     @Test
-    void theAllowanceResetsAtMidnightInTheUsersTimezone() throws Exception {
+    void theAllowanceResetsAtMidnightUtcWhateverTheUsersTimezone() throws Exception {
         api.patch(user, "/api/me", "{\"timezone\":\"Asia/Tokyo\"}", 200);
         CLOCK.set(Instant.parse("2026-10-05T14:00:00Z"));
         useAllowance(user);
+        CLOCK.set(Instant.parse("2026-10-05T15:01:00Z"));
         translate(user, 429);
 
-        CLOCK.set(Instant.parse("2026-10-05T15:01:00Z"));
+        CLOCK.set(Instant.parse("2026-10-06T00:01:00Z"));
         translate(user, 200);
     }
 
@@ -193,16 +195,20 @@ class AiAllowanceApiTest {
     }
 
     @Test
-    void eachUserHasTheirOwnAllowance() throws Exception {
-        useAllowance(api.signupPro());
+    void everyoneSharesOneAllowance() throws Exception {
+        String other = api.signup();
+        translate(other, 200);
+        translate(other, 200);
         translate(user, 200);
+        assertLimitError(translate(user, 429));
+        assertLimitError(translate(other, 429));
     }
 
     @Test
-    void theFreePlanIsAskedToUpgradeBeforeTheAllowanceIsConsidered() throws Exception {
-        String free = api.signup();
-        api.post(free, "/api/writing/tests", "{\"language\":\"es\",\"kind\":\"topic\"}", 402);
-        translate(free, 402);
-        assertThat(AI.requests()).isEmpty();
+    void readingAndSavingWordsKeepWorkingOnceTheAllowanceIsUsedUp() throws Exception {
+        useAllowance(user);
+        long id = api.createText(user, "es", "Hola amigo.", false);
+        api.get(user, "/api/texts/" + id, 200);
+        api.post(user, "/api/vocabulary", "{\"language\":\"es\",\"term\":\"amigo\"}", 201);
     }
 }
