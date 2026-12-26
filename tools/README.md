@@ -120,3 +120,17 @@ subtitles comes in as German. Check that the video is actually spoken in the lan
 Tests: `node --test "tools/**/*.test.mjs"`. Mutation testing uses the frontend's Stryker:
 `frontend/node_modules/.bin/stryker run tools/stryker.config.mjs`, run from the repo root (in Git Bash, append
 `/c/Windows/System32` to `PATH` first, as for `npm run mutate`).
+
+## markingTrial: which AI model marks writing best
+
+Marks the latest two pieces and the latest revision of whoever wrote most in the dev database, twice with each model
+listed in `MarkingTrial`, using the app's own prompts. It only reads the database, stops at 50 cents, and writes
+`backend/build/marking-trial/report.md`. In PowerShell, with the dev database running:
+
+```powershell
+$env:JAVA_HOME = "$HOME\.jdks\openjdk-26.0.1"
+$env:OPENAI_API_KEY = Read-Host "OpenAI key"
+.\gradlew :backend:markingTrial
+```
+
+Choose a model with `OPENAI_WRITING_MODEL`.

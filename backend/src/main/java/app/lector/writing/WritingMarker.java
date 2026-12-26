@@ -28,12 +28,16 @@ public class WritingMarker {
     }
 
     private Grade mark(WritingTest piece, String content, int count, Earlier earlier) {
+        return allowance.call(piece.getUser(), () -> grader.grade(submission(piece, content, count), earlier));
+    }
+
+    WritingGrader.Submission submission(WritingTest piece, String content, int count) {
         var skill = bank.prompt(piece.getPromptId()).flatMap(t -> bank.skill(t.level(), t.skill()));
-        return allowance.call(piece.getUser(), () -> grader.grade(new WritingGrader.Submission(
+        return new WritingGrader.Submission(
                 piece.getLanguage(), piece.getLevel(), piece.getSituation(), piece.getMinimum(),
                 WritingRules.unit(piece.getLanguage()), count, content,
                 skill.map(PromptBank.Skill::name).orElse(null), skill.map(PromptBank.Skill::check).orElse(null),
-                skill.map(PromptBank.Skill::structure).orElse(null)), earlier));
+                skill.map(PromptBank.Skill::structure).orElse(null));
     }
 
     static int checkedCount(WritingTest piece, String text) {

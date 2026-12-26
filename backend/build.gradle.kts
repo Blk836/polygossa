@@ -72,6 +72,15 @@ tasks.named<org.springframework.boot.gradle.tasks.run.BootRun>("bootTestRun") {
     mainClass = "app.lector.E2eApplication"
 }
 
+tasks.register<JavaExec>("markingTrial") {
+    description = "Marks the latest writing with each candidate AI model and reports how they compare"
+    mainClass = "app.lector.writing.MarkingTrial"
+    classpath = sourceSets.test.get().runtimeClasspath
+    val report = layout.buildDirectory.file("marking-trial/report.md")
+    argumentProviders.add(CommandLineArgumentProvider { listOf(report.get().asFile.path) })
+    jvmArgs("-Dstdout.encoding=UTF-8")
+}
+
 checkstyle {
     toolVersion = "14.3.0"
     configFile = rootProject.file("config/checkstyle/checkstyle.xml")

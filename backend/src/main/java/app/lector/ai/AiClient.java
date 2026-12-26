@@ -34,6 +34,7 @@ public class AiClient {
     private final AppProperties.OpenAi config;
     private final RestClient http;
     private final RestClient quick;
+    private final RestClient thinking;
     private final RestClient slow;
     private final String transcriptionModel;
     private final ObjectMapper json;
@@ -47,6 +48,7 @@ public class AiClient {
         this.spending = spending;
         this.http = client(builder, config.timeout());
         this.quick = client(builder, config.meaningTimeout());
+        this.thinking = client(builder, config.thinkingTimeout());
         this.slow = client(builder, transcriptionTimeout);
         this.transcriptionModel = transcriptionModel;
     }
@@ -89,7 +91,7 @@ public class AiClient {
     }
 
     public Reply reply(AiJob job, String model, String system, String user) {
-        return complete(http, job, model, system, user, 0);
+        return complete(thinks(model) && job.thinkingTokens() > 0 ? thinking : http, job, model, system, user, 0);
     }
 
     public String notWordsModel() {
@@ -135,6 +137,10 @@ public class AiClient {
         return false;
     }
 
+    private static boolean thinks(String model) {
+        return model.matches("(gpt-[5-9]|o[1-9]).*");
+    }
+
     private Reply complete(RestClient client, AiJob job, String model, String system, String user,
                            double temperature) {
         if (!enabled()) {
@@ -145,10 +151,11 @@ public class AiClient {
             throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "ai_ceiling",
                     "Today's AI budget for background work is used up; it resets at midnight UTC");
         }
-        int cap = job.maxTokens(user);
+        boolean thinks = thinks(model);
+        int cap = job.maxTokens(user) + (thinks ? job.thinkingTokens() : 0);
         Map<String, Object> request = Map.of(
                 "model", model,
-                "temperature", temperature,
+                thinks ? "reasoning_effort" : "temperature", thinks ? job.thinking() : temperature,
                 "max_completion_tokens", cap,
                 "response_format", Map.of("type", "json_object"),
                 "messages", List.of(
