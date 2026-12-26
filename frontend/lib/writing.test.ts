@@ -115,7 +115,7 @@ describe("afterCorrections", () => {
 });
 
 describe("historyScore", () => {
-  const rubric = (...scores: number[]) => scores.map((score) => ({ criterion: "task", score, comment: "" }));
+  const rubric = (...scores: number[]) => scores.map((score) => ({ criterion: "task" as const, score, comment: "" }));
   const revised = (scores: number[] | null) => ({
     suggestions: {},
     revision: { content: "x", wordCount: 1, at: "", grade: scores ? { score: 0, level: null, rubric: rubric(...scores), corrections: [], summary: "" } : undefined },

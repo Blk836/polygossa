@@ -6,7 +6,7 @@ import { PassDots } from "@/components/writing/pass-dots";
 import { ApiError, api } from "@/lib/api";
 import { languageName } from "@/lib/languages";
 import type { WritingLadder, WritingPiece } from "@/lib/writing-types";
-import { historyLabel, ladderText, unfinished } from "@/lib/writing";
+import { historyLabel, historyScore, ladderText, unfinished } from "@/lib/writing";
 
 export function StartPanel({ language, history, ladder, onStarted }: {
   language: string;
@@ -128,7 +128,7 @@ export function WritingHistory({ pieces, onOpen }: { pieces: WritingPiece[]; onO
           <li key={t.id}>
             <button type="button" disabled={t.status === "expired"} onClick={() => onOpen(t)}
               className="flex w-full items-center gap-4 px-4 py-3 text-left hover:bg-paper disabled:cursor-default disabled:hover:bg-card">
-              <span className="w-16 shrink-0 font-display text-xl font-semibold tabular-nums">{t.points !== undefined ? `${t.points}/${t.outOf}` : "–"}</span>
+              <span className="w-16 shrink-0 font-display text-xl font-semibold tabular-nums">{historyScore(t)}</span>
               <span className="min-w-0 flex-1">
                 <span className="line-clamp-1 text-sm" lang={t.prompt ? undefined : t.language}>{t.prompt ?? t.content}</span>
                 <span className="text-xs text-muted">{historyLabel(t)}</span>

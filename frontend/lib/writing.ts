@@ -123,6 +123,12 @@ const KIND: Record<WritingPiece["kind"], string> = { free: "Free", topic: "Topic
 
 export const unfinished = (piece: WritingPiece) => piece.status === "correcting" || piece.status === "strengthening";
 
+export function historyScore({ points, outOf, improve }: Pick<WritingPiece, "points" | "outOf" | "improve">): string {
+  const latest = improve?.revision?.grade?.rubric;
+  if (latest) return `${latest.reduce((sum, r) => sum + r.score, 0)}/${latest.length * 5}`;
+  return points === undefined ? "–" : `${points}/${outOf}`;
+}
+
 export function historyLabel(piece: Pick<WritingPiece, "kind" | "level" | "startedAt" | "status" | "review" | "revisedPoints">): string {
   const parts = [piece.review ? "Review" : KIND[piece.kind]];
   if (piece.kind !== "free" && piece.level) parts.push(piece.level);
