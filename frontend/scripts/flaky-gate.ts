@@ -12,7 +12,7 @@ export default class FlakyGate implements Reporter {
     this.suite = suite;
   }
 
-  onEnd(result: FullResult): { status: FullResult["status"] } | undefined {
+  async onEnd(result: FullResult): Promise<{ status: FullResult["status"] } | undefined> {
     if (result.status !== "passed") return undefined;
     const listed = new Set(known.map((entry) => entry.test));
     const unlisted = (this.suite?.allTests() ?? [])
