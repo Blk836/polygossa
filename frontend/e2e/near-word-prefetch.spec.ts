@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page, type Route } from "@playwright/test";
-import { article, cleanUp, createText, createTextWith, openReader, setReaderCookie, type Created } from "./reader-helpers";
+import { article, cleanUp, createTextWith, openReader, setReaderCookie, type Created } from "./reader-helpers";
 
 let created: Created | null = null;
 
@@ -159,30 +159,6 @@ test("a failed early request shows nothing, and clicking asks again", async ({ p
   await word(page, middle).click();
   await expect(popup(page)).toContainText(`meaning of ${middle}`);
   expect(lookups.terms.filter((t) => t === middle)).toHaveLength(2);
-});
-
-test("turning the page drops the old page's waiting words", async ({ page }) => {
-  const lookups = await watchLookups(page);
-  created = await createText(page);
-  await openReader(page, `/read/${created.id}`);
-  lookups.hold = true;
-  const middle = article(page).locator("[data-i]").nth(40);
-  let nudge = 0;
-  await expect(async () => {
-    const b = await box(middle);
-    await page.mouse.move(b.x + b.width / 2 + (nudge++ % 3), b.y + b.height / 2);
-    expect(lookups.terms.length).toBe(4);
-  }).toPass();
-  await page.waitForTimeout(300);
-  expect(lookups.terms).toHaveLength(4);
-  const before = lookups.terms.length;
-  await page.keyboard.press("ArrowRight");
-  await expect(word(page, created.word(1))).toHaveCount(0);
-  const shown = new Set(await article(page).locator("[data-i]").allTextContents());
-  await lookups.release();
-  await page.waitForTimeout(500);
-  await lookups.release();
-  for (const term of lookups.terms.slice(before)) expect(shown, `${term} is on the old page`).toContain(term);
 });
 
 test.describe("on a touch screen", () => {

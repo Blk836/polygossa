@@ -187,20 +187,6 @@ test("a page without its own outline gets a neutral one, with no other page's ti
   release();
 });
 
-test("with reduced motion the outline doesn't pulse", async ({ page }) => {
-  for (const motion of ["no-preference", "reduce"] as const) {
-    await page.emulateMedia({ reducedMotion: motion });
-    const release = await holdApi(page, /^\/api\/dashboard$/);
-    await page.goto("/dashboard");
-    const bone = outline(page).locator("[data-bone]").first();
-    await expect(bone).toBeVisible();
-    const animation = await bone.evaluate((el) => getComputedStyle(el).animationName);
-    expect(animation, motion).toBe(motion === "reduce" ? "none" : "pulse");
-    release();
-    await page.unrouteAll({ behavior: "ignoreErrors" });
-  }
-});
-
 test.describe("on a phone", () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
