@@ -1,41 +1,47 @@
-Feature: GitHub's checks finish faster by running in more parallel jobs
+Feature: A pull request's checks finish sooner
+  A green run took about 6 minutes, but a pull request took 20 to 45 whenever a known flaky end-to-end test failed,
+  because someone had to notice, re-run the shard and wait again. Each of the 6 end-to-end shards also spent half its
+  time installing packages and building the same backend and frontend before its first test.
 
-  A pull request's checks took about 12 minutes: one backend job (about 7 minutes) and two end-to-end
-  shards (7 to 12 minutes each, 2 of them starting the servers). The repository is public, so GitHub's
-  minutes are free and more jobs at once cost nothing.
+  Scenario: A known flaky test that passes on its second try doesn't turn the run red
+    Given a test on the known-flaky list fails on GitHub
+    When it passes on its retry
+    Then its shard passes and the report marks the test as flaky
 
-  Scenario: The backend tests are split across three jobs
-    When a pull request needs the backend checks
-    Then three backend jobs run at once, "backend (1/3)", "backend (2/3)" and "backend (3/3)"
-    And each runs the compile, Checkstyle and its own share of the test classes
-    And every test class runs in exactly one of them, so together they run the same tests as before
+  Scenario: A test that isn't on the list and needs a retry still turns the run red
+    Given a test that isn't on the known-flaky list fails on GitHub
+    When it passes on its retry
+    Then its shard fails, naming the test and saying it is a new flake to fix or add to the list
 
-  Scenario: A test class always lands in the same backend shard
-    Given a test class's name
-    Then its shard depends only on that name, so a re-run of one failed shard runs the same classes again
-    And a class's nested test classes run in the same shard as it
+  Scenario: A test that fails twice turns the run red, listed or not
+    Given an end-to-end test fails on GitHub
+    When it fails on its retry too
+    Then its shard fails as before
 
-  Scenario: Running the backend tests without a shard runs them all
-    When the backend tests run with no shard set, as on the developer's PC and in local-checks.mjs
-    Then every test class runs, as before
+  Scenario: Tests aren't retried on this PC
+    When the end-to-end tests run locally
+    Then a failing test fails straight away, without a retry
 
-  Scenario: A wrong shard setting stops the run
-    When the shard is set to something other than "<number>/<count>" with 1 <= number <= count
-    Then the backend tests fail to start with a message naming the setting, rather than running nothing
+  Scenario: The frontend and backend are built once per run
+    Given a change that needs the end-to-end checks
+    When the run starts
+    Then one job builds the frontend and the end-to-end backend
+    And every end-to-end shard starts its servers from that build, without building either again
 
-  Scenario: The end-to-end tests are split across six jobs
-    When a pull request needs the end-to-end checks
-    Then six end-to-end jobs run at once, "end-to-end (1/6)" to "end-to-end (6/6)", each with its own servers
-    And together they run every Playwright test once
+  Scenario: A build that fails stops the end-to-end shards
+    Given the frontend or the end-to-end backend doesn't build
+    Then no end-to-end shard runs and the run is red
 
-  Scenario: A failed shard keeps its own report
-    When one backend or end-to-end shard fails
-    Then its test report is uploaded under a name with its shard number, without overwriting another shard's
-    And the other shards still run to the end
+  Scenario: The end-to-end tests are spread over more machines
+    When the end-to-end checks run
+    Then they run as 10 shards of 3 workers each
 
-  Scenario: Re-running a failure re-runs only the failed shards
-    When "gh run rerun <id> --failed" is used
-    Then only the failed shards run again
+  Scenario: Installed packages are reused until the lockfile changes
+    Given a run on the same Node version and package lockfile as an earlier one
+    Then each job reuses the earlier installed packages instead of running npm ci
+    And a change to the lockfile installs them afresh
 
-  Scenario: The checks are quicker
-    Then a pull request needing every check finishes in clearly less time than the 12 minutes before
+  Scenario: The two flakiest tests are removed
+    Given "turning the page drops the old page's waiting words" and "with reduced motion the outline doesn't pulse"
+      each failed three times in full runs
+    Then both tests are deleted, at the product manager's decision, and leave the known-flaky list

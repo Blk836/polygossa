@@ -1,0 +1,38 @@
+[
+  {
+    "test": "playlist-save.spec.ts › Explore's playlist cards have a Save button that keeps its state",
+    "note": "After reloading, the card's Save button wasn't found within 5 s. Seen 2026-10-22, PR #209 (people's names); passed 3 of 3 alone."
+  },
+  {
+    "test": "card-layout.spec.ts › Explore, desktop › a category or search grid follows the layout",
+    "note": "Explore showed \"This page couldn't load\" (a failed server render). Seen 2026-10-10, PR #89. Since PR #74 a failed run uploads both servers' logs (frontend/e2e-logs) with its report, so the next occurrence shows the cause."
+  },
+  {
+    "test": "card-layout.spec.ts › mobile › Explore's list rows fit the screen, with no sideways page scroll",
+    "note": "Timed out at 30 s. Seen 2026-10-25, PR #75 (AI import levels, backend only); passed 3 of 3 alone."
+  },
+  {
+    "test": "reader-colours.spec.ts › quiet colours › the word being spoken still shows, quiet or not",
+    "note": "After \"]\" the word never got w-speaking within 5 s. Seen 2026-10-10, PR #90; passed 20 of 20 alone on 2026-10-24 (PR #74), cause unknown."
+  },
+  {
+    "test": "tab-click-restart.spec.ts › clicking the tab you are on › Words drops the address's filter and the typed search",
+    "note": "Expected \"known\". Seen 2026-10-25, PR #78 (not-words); passed 24 of 24 alone."
+  },
+  {
+    "test": "shelf-gutter.spec.ts › on a laptop every shelf's first card lines up with its heading",
+    "note": "A shelf never became visible. Seen 2026-10-25, PR #78; passed 3 of 3 alone."
+  },
+  {
+    "test": "reader-media-resume.spec.ts › videos › pressing Play twice while the video is still starting keeps the bar at the page's start",
+    "note": "Seen 2026-10-10, PR #94; passed 20 of 20 alone on 2026-10-24 (PR #74), cause unknown."
+  },
+  {
+    "test": "playlist-cards.spec.ts › Library shows your playlists and Explore shows shared ones, as cards",
+    "note": "The shared playlist's card wasn't found within 5 s. Seen 2026-12-25, PR #114; passed 3 of 3 alone."
+  },
+  {
+    "test": "feature-tours.spec.ts › feature tours › a new account gets the Library tour once, pointing at each control in turn",
+    "note": "apiRequestContext.get: read ECONNRESET on the test's first request; passed on its retry. Seen 2026-12-25, PR #121 (faster CI, the first run with retries)."
+  }
+]

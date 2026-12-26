@@ -72,6 +72,14 @@ tasks.named<org.springframework.boot.gradle.tasks.run.BootRun>("bootTestRun") {
     mainClass = "app.lector.E2eApplication"
 }
 
+tasks.register<org.springframework.boot.gradle.tasks.bundling.BootJar>("e2eJar") {
+    description = "Packages the end-to-end backend (bootTestRun's app) as one jar, so CI builds it once"
+    mainClass = "app.lector.E2eApplication"
+    targetJavaVersion = JavaVersion.VERSION_21
+    classpath(sourceSets.test.get().runtimeClasspath)
+    archiveFileName = "e2e-backend.jar"
+}
+
 tasks.register<JavaExec>("markingTrial") {
     description = "Marks the latest writing with each candidate AI model and reports how they compare"
     mainClass = "app.lector.writing.MarkingTrial"

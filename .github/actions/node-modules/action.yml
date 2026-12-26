@@ -1,0 +1,16 @@
+name: Frontend packages
+description: Sets up Node and restores frontend/node_modules for this lockfile, running npm ci only when nothing is cached
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v7
+      with: { node-version: "24" }
+    - id: cache
+      uses: actions/cache@v6
+      with:
+        path: frontend/node_modules
+        key: node-modules-${{ runner.os }}-node24-${{ hashFiles('frontend/package-lock.json') }}
+    - if: steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      working-directory: frontend
+      run: npm ci
