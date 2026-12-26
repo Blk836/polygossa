@@ -315,6 +315,20 @@ class WritingImproveApiTest extends WritingApiBase {
     }
 
     @Test
+    void handingInJustTheCorrectionsIsMarked() throws Exception {
+        String fixed = words(60) + " je suis allée";
+        AI.reply(scores(5, 3, 4, 4, MISTAKE).replace("Je mange du pain.", fixed));
+        long id = start(user, "fr", "topic", 201).get("id").asLong();
+        submit(user, id, words(60) + " je suis allé", 200);
+        fixes(user, id, Map.of(0, "je suis allée"), 200);
+        AI.reply(scores(5, 5, 4, 4, ""));
+        JsonNode revised = revise(id, fixed, 200);
+        assertThat(revised.get("improve").get("revision").get("grade").get("rubric").get(1).get("score").asInt()).isEqualTo(5);
+        assertThat(revised.get("passed").asBoolean()).isTrue();
+        assertThat(revise(id, fixed, 400).get("message").asString()).contains("Change something");
+    }
+
+    @Test
     void anUnchangedOrTooShortRevisionIsRefusedWithoutTheAi() throws Exception {
         AI.reply(scores(5, 2, 4, 5, "").replace("Je mange du pain.", words(60)));
         long id = start(user, "fr", "topic", 201).get("id").asLong();
