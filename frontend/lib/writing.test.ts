@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { afterCorrections, countWriting, highlightParts, historyLabel, ladderText, revisionStart, scoreBand, scoreBreakdown, scoreChanges } from "./writing";
+import { afterCorrections, countWriting, highlightParts, historyLabel, historyScore, ladderText, revisionStart, scoreBand, scoreBreakdown, scoreChanges } from "./writing";
 import type { RubricScore } from "./types";
 
 describe("countWriting (mirrors the server's WritingRules.count)", () => {
@@ -111,5 +111,28 @@ describe("afterCorrections", () => {
     expect(afterCorrections({ grade: grade(4), improve: { suggestions: {} } })).toBe("Fix these first, then you can revise to improve any part below 5.");
     expect(afterCorrections({ grade: grade(5), improve: { suggestions: {} } })).toBeNull();
     expect(afterCorrections({ grade: grade(2) })).toBeNull();
+  });
+});
+
+describe("historyScore", () => {
+  const rubric = (...scores: number[]) => scores.map((score) => ({ criterion: "task", score, comment: "" }));
+  const revised = (scores: number[] | null) => ({
+    suggestions: {},
+    revision: { content: "x", wordCount: 1, at: "", grade: scores ? { score: 0, level: null, rubric: rubric(...scores), corrections: [], summary: "" } : undefined },
+  });
+
+  it("is the latest revision's score, higher or lower", () => {
+    expect(historyScore({ points: 15, outOf: 20, improve: revised([5, 5, 5, 5]) })).toBe("20/20");
+    expect(historyScore({ points: 15, outOf: 20, improve: revised([4, 3, 4, 3]) })).toBe("14/20");
+  });
+
+  it("is the first score until a revision is marked", () => {
+    expect(historyScore({ points: 15, outOf: 20, improve: revised(null) })).toBe("15/20");
+    expect(historyScore({ points: 12, outOf: 15, improve: { suggestions: {} } })).toBe("12/15");
+    expect(historyScore({ points: 12, outOf: 15 })).toBe("12/15");
+  });
+
+  it("is a dash when nothing was marked", () => {
+    expect(historyScore({})).toBe("–");
   });
 });
