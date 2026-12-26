@@ -77,6 +77,21 @@ final class WritingPrompts {
         return topic + "\n\nText:\n" + s.content();
     }
 
+    static String consistent(WritingGrader.Earlier earlier) {
+        return earlier == null ? "" : " This text is a revision of one you marked before. After it come the learner's last "
+                + "version and the corrections you have given on this piece. Stay consistent with them: never list wording you gave, "
+                + "or a small variation of it, as a mistake, and don't lower a score for it; if you now prefer another "
+                + "wording, put it in \"tips\". Words you left unmarked before are a mistake only when they are "
+                + "definitely wrong. Do mark every definite error in what is new, and any earlier mistake that is "
+                + "still there.";
+    }
+
+    static String history(WritingGrader.Earlier earlier) {
+        return earlier == null ? "" : "\n\nThe learner's last version:\n" + earlier.text()
+                + "\n\nCorrections you have given on this piece:\n" + earlier.corrections().stream()
+                        .map(c -> c.original() + " -> " + c.corrected()).collect(Collectors.joining("\n"));
+    }
+
     static String check(Language language) {
         String lang = language.displayName();
         return "You check a learner's corrections of the mistakes in their " + lang + " writing. Each item gives the "

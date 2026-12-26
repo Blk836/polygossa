@@ -41,4 +41,15 @@ class WritingPromptsTest {
                 .contains("put the rewrite back into its whole sentence")
                 .contains("right alone but leaves the sentence wrong");
     }
+
+    @Test
+    void aRevisionIsMarkedConsistentlyWithTheCorrectionsBefore() {
+        var earlier = new WritingGrader.Earlier("Mon texte.", java.util.List.of(
+                new WritingGrader.Correction("a", "à", "Accent")));
+        assertThat(WritingPrompts.consistent(earlier)).contains("never list wording you gave")
+                .contains("don't lower a score for it");
+        assertThat(WritingPrompts.history(earlier)).contains("Mon texte.").contains("a -> à");
+        assertThat(WritingPrompts.consistent(null)).isEmpty();
+        assertThat(WritingPrompts.history(null)).isEmpty();
+    }
 }

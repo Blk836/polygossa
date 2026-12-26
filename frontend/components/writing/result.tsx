@@ -8,7 +8,7 @@ import { MarkedEssay } from "@/components/writing/marked-essay";
 import { ReviseBox } from "@/components/writing/revise-box";
 import type { RubricScore } from "@/lib/types";
 import type { WritingGrade, WritingPiece } from "@/lib/writing-types";
-import { criterionName, latestVersion, passLine, reviseLabel, type LatestVersion } from "@/lib/writing";
+import { criterionName, latestVersion, mistakeCount, passLine, reviseLabel, type LatestVersion } from "@/lib/writing";
 
 type Changed = (t: WritingPiece) => void;
 
@@ -106,11 +106,10 @@ function Change({ by }: { by: number }) {
 }
 
 function YourText({ latest: { text, grade }, language }: { latest: LatestVersion; language: string }) {
-  const count = grade.corrections.length;
   return (
     <section aria-label="Your text" className="rounded-xl border border-line bg-card p-5">
       <h2 className="font-display text-lg font-semibold">Your text</h2>
-      <p className="mb-2 text-sm text-muted">{count === 0 ? "No mistakes found." : `${count} ${count === 1 ? "mistake" : "mistakes"}. Click one to see the fix.`}</p>
+      <p className="mb-2 text-sm text-muted">{mistakeCount(grade.corrections)}</p>
       <TextWithFixes text={text} grade={grade} language={language} />
     </section>
   );
@@ -128,6 +127,7 @@ function TextWithFixes({ text, grade, language }: { text: string; grade: Writing
           <div data-testid="fix" className="mt-3 rounded-lg bg-paper px-3 py-2 text-sm">
             <p lang={language}><span className="text-bad line-through">{fix.original}</span> → <span className="font-medium text-good">{fix.corrected}</span></p>
             <p className="text-muted">{fix.explanation}</p>
+            {fix.missed && <p className="mt-1"><span className="font-medium">Missed last time.</span> <span className="text-muted">You haven&apos;t changed this part; it should have been marked before.</span></p>}
           </div>
         )}
       </div>

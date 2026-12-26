@@ -1,5 +1,5 @@
 import type { RubricScore } from "./types";
-import type { WritingGrade, WritingLadder, WritingPiece } from "./writing-types";
+import type { WritingCorrection, WritingGrade, WritingLadder, WritingPiece } from "./writing-types";
 
 const WORD = /[\p{L}\p{M}\p{N}]+/gu;
 const CHARACTER = /[\p{L}\p{N}]/gu;
@@ -37,6 +37,13 @@ export function latestVersion(piece: Pick<WritingPiece, "content" | "improve">, 
   const revision = piece.improve?.revision;
   if (!revision?.grade) return { text: piece.content ?? "", grade: first, changes: [], revised: false };
   return { text: revision.content, grade: revision.grade, changes: scoreChanges(first.rubric, revision.grade.rubric), revised: true };
+}
+
+export function mistakeCount(corrections: WritingCorrection[]): string {
+  const count = corrections.length;
+  if (count === 0) return "No mistakes found.";
+  const missed = corrections.filter((c) => c.missed).length;
+  return `${count} ${count === 1 ? "mistake" : "mistakes"}${missed > 0 ? `, ${missed} of them missed last time` : ""}. Click one to see the fix.`;
 }
 
 export function reviseLabel({ improve }: Pick<WritingPiece, "improve">, grade: WritingGrade): string | null {

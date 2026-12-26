@@ -79,7 +79,7 @@ test("the result shows one version: the latest text once, its mistakes in place,
   const t = await startPiece(page, "topic");
   const piece = missed(t);
   const tips = [{ original: "muy bueno", better: "buenísimo", explanation: "More natural here." }];
-  const corrections = [{ original: "la perro", corrected: "el perro", explanation: "Gender." }, { original: "no aparece", corrected: "no aparecía", explanation: "Imperfect." }];
+  const corrections = [{ original: "la perro", corrected: "el perro", explanation: "Gender.", missed: true }, { original: "no aparece", corrected: "no aparecía", explanation: "Imperfect." }];
   await open(page, {
     ...piece, status: "finished",
     improve: {
@@ -99,8 +99,11 @@ test("the result shows one version: the latest text once, its mistakes in place,
   await yourText(page).getByRole("button", { name: "la perro" }).click();
   await expect(fix).toContainText("la perro → el perro");
   await expect(fix).toContainText("Gender.");
+  await expect(fix).toContainText("Missed last time");
+  await expect(yourText(page)).toContainText("2 mistakes, 1 of them missed last time. Click one to see the fix.");
   await yourText(page).getByRole("button", { name: /no aparece/ }).click();
   await expect(fix).toContainText("no aparecía");
+  await expect(fix).not.toContainText("Missed last time");
   await yourText(page).getByRole("button", { name: /no aparece/ }).click();
   await expect(fix).toHaveCount(0);
 
