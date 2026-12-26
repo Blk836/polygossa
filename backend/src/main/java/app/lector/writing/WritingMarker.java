@@ -2,6 +2,7 @@ package app.lector.writing;
 
 import app.lector.ai.AiAllowance;
 import app.lector.ai.WritingGrader;
+import app.lector.ai.WritingGrader.Earlier;
 import app.lector.ai.WritingGrader.Grade;
 import app.lector.common.ApiException;
 import org.springframework.stereotype.Component;
@@ -19,12 +20,20 @@ public class WritingMarker {
     }
 
     Grade mark(WritingTest piece, String content, int count) {
+        return mark(piece, content, count, null);
+    }
+
+    Grade remark(WritingTest piece, String content, int count, Earlier earlier) {
+        return WritingRemark.settle(mark(piece, content, count, earlier), content, earlier);
+    }
+
+    private Grade mark(WritingTest piece, String content, int count, Earlier earlier) {
         var skill = bank.prompt(piece.getPromptId()).flatMap(t -> bank.skill(t.level(), t.skill()));
         return allowance.call(piece.getUser(), () -> grader.grade(new WritingGrader.Submission(
                 piece.getLanguage(), piece.getLevel(), piece.getSituation(), piece.getMinimum(),
                 WritingRules.unit(piece.getLanguage()), count, content,
                 skill.map(PromptBank.Skill::name).orElse(null), skill.map(PromptBank.Skill::check).orElse(null),
-                skill.map(PromptBank.Skill::structure).orElse(null))));
+                skill.map(PromptBank.Skill::structure).orElse(null)), earlier));
     }
 
     static int checkedCount(WritingTest piece, String text) {

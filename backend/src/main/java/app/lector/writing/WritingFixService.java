@@ -89,7 +89,7 @@ public class WritingFixService {
                     () -> grader.check(piece.getLanguage(), piece.getContent(), rewrites));
             for (Rewrite r : rewrites) {
                 Fix f = fixes.get(r.index());
-                Verdict v = verdicts.get(r.index());
+                Verdict v = spelled(verdicts.get(r.index()), r);
                 fixes.set(r.index(), v.ok() ? new Fix(true, f.attempts(), r.text(), null)
                         : quiet ? f : new Fix(false, f.attempts() + 1, r.text(), v.hint()));
             }
@@ -97,6 +97,11 @@ public class WritingFixService {
         } catch (ApiException e) {
             return e.getMessage();
         }
+    }
+
+    private static Verdict spelled(Verdict v, Rewrite r) {
+        String slip = v.ok() ? WritingDiff.slip(r.text(), r.mistake().corrected()) : null;
+        return slip == null ? v : new Verdict(false, slip);
     }
 
     private static boolean same(String a, String b) {

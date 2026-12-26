@@ -4,6 +4,7 @@ export interface WritingCorrection {
   original: string;
   corrected?: string | null;
   explanation: string;
+  missed?: boolean;
 }
 
 export interface WritingTip {

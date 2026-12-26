@@ -71,7 +71,7 @@ public class WritingImproveService {
             throw ApiException.badRequest("Change something before handing in your revision");
         }
         Instant now = clock.instant();
-        Revision revision = mark(piece, text, count, now);
+        Revision revision = mark(piece, text, count, now, improvement);
         piece.improve(views.write(improvement.revised(revision).marked(revision, passes(piece, revision))));
         if (piece.awaitsRevision()) {
             piece.finish(now);
@@ -87,7 +87,7 @@ public class WritingImproveService {
         if (revision == null || revision.grade() != null) {
             throw ApiException.conflict(revision == null ? "Hand in a revision first" : "Already marked");
         }
-        Revision marked = mark(piece, revision.content(), revision.wordCount(), revision.at());
+        Revision marked = mark(piece, revision.content(), revision.wordCount(), revision.at(), improvement);
         piece.improve(views.write(improvement.marked(marked, passes(piece, marked))));
         return views.dto(piece);
     }
@@ -96,9 +96,10 @@ public class WritingImproveService {
         return WritingViews.passes(piece, revision.grade());
     }
 
-    private Revision mark(WritingTest piece, String text, int count, Instant at) {
+    private Revision mark(WritingTest piece, String text, int count, Instant at, WritingImprovement improvement) {
         try {
-            return new Revision(text, count, at, marker.mark(piece, text, count), null);
+            return new Revision(text, count, at,
+                    marker.remark(piece, text, count, improvement.earlier(views.grade(piece))), null);
         } catch (ApiException e) {
             return new Revision(text, count, at, null, e.getMessage());
         }

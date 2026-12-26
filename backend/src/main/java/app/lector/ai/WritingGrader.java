@@ -2,6 +2,7 @@ package app.lector.ai;
 
 import app.lector.text.DifficultyEstimator;
 import app.lector.token.Language;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -16,7 +17,7 @@ public class WritingGrader {
     public static final List<String> CRITERIA = List.of("task", "grammar", "vocabulary", "coherence");
     public static final List<String> FREE_CRITERIA = List.of("grammar", "vocabulary", "coherence");
 
-    public static final String PROMPT_VERSION = "2026-12-25.1";
+    public static final String PROMPT_VERSION = "2026-12-25.2";
 
     static final int MAX_CORRECTIONS = 15;
     static final int MAX_TIPS = 3;
@@ -24,7 +25,19 @@ public class WritingGrader {
 
     public record RubricScore(String criterion, int score, String comment) {}
 
-    public record Correction(String original, String corrected, String explanation) {}
+    public record Correction(String original, String corrected, String explanation,
+                             @JsonInclude(JsonInclude.Include.NON_NULL) Boolean missed) {
+
+        public Correction(String original, String corrected, String explanation) {
+            this(original, corrected, explanation, null);
+        }
+
+        public Correction asMissed() {
+            return new Correction(original, corrected, explanation, true);
+        }
+    }
+
+    public record Earlier(String text, List<Correction> corrections) {}
 
     public record Tip(String original, String better, String explanation) {}
 
@@ -53,10 +66,10 @@ public class WritingGrader {
         return ai.writingModel();
     }
 
-    public Grade grade(Submission s) {
+    public Grade grade(Submission s, Earlier earlier) {
         List<String> criteria = s.free() ? FREE_CRITERIA : CRITERIA;
-        JsonNode r = ai.reply(AiJob.WRITING_GRADE, model(), WritingPrompts.grade(s, criteria),
-                WritingPrompts.answer(s)).json();
+        JsonNode r = ai.reply(AiJob.WRITING_GRADE, model(), WritingPrompts.grade(s, criteria) + WritingPrompts.consistent(earlier),
+                WritingPrompts.answer(s) + WritingPrompts.history(earlier)).json();
         return parse(r, s.content(), criteria);
     }
 
