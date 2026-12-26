@@ -24,7 +24,9 @@ const backend = {
 export default defineConfig({
   testDir: "./e2e",
   fullyParallel: true,
-  reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
+  retries: process.env.CI ? 1 : 0,
+  workers: process.env.CI ? 3 : undefined,
+  reporter: process.env.CI ? [["list"], ["html", { open: "never" }], ["./scripts/flaky-gate.ts"]] : "list",
   use: { baseURL, trace: process.env.CI ? "retain-on-failure" : "off" },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"], ...(process.env.CI ? { channel: "chrome" } : {}) } }],
   webServer: external
