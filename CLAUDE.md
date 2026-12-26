@@ -40,10 +40,12 @@ The user is the product manager and doesn't read the code line by line, so the c
    Work on a feature branch, push it, open a pull request (`gh pr create`) and merge it yourself
    (`gh pr merge --merge --delete-branch`, keeping the commits) only when GitHub's checks on its latest commit are
    green (`gh pr checks --watch`). If main moved since, merge it in and let them run again. Keep few branches
-   finishing at once, since each merge sends the others round again. If a check fails, fix it on the branch and
-   re-run only the failed jobs (`gh run rerun <id> --failed`). The one exception is a flaky test: it fails in a full
-   run, passes alone (`--repeat-each=3`), and the branch doesn't touch it. Then merge anyway, add it to the list
-   below, and say so in the report. `gh pr merge` can't merge a workflow-file change without the CLI's `workflow`
+   finishing at once, since each merge sends the others round again (the repository is a personal one, so GitHub's
+   merge queue isn't available): put small related changes in one pull request, and push a branch once, when its
+   commits are ready, since every push starts a run. If a check fails, fix it on the branch and re-run only the
+   failed jobs (`gh run rerun <id> --failed`). The one exception is a new flaky test, which fails the run by needing
+   its retry (or fails twice), passes alone (`--repeat-each=3`), and the branch doesn't touch it. Then add it to the
+   list below, re-run the failed jobs, merge, and say so in the report. `gh pr merge` can't merge a workflow-file change without the CLI's `workflow`
    scope: merge locally with `git merge --no-ff` and push.
    After merging, leave the worktree and update the main folder with `git pull --ff-only origin main`, only if it is
    on main; if it isn't, or git refuses, leave it alone and say so. Never restart the user's servers: they do that
@@ -51,34 +53,10 @@ The user is the product manager and doesn't read the code line by line, so the c
    Merging is the end: deploy only when the user asks (the `production` skill).
 
 ### Flaky tests (tech debt)
-End-to-end tests that fail in a full run on a loaded PC but pass alone. Each run usually fails at most one, a
-different one each time; the same commit has gone red then green on a re-run since at least PR #55. Remove a line
-when its test is fixed.
-- `e2e/page-skeletons.spec.ts` › "with reduced motion the outline doesn't pulse": the outline's animation name read
-  "" instead of "pulse" (suspected: read before the stylesheet applied). Seen 2026-10-24, PR #73 (sentence view);
-  passed 3 of 3 alone. Again on 2026-11-01, PR #84 (fourth run); passed 3 of 3 alone. Again on
-  2026-12-25, PR #108 (writing corrections, backend only); passed 3 of 3 alone.
-- `e2e/playlist-save.spec.ts` › "Explore's playlist cards have a Save button that keeps its state": after reloading,
-  the card's Save button wasn't found within 5 s. Seen 2026-10-22, PR #209 (people's names); passed 3 of 3 alone.
-- `e2e/card-layout.spec.ts` › "a category or search grid follows the layout": Explore showed "This page couldn't
-  load" (a failed server render). Seen 2026-10-10, PR #89. Since PR #74 a failed run uploads both servers' logs
-  (`frontend/e2e-logs`) with its report, so the next occurrence shows the cause.
-- `e2e/card-layout.spec.ts` › mobile › "Explore's list rows fit the screen, with no sideways page scroll": timed out
-  at 30 s. Seen 2026-10-25, PR #75 (AI import levels, backend only); passed 3 of 3 alone.
-- `e2e/reader-colours.spec.ts` › "the word being spoken still shows, quiet or not": after "]" the word never got
-  `w-speaking` within 5 s. Seen 2026-10-10, PR #90; passed 20 of 20 alone on 2026-10-24 (PR #74), cause unknown.
-- `e2e/tab-click-restart.spec.ts` › "clicking the tab you are on › Words drops the address's filter and the typed
-  search": expected "known". Seen 2026-10-25, PR #78 (not-words); passed 24 of 24 alone.
-- `e2e/shelf-gutter.spec.ts` › "on a laptop every shelf's first card lines up with its heading": a shelf never became
-  visible. Seen 2026-10-25, PR #78; passed 3 of 3 alone.
-- `e2e/reader-media-resume.spec.ts` › "pressing Play twice while the video is still starting keeps the bar at the
-  page's start". Seen 2026-10-10, PR #94; passed 20 of 20 alone on 2026-10-24 (PR #74), cause unknown.
-- `e2e/near-word-prefetch.spec.ts` › "turning the page drops the old page's waiting words": timed out at 30 s.
-  Seen 2026-11-05, PR #85 (transcription limit, backend only), two runs in a row; passed 3 of 3 alone. Again on
-  2026-12-25, PR #114 (writing's back link); passed 3 of 3 alone. Again on 2026-12-25, PR #118 (fair re-marking);
-  passed 3 of 3 alone.
-- `e2e/playlist-cards.spec.ts` › "Library shows your playlists and Explore shows shared ones, as cards": the shared
-  playlist's card wasn't found within 5 s. Seen 2026-12-25, PR #114; passed 3 of 3 alone.
+End-to-end tests that fail in a full run on a loaded machine but pass alone are listed, with when they were seen, in
+`frontend/scripts/known-flaky.json`. On GitHub every end-to-end test gets one retry: a listed test that passes on it
+keeps the run green (the report marks it flaky); any other test that needs it fails the run. Remove an entry when its
+test is fixed.
 
 ### One worktree per session
 Several Claude sessions work on this repository at once, and in one shared folder they would switch branches under
