@@ -36,6 +36,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   } else {
     console.log("[e2e-server] frontend build is up to date");
   }
+  if (process.argv.includes("--build-only")) process.exit(0);
   fs.mkdirSync(path.join(root, "e2e-logs"), { recursive: true });
   const log = fs.createWriteStream(path.join(root, "e2e-logs", "frontend.log"));
   const server = spawn(process.execPath, [next, "start", "-p", port], { cwd: root, stdio: ["inherit", "pipe", "pipe"] });

@@ -13,6 +13,7 @@ const baseURL = external ?? `http://localhost:${port}`;
 const backendPort = process.env.E2E_BACKEND_PORT || "8210";
 const repo = path.join(__dirname, "..");
 const gradlew = process.platform === "win32" ? `"${path.join(repo, "gradlew.bat")}"` : "./gradlew";
+const backendJar = process.env.E2E_BACKEND_JAR;
 const backend = {
   PORT: backendPort,
   OPENAI_API_KEY: "",
@@ -33,8 +34,8 @@ export default defineConfig({
     ? []
     : [
         {
-          command: `${gradlew} :backend:bootTestRun`,
-          cwd: repo,
+          command: backendJar ? `java -jar "${path.resolve(backendJar)}"` : `${gradlew} :backend:bootTestRun`,
+          cwd: backendJar ? path.join(repo, "backend") : repo,
           env: { ...process.env, ...backend },
           url: `http://localhost:${backendPort}/api/health`,
           reuseExistingServer: true,
