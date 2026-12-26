@@ -65,7 +65,7 @@ public class WritingImproveService {
         String text = content == null ? "" : content.strip();
         int count = WritingMarker.checkedCount(piece, text);
         WritingImprovement improvement = views.improvement(piece);
-        String before = improvement.revision() == null ? views.grade(piece).correctedText()
+        String before = improvement.revision() == null ? piece.getContent()
                 : improvement.revision().content();
         if (squeezed(text).equals(squeezed(before))) {
             throw ApiException.badRequest("Change something before handing in your revision");

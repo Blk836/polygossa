@@ -95,7 +95,13 @@ Feature: Improve a part of my writing, by choice after a pass and once after a m
 
   Rule: A revision has to be a real change
 
+    Scenario: Handing in just my corrections
+      Given I fixed every mistake and changed nothing else
+      When I hand in my first revision
+      Then it is marked and gets its own scores
+
     Scenario: Handing in the same text is refused
+      Given my piece had no mistakes to fix, or this version was already marked
       When I hand in my revision with nothing changed but spaces
       Then I'm told to change something first, and no AI call is made
 
