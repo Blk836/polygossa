@@ -30,5 +30,9 @@
   {
     "test": "playlist-cards.spec.ts › Library shows your playlists and Explore shows shared ones, as cards",
     "note": "The shared playlist's card wasn't found within 5 s. Seen 2026-12-25, PR #114; passed 3 of 3 alone."
+  },
+  {
+    "test": "feature-tours.spec.ts › feature tours › a new account gets the Library tour once, pointing at each control in turn",
+    "note": "apiRequestContext.get: read ECONNRESET on the test's first request; passed on its retry. Seen 2026-12-25, PR #121 (faster CI, the first run with retries)."
   }
 ]
