@@ -80,6 +80,16 @@ class WritingCorrectionsApiTest extends WritingApiBase {
     }
 
     @Test
+    void aMisspelledFixTheAiAcceptsIsNotFixed() throws Exception {
+        long id = graded(user, "free", TWO_MISTAKES);
+        AI.replyWhen(CHECK, "{\"results\": [{\"index\": 1, \"ok\": true}]}");
+        JsonNode fix = fixes(user, id, Map.of(1, "le probleme"), 200).get("fixes").get(1);
+        assertThat(fix.get("fixed").asBoolean()).isFalse();
+        assertThat(fix.get("attempts").asInt()).isEqualTo(1);
+        assertThat(fix.get("hint").asString()).isEqualTo("Nearly: check the accents on “probleme”.");
+    }
+
+    @Test
     void afterThreeWrongTriesTheAnswerIsShownAndOnlyTypingItCounts() throws Exception {
         long id = graded(user, "free", GRADE);
         AI.replyWhen(CHECK, "{\"results\": [{\"index\": 0, \"ok\": false, \"hint\": \"Agreement\"}]}");

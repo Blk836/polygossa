@@ -143,6 +143,37 @@ class WritingImproveApiTest extends WritingApiBase {
         assertThat(api.post(user, path(id, "/revision/grade"), "{}", 200).get("improve").get("suggestions")).isEmpty();
     }
 
+    private static String corrected(String original, String corrected) {
+        return "{\"original\": \"" + original + "\", \"corrected\": \"" + corrected + "\", \"explanation\": \"E\"}";
+    }
+
+    @Test
+    void aRevisionIsMarkedKnowingWhatWasSaidBefore() throws Exception {
+        long id = submitted("topic", scores(5, 4, 4, 4, corrected("je suis allé", "je suis allée")));
+        assertThat(AI.requests().getLast()).doesNotContain("last version");
+        fixes(user, id, Map.of(0, "je suis allée"), 200);
+        String mine = words(60) + " je suis allée hier. Aussi le goût.";
+        AI.reply(scores(5, 4, 4, 4, corrected("Aussi le goût", "De plus, le goût")));
+        revise(id, mine, 200);
+        assertThat(AI.requests().getLast()).contains("last version").contains("Je mange du pain.")
+                .contains("je suis allé -> je suis allée");
+
+        String again = words(60) + " je suis allée hier. De plus, le goût. Il mange.";
+        AI.reply(scores(5, 4, 4, 4, corrected("je suis allée", "j'y suis allée")));
+        JsonNode second = revise(id, again, 200).get("improve").get("revision").get("grade");
+        assertThat(second.get("corrections")).isEmpty();
+        assertThat(second.get("tips").get(0).get("better").asString()).isEqualTo("j'y suis allée");
+        assertThat(AI.requests().getLast()).contains("Aussi le goût -> De plus, le goût");
+
+        AI.reply(scores(5, 4, 4, 4, corrected("De plus, le goût", "En plus, le goût") + ","
+                + corrected("Il mange", "Il mangeait") + "," + corrected("fin", "la fin")));
+        JsonNode third = revise(id, again + " fin", 200).get("improve").get("revision").get("grade");
+        assertThat(third.get("tips")).hasSize(1);
+        assertThat(third.get("corrections")).hasSize(2);
+        assertThat(third.get("corrections").get(0).get("missed").asBoolean()).isTrue();
+        assertThat(third.get("corrections").get(1).has("missed")).isFalse();
+    }
+
     @Test
     void grammarSuggestionsGetTheMistakesAndOnlyQuoteWhatIsInTheText() throws Exception {
         long id = submitted("topic", scores(5, 4, 4, 4, MISTAKE));
