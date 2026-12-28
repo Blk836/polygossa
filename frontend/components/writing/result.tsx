@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui";
-import { NotMarked, PartSuggestions } from "@/components/writing/improve";
+import { NotMarked, PartSuggestions, useAllSuggestions } from "@/components/writing/improve";
 import { Listen } from "@/components/writing/listen";
 import { MarkedEssay } from "@/components/writing/marked-essay";
 import { ReviseBox } from "@/components/writing/revise-box";
@@ -22,7 +22,7 @@ export function Result({ piece, first, onChanged, onNew }: { piece: WritingPiece
     <>
       <WaitingRevision piece={piece} onChanged={onChanged} />
       <Summary piece={piece} latest={latest} onRevise={revise} onNew={onNew} />
-      <Parts key={`scores ${latest.text}`} piece={piece} latest={latest} onChanged={onChanged} onRevise={revise} />
+      <Parts key={`scores ${latest.text}`} piece={piece} latest={latest} onChanged={onChanged} />
       {revising && <ReviseBox piece={piece} onDone={(t) => { setRevising(false); onChanged(t); }} />}
       <YourText key={latest.text} latest={latest} language={piece.language} />
       <Tips grade={latest.grade} language={piece.language} />
@@ -64,19 +64,23 @@ function NextSteps({ label, onRevise, onNew }: { label: string | null; onRevise?
   );
 }
 
-function Parts({ piece, latest, onChanged, onRevise }: { piece: WritingPiece; latest: LatestVersion; onChanged: Changed; onRevise?: () => void }) {
+function Parts({ piece, latest, onChanged }: { piece: WritingPiece; latest: LatestVersion; onChanged: Changed }) {
+  const { failed, note } = useAllSuggestions(piece, latest.grade.rubric, onChanged);
   return (
-    <ul aria-label="Scores" className="divide-y divide-line rounded-xl border border-line bg-card px-5">
-      {latest.grade.rubric.map((r) => (
-        <PartRow key={r.criterion} part={r} before={latest.changes.find((c) => c.name === criterionName(r.criterion))?.before}
-          suggestions={piece.improve && r.score < 5 && <PartSuggestions piece={piece} part={r.criterion} onChanged={onChanged} onRevise={onRevise} />} />
-      ))}
-    </ul>
+    <>
+      {note}
+      <ul aria-label="Scores" className="divide-y divide-line rounded-xl border border-line bg-card px-5">
+        {latest.grade.rubric.map((r) => (
+          <PartRow key={r.criterion} part={r} before={latest.changes.find((c) => c.name === criterionName(r.criterion))?.before}
+            suggestions={piece.improve && !failed && r.score < 5 && <PartSuggestions piece={piece} part={r.criterion} onChanged={onChanged} />} />
+        ))}
+      </ul>
+    </>
   );
 }
 
 function PartRow({ part, before, suggestions }: { part: RubricScore; before?: number; suggestions?: ReactNode }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(true);
   const name = criterionName(part.criterion);
   return (
     <li className="py-3">

@@ -60,10 +60,14 @@ app:
     region: ${AZURE_SPEECH_REGION:northeurope}
     endpoint: ${AZURE_SPEECH_ENDPOINT:}
   lookup-prices:
-    ai-input-per-million-tokens: ${PRICE_AI_INPUT_PER_MILLION_TOKENS:0.15}
-    ai-output-per-million-tokens: ${PRICE_AI_OUTPUT_PER_MILLION_TOKENS:0.60}
+    ai-input-per-million-tokens: ${PRICE_AI_INPUT_PER_MILLION_TOKENS:0.4}
+    ai-output-per-million-tokens: ${PRICE_AI_OUTPUT_PER_MILLION_TOKENS:1.60}
     not-words-input-per-million-tokens: ${PRICE_NOT_WORDS_INPUT_PER_MILLION_TOKENS:2}
     not-words-output-per-million-tokens: ${PRICE_NOT_WORDS_OUTPUT_PER_MILLION_TOKENS:8}
+    writing-input-per-million-tokens: ${PRICE_WRITING_INPUT_PER_MILLION_TOKENS:2}
+    writing-output-per-million-tokens: ${PRICE_WRITING_OUTPUT_PER_MILLION_TOKENS:8}
+    other-input-per-million-tokens: ${PRICE_OTHER_INPUT_PER_MILLION_TOKENS:0.15}
+    other-output-per-million-tokens: ${PRICE_OTHER_OUTPUT_PER_MILLION_TOKENS:0.60}
   recommend:
     feature-job: ${RECOMMEND_FEATURE_JOB:true}
   cors-origins: ${CORS_ORIGINS:http://localhost:3000}

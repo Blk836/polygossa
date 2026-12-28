@@ -1,5 +1,6 @@
 package app.lector.admin;
 
+import app.lector.ai.AiJob;
 import app.lector.translation.LookupCounterRepository;
 import app.lector.translation.LookupLayer;
 
@@ -63,7 +64,7 @@ public final class LookupSums {
     }
 
     double cost(LookupPrices prices) {
-        return prices.cost(aiTokensIn, aiTokensOut);
+        return prices.cost(AiJob.WORD_MEANING, aiTokensIn, aiTokensOut);
     }
 
     Row row(String source, String target, LookupPrices prices) {

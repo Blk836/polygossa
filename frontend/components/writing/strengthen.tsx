@@ -9,7 +9,7 @@ import { criterionName } from "@/lib/writing";
 export function StrengthenStep({ piece, onChanged }: { piece: WritingPiece; onChanged: (t: WritingPiece) => void }) {
   const parts = piece.improve?.required ?? [];
   const suggestions = piece.improve?.suggestions ?? {};
-  const { error, retry } = useSuggestions(piece, parts.every((p) => suggestions[p]), undefined, onChanged);
+  const { error, retry } = useSuggestions(piece, parts.every((p) => suggestions[p]?.length), {}, onChanged);
   return (
     <div className="space-y-5">
       <Situation piece={piece} />
@@ -23,7 +23,7 @@ export function StrengthenStep({ piece, onChanged }: { piece: WritingPiece; onCh
         {parts.map((part) => (
           <div key={part} role="group" aria-label={`Suggestions for ${criterionName(part)}`}>
             <h3 className="mb-2 font-medium">{criterionName(part)}</h3>
-            {suggestions[part] ? <SuggestionList suggestions={suggestions[part]} language={piece.language} />
+            {suggestions[part]?.length ? <SuggestionList suggestions={suggestions[part]} language={piece.language} />
               : error ? <p className="text-sm">{piece.grade!.rubric.find((r) => r.criterion === part)?.comment}</p>
                 : <SuggestionsOutline />}
           </div>

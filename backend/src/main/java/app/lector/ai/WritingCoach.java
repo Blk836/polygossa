@@ -35,17 +35,28 @@ public class WritingCoach {
     }
 
     public Map<String, List<Suggestion>> suggest(Piece piece, List<String> parts) {
+        Map<String, List<Suggestion>> found = suggestWhatItCan(piece, parts);
+        if (found.containsValue(List.<Suggestion>of())) {
+            throw nothingFound();
+        }
+        return found;
+    }
+
+    public Map<String, List<Suggestion>> suggestWhatItCan(Piece piece, List<String> parts) {
         JsonNode r = ai.reply(AiJob.WRITING_SUGGEST, ai.writingModel(), system(piece, parts), user(piece, parts))
                 .json();
         Map<String, List<Suggestion>> out = new LinkedHashMap<>();
         for (String part : parts) {
-            List<Suggestion> found = read(r.path("suggestions").path(part), piece);
-            if (found.isEmpty()) {
-                throw new ApiException(HttpStatus.BAD_GATEWAY, "ai_error", "The AI service returned no suggestions");
-            }
-            out.put(part, found);
+            out.put(part, read(r.path("suggestions").path(part), piece));
+        }
+        if (out.values().stream().allMatch(List::isEmpty)) {
+            throw nothingFound();
         }
         return out;
+    }
+
+    private static ApiException nothingFound() {
+        return new ApiException(HttpStatus.BAD_GATEWAY, "ai_error", "The AI service returned no suggestions");
     }
 
     private static List<Suggestion> read(JsonNode nodes, Piece piece) {

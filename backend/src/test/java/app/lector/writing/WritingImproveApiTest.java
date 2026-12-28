@@ -442,6 +442,118 @@ class WritingImproveApiTest extends WritingApiBase {
         assertThat(piece.get("improve").get("suggestions").has("grammar")).isTrue();
     }
 
+    private JsonNode suggestAll(long id, int status) throws Exception {
+        return api.post(user, path(id, "/suggestions"), "{\"all\":true}", status);
+    }
+
+    private void untilAsked(int calls) throws Exception {
+        for (int i = 0; i < 100 && AI.requests().size() < calls; i++) {
+            Thread.sleep(20);
+        }
+        assertThat(AI.requests()).hasSize(calls);
+    }
+
+    @Test
+    void everyPartBelowFiveIsFilledInWithOneCallAndOnlyOnce() throws Exception {
+        long id = submitted("topic", scores(5, 4, 4, 4, ""));
+        coach();
+        int calls = AI.requests().size();
+        JsonNode suggestions = suggestAll(id, 200).get("improve").get("suggestions");
+        assertThat(suggestions.propertyNames()).containsExactlyInAnyOrder("grammar", "vocabulary", "coherence");
+        suggestAll(id, 200);
+        suggest(id, "vocabulary", 200);
+        assertThat(AI.requests()).hasSize(calls + 1);
+    }
+
+    @Test
+    void aPieceWithFullMarksAsksForNothing() throws Exception {
+        long id = submitted("topic", scores(5, 5, 5, 5, ""));
+        int calls = AI.requests().size();
+        assertThat(suggestAll(id, 200).get("improve").get("suggestions")).isEmpty();
+        assertThat(AI.requests()).hasSize(calls);
+    }
+
+    @Test
+    void twoRequestsAtOnceMakeOneCall() throws Exception {
+        long id = submitted("topic", scores(5, 4, 4, 4, ""));
+        coach();
+        AI.delay(java.time.Duration.ofMillis(500));
+        int calls = AI.requests().size();
+        try (var pool = java.util.concurrent.Executors.newFixedThreadPool(2)) {
+            var one = pool.submit(() -> suggestAll(id, 200));
+            var two = pool.submit(() -> suggestAll(id, 200));
+            assertThat(one.get().get("improve").get("suggestions")).hasSize(3);
+            assertThat(two.get().get("improve").get("suggestions")).hasSize(3);
+        }
+        assertThat(AI.requests()).hasSize(calls + 1);
+    }
+
+    @Test
+    void aPartTheAiHasNothingForIsNotAskedAgainUntilIAsk() throws Exception {
+        long id = submitted("topic", scores(5, 4, 4, 5, ""));
+        AI.replyWhen(COACH, "{\"suggestions\": {\"grammar\": [{\"advice\": \"Check each verb\"}], \"vocabulary\": []}}");
+        int calls = AI.requests().size();
+        JsonNode suggestions = suggestAll(id, 200).get("improve").get("suggestions");
+        assertThat(suggestions.get("grammar")).hasSize(1);
+        assertThat(suggestions.get("vocabulary")).isEmpty();
+        suggestAll(id, 200);
+        assertThat(AI.requests()).hasSize(calls + 1);
+        coach();
+        JsonNode again = suggest(id, "vocabulary", 200).get("improve").get("suggestions");
+        assertThat(again.get("vocabulary")).hasSize(3);
+        assertThat(again.get("grammar").get(0).get("advice").asString()).isEqualTo("Check each verb");
+    }
+
+    @Test
+    void whenNothingComesBackForAnyPartItCanBeTriedAgain() throws Exception {
+        long id = submitted("topic", scores(5, 4, 4, 4, ""));
+        AI.setFailing(true);
+        suggestAll(id, 502);
+        AI.setFailing(false);
+        AI.replyWhen(COACH, "{}");
+        suggestAll(id, 502);
+        coach();
+        assertThat(suggestAll(id, 200).get("improve").get("suggestions")).hasSize(3);
+    }
+
+    @Test
+    void aFixDoesNotWaitForTheSuggestions() throws Exception {
+        long id = submitted("topic", scores(5, 2, 4, 5, MISTAKE));
+        coach();
+        int calls = AI.requests().size();
+        AI.slowNext(java.time.Duration.ofMillis(1500));
+        try (var pool = java.util.concurrent.Executors.newSingleThreadExecutor()) {
+            var loading = pool.submit(() -> suggestAll(id, 200));
+            untilAsked(calls + 1);
+            assertThat(fixes(user, id, Map.of(0, "je suis allée"), 200).get("status").asString())
+                    .isEqualTo("strengthening");
+            assertThat(loading.isDone()).isFalse();
+            loading.get();
+        }
+        JsonNode piece = piece(id);
+        assertThat(piece.get("fixes").get(0).get("fixed").asBoolean()).isTrue();
+        assertThat(piece.get("improve").get("suggestions")).hasSize(2);
+    }
+
+    @Test
+    void suggestionsThatArriveAfterARevisionIsMarkedAreDropped() throws Exception {
+        long id = submitted("topic", scores(5, 4, 4, 4, ""));
+        coach();
+        int calls = AI.requests().size();
+        AI.slowNext(java.time.Duration.ofMillis(1500));
+        try (var pool = java.util.concurrent.Executors.newSingleThreadExecutor()) {
+            var loading = pool.submit(() -> suggestAll(id, 200));
+            untilAsked(calls + 1);
+            AI.reply(scores(5, 5, 4, 4, ""));
+            revise(id, words(61), 200);
+            assertThat(loading.isDone()).isFalse();
+            assertThat(loading.get().get("improve").get("suggestions")).isEmpty();
+        }
+        assertThat(piece(id).get("improve").get("suggestions")).isEmpty();
+        assertThat(suggestAll(id, 200).get("improve").get("suggestions").propertyNames())
+                .containsExactlyInAnyOrder("vocabulary", "coherence");
+    }
+
     private JsonNode draftRevision(long id, String text, int status) throws Exception {
         return api.put(user, path(id, "/revision/draft"), json.writeValueAsString(Map.of("content", text)), status);
     }

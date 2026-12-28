@@ -2,6 +2,7 @@ package app.lector.writing;
 
 import app.lector.ai.AiAllowance;
 import app.lector.ai.WritingCoach;
+import app.lector.ai.WritingCoach.Suggestion;
 import app.lector.ai.WritingGrader.Grade;
 import app.lector.common.ApiException;
 import app.lector.user.User;
@@ -10,8 +11,12 @@ import app.lector.writing.WritingViews.PieceDto;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
+import java.util.function.BiFunction;
+import java.util.stream.Stream;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 @Service
 public class WritingImproveService {
@@ -24,30 +29,63 @@ public class WritingImproveService {
     private final AiAllowance allowance;
     private final WritingViews views;
     private final Clock clock;
+    private final TransactionTemplate tx;
+    private final Object[] asking = Stream.generate(Object::new).limit(64).toArray();
+
+    private record Ask(WritingCoach.Piece piece, List<String> parts, WritingImprovement about) {}
 
     public WritingImproveService(WritingTestRepository tests, WritingCoach coach, WritingMarker marker,
-                                 AiAllowance allowance, WritingViews views, Clock clock) {
+                                 AiAllowance allowance, WritingViews views, Clock clock, TransactionTemplate tx) {
         this.tests = tests;
         this.coach = coach;
         this.marker = marker;
         this.allowance = allowance;
         this.views = views;
         this.clock = clock;
+        this.tx = tx;
     }
 
-    @Transactional(noRollbackFor = ApiException.class)
     public PieceDto suggest(User user, Long id, String part) {
-        WritingTest piece = tests.ownedForUpdate(user, id);
+        return ask(user, id, (piece, grade, current) -> {
+            List<String> parts = piece.awaitsRevision() ? WritingPass.toStrengthen(grade)
+                    : List.of(chosen(grade, part));
+            return parts.stream().filter(p -> current.getOrDefault(p, List.of()).isEmpty()).toList();
+        }, coach::suggest);
+    }
+
+    public PieceDto suggestAll(User user, Long id) {
+        return ask(user, id, (piece, grade, current) -> grade.rubric().stream().filter(r -> r.score() < FULL_MARKS)
+                .map(r -> r.criterion()).filter(p -> !current.containsKey(p)).toList(), coach::suggestWhatItCan);
+    }
+
+    private interface Missing {
+        List<String> of(WritingTest piece, Grade grade, Map<String, List<Suggestion>> current);
+    }
+
+    private PieceDto ask(User user, Long id, Missing missing,
+                         BiFunction<WritingCoach.Piece, List<String>, Map<String, List<Suggestion>>> suggest) {
+        synchronized (asking[Math.floorMod(id, asking.length)]) {
+            Ask ask = tx.execute(s -> prepare(tests.ownedForUpdate(user, id), missing));
+            Map<String, List<Suggestion>> found = ask.parts().isEmpty() ? Map.of()
+                    : allowance.call(user, () -> suggest.apply(ask.piece(), ask.parts()));
+            return tx.execute(s -> keep(tests.ownedForUpdate(user, id), ask.about(), found));
+        }
+    }
+
+    private Ask prepare(WritingTest piece, Missing missing) {
         if (!WritingViews.marked(piece)) {
             throw ApiException.conflict("Only a marked piece can be improved");
         }
         WritingImprovement improvement = views.improvement(piece);
         Grade grade = improvement.remarked() ? improvement.revision().grade() : views.grade(piece);
-        List<String> parts = piece.awaitsRevision() ? WritingPass.toStrengthen(grade) : List.of(chosen(grade, part));
-        List<String> missing = parts.stream().filter(p -> !improvement.current().containsKey(p)).toList();
-        if (!missing.isEmpty()) {
-            piece.improve(views.write(improvement.suggested(allowance.call(piece.getUser(), () -> coach.suggest(
-                    views.coached(piece, grade, improvement), missing)))));
+        return new Ask(views.coached(piece, grade, improvement), missing.of(piece, grade, improvement.current()),
+                improvement);
+    }
+
+    private PieceDto keep(WritingTest piece, WritingImprovement about, Map<String, List<Suggestion>> found) {
+        WritingImprovement now = views.improvement(piece);
+        if (!found.isEmpty() && now.sameTextAs(about)) {
+            piece.improve(views.write(now.suggested(found)));
         }
         return views.dto(piece);
     }

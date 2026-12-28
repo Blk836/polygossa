@@ -19,13 +19,14 @@ function Row({ row }: { row: AiJobRow }) {
       <td className="pr-3">{count(row.failures)}</td>
       <td className="pr-3">{count(row.tokensIn)}</td>
       <td className="pr-3">{count(row.tokensOut)}</td>
+      <td className="pr-3">{row.price && `$${row.price.input} / $${row.price.output}`}</td>
       <td className="pr-3">{dollars(row.cost)}</td>
     </tr>
   );
 }
 
 function Report({ report }: { report: AdminAi }) {
-  const { today, prices } = report;
+  const { today } = report;
   return (
     <>
       <p data-testid="ai-ceiling" className="text-sm">
@@ -37,8 +38,8 @@ function Report({ report }: { report: AdminAi }) {
       ) : (
         <Table
           label="AI calls per job" title="Calls and cost per job"
-          hint={`Estimated at $${prices.aiInputPerMillionTokens} per million tokens in and $${prices.aiOutputPerMillionTokens} out. A call that timed out counts its whole output cap.`}
-          head={["Job", "Kind", "Calls", "Failures", "Tokens in", "Tokens out", "Cost"]}
+          hint={`Estimated at each job's model's price per million tokens in / out. A call that timed out counts its whole output cap.`}
+          head={["Job", "Kind", "Calls", "Failures", "Tokens in", "Tokens out", "Price", "Cost"]}
           rows={[...report.jobs, report.total].map((r) => <Row key={r.job ?? "total"} row={r} />)}
         />
       )}

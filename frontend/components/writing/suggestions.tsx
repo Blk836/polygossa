@@ -6,22 +6,23 @@ import { Button, FailureNote } from "@/components/ui";
 import { ApiError, api } from "@/lib/api";
 import type { WritingPiece, WritingSuggestion } from "@/lib/writing-types";
 
-export function useSuggestions(piece: WritingPiece, ready: boolean, part: string | undefined, onChanged: (t: WritingPiece) => void) {
+export function useSuggestions(piece: WritingPiece, ready: boolean, ask: { part?: string; all?: true }, onChanged: (t: WritingPiece) => void) {
   const [error, setError] = useState<ApiError | string | null>(null);
   const [round, setRound] = useState(0);
   const id = piece.id;
+  const { part, all } = ask;
 
   useEffect(() => {
     if (ready) return;
     let cancelled = false;
-    api<WritingPiece>(`writing/tests/${id}/suggestions`, { body: part ? { part } : {} })
+    api<WritingPiece>(`writing/tests/${id}/suggestions`, { body: { part, all } })
       .then((t) => !cancelled && onChanged(t))
       .catch((e) => !cancelled && setError(e instanceof ApiError ? e : String(e)));
     return () => {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id, part, ready, round]);
+  }, [id, part, all, ready, round]);
 
   const retry = () => {
     setError(null);

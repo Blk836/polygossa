@@ -62,6 +62,10 @@ describe("admin tabs", () => {
 });
 
 describe("AI spending", () => {
+  it("names the fix checks and the suggestions", () => {
+    expect(["WRITING_CHECK", "WRITING_SUGGEST"].map(aiJobName)).toEqual(["Writing fix checks", "Writing suggestions"]);
+  });
+
   it("names every job the backend counts, and the total row Total", () => {
     expect(["DEFINITION", "EXAMPLE", "TRANSLATION", "WRITING_FEEDBACK", "WRITING_GRADE", "WORD_MEANING", "CONTENT_REVIEW", "TOPIC_TAGS", "TRANSCRIPT_TIDY"].map(aiJobName)).toEqual([
       "Word definitions", "Example sentences", "Translations", "Writing feedback", "Writing test grades", "Word meanings",
