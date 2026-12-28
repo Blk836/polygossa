@@ -50,7 +50,9 @@ export type State = Awaited<ReturnType<typeof open>>;
 export const routeSuggestions = (page: Page, state: State, found: WritingImprove["suggestions"]) =>
   page.route("**/suggestions", (route) => {
     state.suggestionCalls += 1;
-    state.piece = { ...state.piece, improve: { ...state.piece.improve!, suggestions: found } };
+    const latest = state.piece.improve!.revision?.grade ?? state.piece.grade!;
+    const none = Object.fromEntries(latest.rubric.filter((r) => r.score < 5).map((r) => [r.criterion, []]));
+    state.piece = { ...state.piece, improve: { ...state.piece.improve!, suggestions: { ...none, ...found } } };
     return route.fulfill({ json: state.piece });
   });
 

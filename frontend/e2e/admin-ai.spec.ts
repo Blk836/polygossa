@@ -1,10 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
 import type { AdminAi, AiJobRow } from "../lib/admin";
 
-const PRICES = { aiInputPerMillionTokens: 0.15, aiOutputPerMillionTokens: 0.6 };
+const PRICE = { input: 0.15, output: 0.6 };
 
 function job(name: string | null, extra: Partial<AiJobRow>): AiJobRow {
-  return { job: name, system: false, calls: 0, failures: 0, tokensIn: 0, tokensOut: 0, cost: 0, ...extra };
+  return { job: name, system: false, calls: 0, failures: 0, tokensIn: 0, tokensOut: 0, price: name === null ? null : PRICE, cost: 0, ...extra };
 }
 
 const DEFINITIONS = job("DEFINITION", { calls: 1200, failures: 3, tokensIn: 900_000, tokensOut: 300_000, cost: 0.316 });
@@ -13,7 +13,7 @@ const TAGGING = job("TOPIC_TAGS", { system: true, calls: 40, failures: 1, tokens
 function report(days: number, jobs: AiJobRow[], systemTokens: number): AdminAi {
   const sum = (key: "calls" | "failures" | "tokensIn" | "tokensOut" | "cost") => jobs.reduce((n, j) => n + j[key], 0);
   return {
-    days, prices: PRICES,
+    days,
     today: { day: new Date().toISOString().slice(0, 10), systemTokens, ceiling: 500_000 },
     jobs,
     total: job(null, { calls: sum("calls"), failures: sum("failures"), tokensIn: sum("tokensIn"), tokensOut: sum("tokensOut"), cost: sum("cost") }),
@@ -54,6 +54,20 @@ test("the AI tab shows each job's calls, tokens and cost, a total, and today's s
 
   await page.getByRole("radiogroup", { name: "Period" }).getByRole("radio", { name: "90 days" }).click();
   await expect.poll(() => asked).toContain(90);
+});
+
+test("each job shows its own model's price, and the writing jobs have names", async ({ page }) => {
+  const writing = { calls: 5, tokensIn: 1_000_000, tokensOut: 1_000_000, price: { input: 2, output: 8 }, cost: 10 };
+  await stubAi(page, [job("WRITING_CHECK", writing), job("WRITING_SUGGEST", writing), DEFINITIONS], 0);
+  await page.goto("/admin?tab=ai");
+  const table = page.getByRole("region", { name: "AI calls per job" });
+  for (const name of ["Writing fix checks", "Writing suggestions"]) {
+    const row = table.getByRole("row").filter({ hasText: name });
+    await expect(row).toContainText("$2 / $8");
+    await expect(row).toContainText("$10.00");
+  }
+  await expect(table.getByRole("row").filter({ hasText: "Word definitions" })).toContainText("$0.15 / $0.6");
+  await expect(table.getByRole("row").filter({ hasText: "Total" })).not.toContainText(" / $");
 });
 
 test("once the ceiling is reached the AI tab says system jobs are paused", async ({ page }) => {

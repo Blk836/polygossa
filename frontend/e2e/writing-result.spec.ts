@@ -29,10 +29,11 @@ test.describe("passing with a revision", () => {
     const { context, page } = await writingLearner(browser);
     const t = await startPiece(page, "topic");
     const piece = missed(t);
-    await open(page, {
+    const state = await open(page, {
       ...piece, status: "finished",
       improve: { suggestions: {}, passReasons: ["vocabulary needs at least 4 / 5"], revision: { content: "otra vez", wordCount: 2, at: new Date().toISOString(), grade: { ...piece.grade!, rubric: rubric(5, 4, 3, 4), corrections: [] } } },
     });
+    await routeSuggestions(page, state, TIPS);
     await page.goto(`/writing?piece=${t.id}`);
     await expect(page.getByTestId("writing-pass")).toHaveText("Not a pass yet: vocabulary needs at least 4 / 5");
     await page.getByRole("button", { name: "Revise again" }).click();
@@ -44,7 +45,8 @@ test.describe("passing with a revision", () => {
 test("after a revision the parts to improve and their suggestions are the revision's", async ({ browser }) => {
   const { context, page } = await writingLearner(browser);
   const t = await startPiece(page, "topic");
-  const state = await open(page, marked(t, [5, 4, 4, 4], { improve: { suggestions: { vocabulary: TIPS.vocabulary } } }));
+  const state = await open(page, marked(t, [5, 4, 4, 4], { improve: { suggestions: { grammar: TIPS.grammar, vocabulary: TIPS.vocabulary, coherence: [] } } }));
+  await routeSuggestions(page, state, { vocabulary: [{ advice: "Name the toy." }] });
   await page.route("**/revision", (route) => {
     const { content } = route.request().postDataJSON() as { content: string };
     const grade = { ...state.piece.grade!, rubric: rubric(5, 5, 3, 4).map((r) => ({ ...r, comment: `Revised ${r.criterion}.` })), corrections: [] };
@@ -52,7 +54,8 @@ test("after a revision the parts to improve and their suggestions are the revisi
     return route.fulfill({ json: state.piece });
   });
   await page.goto(`/writing?piece=${t.id}`);
-  await improveButton(page, "Vocabulary").click();
+  await expect(part(page, "Vocabulary").getByText("Say what the dog eats.")).toBeVisible();
+  expect(state.suggestionCalls).toBe(0);
   await part(page, "Vocabulary").getByRole("button", { name: "Revise my writing" }).click();
   await revisionBox(page).fill(`${answerFor(t)} normalmente`);
   await handIn(page).click();
@@ -65,8 +68,6 @@ test("after a revision the parts to improve and their suggestions are the revisi
   await expect(first).toContainText("About vocabulary.");
   await expect(first.getByRole("button", { name: /^Improve this/ })).toHaveCount(0);
 
-  await routeSuggestions(page, state, { vocabulary: [{ advice: "Name the toy." }] });
-  await improveButton(page, "Vocabulary").click();
   await expect(scores(page).nth(2)).toContainText("Name the toy.");
   expect(state.suggestionCalls).toBe(1);
   await part(page, "Vocabulary").getByRole("button", { name: "Revise my writing" }).click();
@@ -80,13 +81,14 @@ test("the result shows one version: the latest text once, its mistakes in place,
   const piece = missed(t);
   const tips = [{ original: "muy bueno", better: "buenísimo", explanation: "More natural here." }];
   const corrections = [{ original: "la perro", corrected: "el perro", explanation: "Gender.", missed: true }, { original: "no aparece", corrected: "no aparecía", explanation: "Imperfect." }];
-  await open(page, {
+  const state = await open(page, {
     ...piece, status: "finished",
     improve: {
       suggestions: {}, passReasons: ["grammar needs at least 4 / 5", "coherence needs at least 4 / 5", "this is an A1 topic"],
       revision: { content: "Tengo la perro.", wordCount: 3, at: new Date().toISOString(), grade: { ...piece.grade!, rubric: rubric(5, 3, 4, 3), corrections, tips } },
     },
   });
+  await routeSuggestions(page, state, TIPS);
   await page.goto(`/writing?piece=${t.id}`);
   await expect(page.getByTestId("writing-pass")).toHaveText("Not a pass yet: every part needs at least 4 / 5; this is an A1 topic");
   await expect(page.getByTestId("writing-score")).toHaveCount(1);

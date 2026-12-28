@@ -4,7 +4,7 @@ import { MISTAKES, answerFor, correcting, writingLearner, results, startPiece, w
 import { firstTry, handIn, improveButton, marked, missed, open, part, revision, revisionBox, routeRevision, routeSuggestions, rubric, scores, strengthen, TIPS, yourText } from "./writing-improve-helpers";
 
 test.describe("improving a part by choice", () => {
-  test("a part below 5 opens its suggestions, a revision shows before and after, and the first score counts", async ({ browser }) => {
+  test("every part below 5 fills in its suggestions, a revision shows before and after, and the first score counts", async ({ browser }) => {
     const { context, page } = await writingLearner(browser);
     const t = await startPiece(page, "topic");
     const state = await open(page, marked(t, [5, 4, 4, 4], {}));
@@ -17,7 +17,6 @@ test.describe("improving a part by choice", () => {
     await expect(improveButton(page, "Task")).toHaveCount(0);
     await expect(results(page)).toBeEnabled();
 
-    await improveButton(page, "Vocabulary").click();
     await expect(part(page, "Vocabulary").getByText("Say what the dog eats.")).toBeVisible();
     await improveButton(page, "Vocabulary").click();
     await expect(part(page, "Vocabulary")).toHaveCount(0);
@@ -45,8 +44,8 @@ test.describe("improving a part by choice", () => {
     const { context, page } = await writingLearner(browser);
     const t = await startPiece(page, "topic");
     const state = await open(page, marked(t, [5, 4, 4, 4], { improve: { suggestions: { vocabulary: TIPS.vocabulary } } }));
+    await routeSuggestions(page, state, { vocabulary: TIPS.vocabulary });
     await page.goto(`/writing?piece=${t.id}`);
-    await improveButton(page, "Vocabulary").click();
     await part(page, "Vocabulary").getByRole("button", { name: "Revise my writing" }).click();
     const blocked = await revisionBox(page).evaluate((el) => {
       const event = new ClipboardEvent("paste", { bubbles: true, cancelable: true, clipboardData: new DataTransfer() });
@@ -135,7 +134,7 @@ test.describe("suggestions while corrections are pending", () => {
     return { ...base, points: scores.reduce((a, b) => a + b), outOf: 20, ...extra, grade: { ...base.grade!, rubric: rubric(...scores) } };
   };
 
-  test("after a miss, parts open at once and the screen says what comes next", async ({ browser }) => {
+  test("after a miss, suggestions fill in at once and the screen says what comes next", async ({ browser }) => {
     const { context, page } = await writingLearner(browser);
     const t = await startPiece(page, "topic");
     const state = await open(page, pending(t, [5, 2, 4, 4], { passed: false, passReasons: ["grammar needs at least 4 / 5"], improve: { required: ["grammar"], suggestions: {} } }));
@@ -145,7 +144,6 @@ test.describe("suggestions while corrections are pending", () => {
     await expect(page.getByText("You'll revise this next")).toHaveCount(1);
     for (const name of ["Grammar", "Vocabulary", "Coherence"]) await expect(improveButton(page, name)).toBeVisible();
     await expect(improveButton(page, "Task")).toHaveCount(0);
-    await improveButton(page, "Vocabulary").click();
     await expect(part(page, "Vocabulary").getByText("Say what the dog eats.")).toBeVisible();
     await expect(page.getByRole("button", { name: "Revise my writing" })).toHaveCount(0);
     await expect(page.getByRole("heading", { name: `Corrections to do: ${MISTAKES.length}` })).toBeVisible();
@@ -156,7 +154,8 @@ test.describe("suggestions while corrections are pending", () => {
   test("after a pass, the screen says revising comes after the fixes", async ({ browser }) => {
     const { context, page } = await writingLearner(browser);
     const t = await startPiece(page, "topic");
-    await open(page, pending(t, [5, 4, 4, 4], { passed: true, passReasons: [], improve: { suggestions: {} } }));
+    const state = await open(page, pending(t, [5, 4, 4, 4], { passed: true, passReasons: [], improve: { suggestions: {} } }));
+    await routeSuggestions(page, state, TIPS);
     await page.goto("/writing");
     await expect(page.getByText("Fix these first, then you can revise to improve any part below 5.")).toBeVisible();
     await expect(page.getByText("You'll revise this next")).toHaveCount(0);

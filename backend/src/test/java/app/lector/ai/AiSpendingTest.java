@@ -349,10 +349,33 @@ class AiSpendingTest {
         assertThat(total.path("tokensIn").asLong()).isEqualTo(1_000_200);
         assertThat(total.path("cost").asDouble()).isCloseTo(definitions.path("cost").asDouble()
                 + tags.path("cost").asDouble(), within(1e-9));
-        assertThat(week.path("prices").path("aiOutputPerMillionTokens").asDouble()).isEqualTo(0.6);
+        assertThat(definitions.path("price").path("output").asDouble()).isEqualTo(0.6);
 
         JsonNode month = api.get(admin, "/api/admin/ai?days=30", 200);
         assertThat(row(month, "DEFINITION").path("calls").asLong()).isEqualTo(3);
+    }
+
+    @Test
+    void eachJobIsPricedAtItsModelsRate() throws Exception {
+        for (AiJob job : AiJob.values()) {
+            jdbc.update("insert into ai_job_usage (day, job, calls, failures, tokens_in, tokens_out) "
+                    + "values (?, ?, 1, 0, 1000000, 1000000)", day, job.name());
+        }
+        JsonNode report = new TestApi(mvc, json).get(admin(), "/api/admin/ai?days=7", 200);
+        double sum = 0;
+        for (AiJob job : AiJob.values()) {
+            double in = switch (job) {
+                case WRITING_GRADE, WRITING_CHECK, WRITING_SUGGEST, NOT_WORDS -> 2;
+                case WORD_MEANING -> 0.4;
+                default -> 0.15;
+            };
+            JsonNode row = row(report, job.name());
+            assertThat(row.path("price").path("input").asDouble()).as(job.name()).isEqualTo(in);
+            assertThat(row.path("price").path("output").asDouble()).as(job.name()).isCloseTo(in * 4, within(1e-9));
+            assertThat(row.path("cost").asDouble()).as(job.name()).isCloseTo(in * 5, within(1e-9));
+            sum += in * 5;
+        }
+        assertThat(report.path("total").path("cost").asDouble()).isCloseTo(sum, within(1e-9));
     }
 
     @Test
