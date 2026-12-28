@@ -5,7 +5,7 @@ import { useHoldPage } from "@/components/page-restart";
 import { Button, FailureNote } from "@/components/ui";
 import { FixBox } from "@/components/writing/fix-box";
 import { ScoreCard, Situation } from "@/components/writing/grade-view";
-import { ImprovePart } from "@/components/writing/improve";
+import { ImprovePart, useAllSuggestions } from "@/components/writing/improve";
 import { MarkedEssay } from "@/components/writing/marked-essay";
 import { useCorrections } from "@/components/writing/use-corrections";
 import { afterCorrections } from "@/lib/writing";
@@ -24,11 +24,13 @@ export function CorrectionStep({ piece: first, onChanged }: { piece: WritingPiec
     return () => clearTimeout(moveOn);
   }, [done, piece, onChanged]);
   const grade = piece.grade!;
+  const all = useAllSuggestions(piece, grade.rubric, c.suggested);
   const [boxHeight, setBoxHeight] = useState(0);
   return (
     <div className="space-y-5">
       <Situation piece={piece} />
-      <ScoreCard grade={grade} test={piece} partAction={(r) => <PartAhead piece={piece} part={r} onChanged={c.suggested} />} />
+      <ScoreCard grade={grade} test={piece} partAction={(r) => <PartAhead piece={piece} part={r} failed={all.failed} onChanged={c.suggested} />} />
+      {all.note}
       <section aria-label="Your corrections" className="space-y-4 rounded-xl border border-line bg-card p-5">
         <div>
           <h2 className="font-display text-lg font-semibold">Corrections to do: {piece.correctionsLeft ?? 0}</h2>
@@ -54,12 +56,12 @@ export function CorrectionStep({ piece: first, onChanged }: { piece: WritingPiec
   );
 }
 
-function PartAhead({ piece, part, onChanged }: { piece: WritingPiece; part: RubricScore; onChanged: (t: WritingPiece) => void }) {
+function PartAhead({ piece, part, failed, onChanged }: { piece: WritingPiece; part: RubricScore; failed: boolean; onChanged: (t: WritingPiece) => void }) {
   if (!piece.improve || part.score >= 5) return null;
   return (
     <>
       {piece.improve.required?.includes(part.criterion) && <p className="mt-2 text-sm font-medium">You&apos;ll revise this next</p>}
-      <ImprovePart piece={piece} part={part.criterion} onChanged={onChanged} />
+      <ImprovePart piece={piece} part={part.criterion} failed={failed} onChanged={onChanged} />
     </>
   );
 }

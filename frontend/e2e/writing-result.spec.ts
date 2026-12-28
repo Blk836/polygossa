@@ -56,7 +56,7 @@ test("after a revision the parts to improve and their suggestions are the revisi
   await page.goto(`/writing?piece=${t.id}`);
   await expect(part(page, "Vocabulary").getByText("Say what the dog eats.")).toBeVisible();
   expect(state.suggestionCalls).toBe(0);
-  await part(page, "Vocabulary").getByRole("button", { name: "Revise my writing" }).click();
+  await page.getByRole("button", { name: "Revise my writing" }).click();
   await revisionBox(page).fill(`${answerFor(t)} normalmente`);
   await handIn(page).click();
 
@@ -70,7 +70,7 @@ test("after a revision the parts to improve and their suggestions are the revisi
 
   await expect(scores(page).nth(2)).toContainText("Name the toy.");
   expect(state.suggestionCalls).toBe(1);
-  await part(page, "Vocabulary").getByRole("button", { name: "Revise my writing" }).click();
+  await page.getByRole("button", { name: "Revise again" }).click();
   await expect(revisionBox(page)).toHaveValue(`${answerFor(t)} normalmente`);
   await context.close();
 });

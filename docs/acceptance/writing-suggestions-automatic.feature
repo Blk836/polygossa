@@ -23,6 +23,10 @@ Feature: Every part's suggestions fill in by themselves once a piece is marked
     When I click "Hide" on vocabulary
     Then its suggestions close, and "Improve" opens them again
 
+  Scenario: One button to revise
+    Given my piece is corrected and every part's suggestions are open
+    Then there is one "Revise my writing" button, beside the score, not one in each part
+
   Scenario: Fixing a mistake doesn't wait for suggestions
     Given the suggestions are still loading
     When I fix a mistake

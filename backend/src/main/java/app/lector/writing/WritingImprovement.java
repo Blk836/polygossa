@@ -65,6 +65,10 @@ public record WritingImprovement(Map<String, List<Suggestion>> suggestions, Stri
         return Objects.equals(about, markedAt()) ? suggestions : Map.of();
     }
 
+    boolean sameTextAs(WritingImprovement other) {
+        return Objects.equals(markedAt(), other.markedAt());
+    }
+
     private Instant markedAt() {
         return remarked() ? revision.at() : null;
     }

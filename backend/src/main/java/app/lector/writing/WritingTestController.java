@@ -4,6 +4,7 @@ import app.lector.token.Language;
 import app.lector.user.AuthUser;
 import app.lector.user.CurrentUser;
 import app.lector.common.ApiException;
+import app.lector.user.User;
 import app.lector.writing.WritingViews.PieceDto;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -32,7 +33,7 @@ public class WritingTestController {
 
     public record FixRequest(@NotNull @Size(max = 50) List<WritingFixService.Attempt> rewrites, boolean quiet) {}
 
-    public record SuggestRequest(@Size(max = 16) String part) {}
+    public record SuggestRequest(@Size(max = 16) String part, boolean all) {}
 
     private final WritingTestService service;
     private final WritingImproveService improve;
@@ -73,7 +74,8 @@ public class WritingTestController {
     @PostMapping("/{id}/suggestions")
     public PieceDto suggestions(@AuthenticationPrincipal AuthUser principal, @PathVariable Long id,
                                 @Valid @RequestBody SuggestRequest req) {
-        return improve.suggest(currentUser.load(principal), id, req.part());
+        User user = currentUser.load(principal);
+        return req.all() ? improve.suggestAll(user, id) : improve.suggest(user, id, req.part());
     }
 
     @PutMapping("/{id}/revision/draft")

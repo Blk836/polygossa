@@ -21,7 +21,7 @@ test.describe("improving a part by choice", () => {
     await improveButton(page, "Vocabulary").click();
     await expect(part(page, "Vocabulary")).toHaveCount(0);
     await improveButton(page, "Vocabulary").click();
-    await part(page, "Vocabulary").getByRole("button", { name: "Revise my writing" }).click();
+    await page.getByRole("button", { name: "Revise my writing" }).click();
     expect(state.suggestionCalls).toBe(1);
     await expect(revisionBox(page)).toHaveValue(answerFor(t));
     await expect(part(page, "Vocabulary")).toBeVisible();
@@ -46,7 +46,7 @@ test.describe("improving a part by choice", () => {
     const state = await open(page, marked(t, [5, 4, 4, 4], { improve: { suggestions: { vocabulary: TIPS.vocabulary } } }));
     await routeSuggestions(page, state, { vocabulary: TIPS.vocabulary });
     await page.goto(`/writing?piece=${t.id}`);
-    await part(page, "Vocabulary").getByRole("button", { name: "Revise my writing" }).click();
+    await page.getByRole("button", { name: "Revise my writing" }).click();
     const blocked = await revisionBox(page).evaluate((el) => {
       const event = new ClipboardEvent("paste", { bubbles: true, cancelable: true, clipboardData: new DataTransfer() });
       el.dispatchEvent(event);
