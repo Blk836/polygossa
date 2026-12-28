@@ -61,6 +61,8 @@ class WritingQuietCheckApiTest extends WritingApiBase {
         assertThat(fix.get("attempts").asInt()).isZero();
         assertThat(fix.has("hint")).isFalse();
         assertThat(fix.get("rewrite").asString()).isEqualTo("la problèmes");
+        assertThat(fix.has("checked")).isFalse();
+        assertThat(fix.get("marks").toString()).isEqualTo("[{\"start\":0,\"end\":2}]");
     }
 
     @Test
