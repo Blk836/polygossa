@@ -166,12 +166,12 @@ export interface AiJobRow {
   failures: number;
   tokensIn: number;
   tokensOut: number;
+  price: { input: number; output: number } | null;
   cost: number;
 }
 
 export interface AdminAi {
   days: number;
-  prices: AdminTranslations["prices"];
   today: { day: string; systemTokens: number; ceiling: number };
   jobs: AiJobRow[];
   total: AiJobRow;
@@ -183,6 +183,8 @@ const AI_JOBS: Record<string, string> = {
   TRANSLATION: "Translations",
   WRITING_FEEDBACK: "Writing feedback",
   WRITING_GRADE: "Writing test grades",
+  WRITING_CHECK: "Writing fix checks",
+  WRITING_SUGGEST: "Writing suggestions",
   WORD_MEANING: "Word meanings",
   CONTENT_REVIEW: "Content review",
   TOPIC_TAGS: "Topic tagging",

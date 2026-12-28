@@ -13,11 +13,11 @@ import org.springframework.transaction.annotation.Transactional;
 public class AdminAi {
 
     public record Row(String job, boolean system, long calls, long failures, long tokensIn, long tokensOut,
-                      double cost) {}
+                      LookupPrices.Price price, double cost) {}
 
     public record Today(LocalDate day, long systemTokens, long ceiling) {}
 
-    public record Report(int days, LookupPrices prices, Today today, List<Row> jobs, Row total) {}
+    public record Report(int days, Today today, List<Row> jobs, Row total) {}
 
     private final AiJobUsageRepository usage;
     private final AiSpending spending;
@@ -33,14 +33,20 @@ public class AdminAi {
     public Report report(int days) {
         LocalDate today = spending.today();
         List<Row> jobs = usage.since(today.minusDays(days - 1L)).stream()
-                .map(s -> new Row(s.getJob(), AiJob.valueOf(s.getJob()).system(), s.getCalls(), s.getFailures(),
-                        s.getTokensIn(), s.getTokensOut(), prices.cost(AiJob.valueOf(s.getJob()), s.getTokensIn(), s.getTokensOut())))
+                .map(this::row)
                 .sorted(Comparator.comparingDouble(Row::cost).reversed().thenComparing(Row::job))
                 .toList();
         Row total = new Row(null, false, jobs.stream().mapToLong(Row::calls).sum(),
                 jobs.stream().mapToLong(Row::failures).sum(), jobs.stream().mapToLong(Row::tokensIn).sum(),
-                jobs.stream().mapToLong(Row::tokensOut).sum(), jobs.stream().mapToDouble(Row::cost).sum());
-        return new Report(days, prices, new Today(today, spending.systemTokensToday(), spending.systemDailyTokens()),
+                jobs.stream().mapToLong(Row::tokensOut).sum(), null, jobs.stream().mapToDouble(Row::cost).sum());
+        return new Report(days, new Today(today, spending.systemTokensToday(), spending.systemDailyTokens()),
                 jobs, total);
+    }
+
+    private Row row(AiJobUsageRepository.Sums s) {
+        AiJob job = AiJob.valueOf(s.getJob());
+        LookupPrices.Price price = prices.price(job);
+        return new Row(s.getJob(), job.system(), s.getCalls(), s.getFailures(), s.getTokensIn(), s.getTokensOut(),
+                price, price.cost(s.getTokensIn(), s.getTokensOut()));
     }
 }
