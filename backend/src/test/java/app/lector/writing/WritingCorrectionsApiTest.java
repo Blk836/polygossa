@@ -80,6 +80,37 @@ class WritingCorrectionsApiTest extends WritingApiBase {
     }
 
     @Test
+    void theMistakeIsLocatedWithoutGivingTheAnswerAway() throws Exception {
+        long id = graded(user, "free", TWO_MISTAKES);
+        JsonNode piece = api.get(user, "/api/writing/tests/" + id, 200);
+        JsonNode fix = piece.get("fixes").get(1);
+        assertThat(fix.get("marks").toString()).isEqualTo("[{\"start\":0,\"end\":2}]");
+        assertThat(fix.has("checked")).isFalse();
+        assertThat(piece.toString()).doesNotContain("le problème");
+        assertThat(fixes(user, id, Map.of(0, "je suis allée"), 200).get("fixes").get(0).has("marks")).isFalse();
+    }
+
+    @Test
+    void checkLocatesWhatIsStillWrongInTheNewText() throws Exception {
+        long id = graded(user, "free", TWO_MISTAKES);
+        AI.replyWhen(CHECK, "{\"results\": [{\"index\": 1, \"ok\": false, \"hint\": \"Accent\"}]}");
+        JsonNode fix = fixes(user, id, Map.of(1, "le  probleme"), 200).get("fixes").get(1);
+        assertThat(fix.get("checked").asString()).isEqualTo("le probleme");
+        assertThat(fix.get("marks").toString()).isEqualTo("[{\"start\":8,\"end\":9,\"accent\":\"è\"}]");
+        JsonNode reworded = fixes(user, id, Map.of(1, "ce que je ne sais pas faire"), 200).get("fixes").get(1);
+        assertThat(reworded.get("marks").toString()).isEqualTo("[]");
+    }
+
+    @Test
+    void aFailedCheckLeavesTheMarksAsTheyWere() throws Exception {
+        long id = graded(user, "free", TWO_MISTAKES);
+        AI.setFailing(true);
+        JsonNode fix = fixes(user, id, Map.of(1, "le probleme"), 200).get("fixes").get(1);
+        assertThat(fix.has("checked")).isFalse();
+        assertThat(fix.get("marks").toString()).isEqualTo("[{\"start\":0,\"end\":2}]");
+    }
+
+    @Test
     void aMisspelledFixTheAiAcceptsIsNotFixed() throws Exception {
         long id = graded(user, "free", TWO_MISTAKES);
         AI.replyWhen(CHECK, "{\"results\": [{\"index\": 1, \"ok\": true}]}");
@@ -106,6 +137,7 @@ class WritingCorrectionsApiTest extends WritingApiBase {
         assertThat(AI.requests()).hasSize(calls);
         assertThat(stillWrong.get("fixes").get(0).get("fixed").asBoolean()).isFalse();
         assertThat(stillWrong.get("fixes").get(0).get("hint").asString()).isEqualTo("“j'y” should be “je”.");
+        assertThat(stillWrong.get("fixes").get(0).get("checked").asString()).isEqualTo("j'y suis allée");
         JsonNode typo = fixes(user, id, Map.of(0, "je suis allé"), 200);
         assertThat(typo.get("fixes").get(0).get("hint").asString()).isEqualTo("“allé” should be “allée”.");
         assertThat(typo.get("correctionsLeft").asInt()).isEqualTo(1);

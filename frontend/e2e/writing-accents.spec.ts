@@ -7,6 +7,21 @@ const accents = (page: Page) => page.getByRole("group", { name: "Accented letter
 const key = (page: Page, letter: string) => accents(page).getByRole("button", { name: letter, exact: true });
 
 test.describe("accent buttons", () => {
+  test("the cursor is after the new letter at once, so fast typing doesn't land at the end", async ({ browser }) => {
+    const { context, page } = await writingLearner(browser);
+    await page.goto("/writing");
+    await startFree(page).click();
+    await writingBox(page).fill("Ma ana");
+    await writingBox(page).evaluate((el: HTMLTextAreaElement) => el.setSelectionRange(2, 2));
+    const letter = await key(page, "ñ").elementHandle();
+    const after = await writingBox(page).evaluate((el: HTMLTextAreaElement, button) => {
+      (button as HTMLButtonElement).click();
+      return { value: el.value, start: el.selectionStart, end: el.selectionEnd };
+    }, letter);
+    expect(after).toEqual({ value: "Mañ ana", start: 3, end: 3 });
+    await context.close();
+  });
+
   test("a button types its letter at the cursor, keeps the cursor there, and the draft is saved", async ({ browser }) => {
     const { context, page } = await writingLearner(browser);
     await page.goto("/writing");

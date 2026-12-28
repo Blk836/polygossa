@@ -1,3 +1,5 @@
+import { flushSync } from "react-dom";
+
 const ACCENTS: Record<string, string[]> = {
   fr: ["é", "è", "ê", "ë", "à", "â", "ç", "î", "ï", "ô", "û", "ù", "ü", "œ", "«", "»"],
   es: ["á", "é", "í", "ó", "ú", "ñ", "ü", "¿", "¡"],
@@ -21,9 +23,7 @@ export function insertAt(value: string, start: number, end: number, letter: stri
 export function typeInto(el: HTMLTextAreaElement | HTMLInputElement, letter: string, setValue: (value: string) => void) {
   const end = el.value.length;
   const next = insertAt(el.value, el.selectionStart ?? end, el.selectionEnd ?? end, letter);
-  setValue(next.value);
-  requestAnimationFrame(() => {
-    el.focus();
-    el.setSelectionRange(next.caret, next.caret);
-  });
+  flushSync(() => setValue(next.value));
+  el.focus();
+  el.setSelectionRange(next.caret, next.caret);
 }

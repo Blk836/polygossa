@@ -23,12 +23,20 @@ export interface WritingGrade {
   tips?: WritingTip[] | null;
 }
 
+export interface FixMark {
+  start: number;
+  end: number;
+  accent?: string;
+}
+
 export interface WritingFix {
   fixed: boolean;
   attempts: number;
   rewrite?: string;
   hint?: string;
   answer?: string;
+  checked?: string;
+  marks?: FixMark[];
 }
 
 export interface WritingSuggestion {

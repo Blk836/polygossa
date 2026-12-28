@@ -43,16 +43,17 @@ public class WritingViews {
     }
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
-    public record FixDto(boolean fixed, int attempts, String rewrite, String hint, String answer) {}
+    public record FixDto(boolean fixed, int attempts, String rewrite, String hint, String answer, String checked,
+                         List<WritingMarks.Mark> marks) {}
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record ImproveDto(List<String> required, Map<String, List<Suggestion>> suggestions, String draft,
                              WritingImprovement.Revision revision, List<String> passReasons) {}
 
-    public record Fix(boolean fixed, int attempts, String rewrite, String hint) {
+    public record Fix(boolean fixed, int attempts, String rewrite, String hint, String checked) {
 
         static Fix none() {
-            return new Fix(false, 0, null, null);
+            return new Fix(false, 0, null, null, null);
         }
 
         boolean revealed() {
@@ -179,9 +180,18 @@ public class WritingViews {
     private static List<FixDto> views(List<Fix> fixes, Grade grade) {
         return IntStream.range(0, fixes.size()).mapToObj(i -> {
             Fix f = fixes.get(i);
-            String answer = f.revealed() ? grade.corrections().get(i).corrected() : null;
-            return new FixDto(f.fixed(), f.attempts(), f.rewrite(), f.hint(), answer);
+            Correction c = grade.corrections().get(i);
+            return new FixDto(f.fixed(), f.attempts(), f.rewrite(), f.hint(), f.revealed() ? c.corrected() : null,
+                    f.checked(), f.fixed() ? null : marks(f, c));
         }).toList();
+    }
+
+    private static List<WritingMarks.Mark> marks(Fix f, Correction c) {
+        if (f.checked() == null) {
+            return WritingMarks.between(c.original(), c.corrected());
+        }
+        return WritingMarks.comparable(f.checked(), c.corrected())
+                ? WritingMarks.between(f.checked(), c.corrected()) : List.of();
     }
 
     private static Grade hidden(Grade grade, List<Fix> fixes) {

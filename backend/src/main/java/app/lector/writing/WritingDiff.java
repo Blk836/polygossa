@@ -50,7 +50,7 @@ public final class WritingDiff {
         return null;
     }
 
-    private static boolean misspelled(String word, String right) {
+    static boolean misspelled(String word, String right) {
         int most = Math.min(word.length(), right.length());
         if (most < SPELLING_LENGTH || Math.abs(word.length() - right.length()) > 1) {
             return false;
@@ -72,7 +72,7 @@ public final class WritingDiff {
                 .filter(w -> !w.isEmpty()).toList();
     }
 
-    private static String bare(String word) {
+    static String bare(String word) {
         return Normalizer.normalize(word, Normalizer.Form.NFD).replaceAll("\\p{M}", "");
     }
 
