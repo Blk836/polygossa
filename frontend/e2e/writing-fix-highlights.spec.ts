@@ -68,6 +68,18 @@ test.describe("highlights in the fix box", () => {
     await context.close();
   });
 
+  test("an accent slip says which letter to use until its word is edited", async ({ browser }) => {
+    const { context, page } = await writingLearner(browser);
+    const { field } = await open(page, "la proximo dia", { fixed: false, attempts: 0,
+      marks: [{ start: 0, end: 2 }, { start: 5, end: 6, accent: "ó" }, { start: 12, end: 13, accent: "í" }] });
+    await expect(fixBox(page).getByText("Accents:")).toHaveText("Accents: o → ó, i → í");
+    await field.fill("la próximo dia");
+    await expect(fixBox(page).getByText("Accents:")).toHaveText("Accents: i → í");
+    await field.fill("la próximo día");
+    await expect(fixBox(page).getByText("Accents:")).toHaveCount(0);
+    await context.close();
+  });
+
   test("pausing adds no highlight; Check highlights what is still wrong", async ({ browser }) => {
     const { context, page } = await writingLearner(browser);
     const { field, shape } = await open(page, ORIGINAL, both(ORIGINAL));

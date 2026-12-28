@@ -29,6 +29,16 @@ class WritingMarksTest {
     }
 
     @Test
+    void onlyAnAccentSaysWhichLetterToUse() {
+        assertThat(WritingMarks.between("la probleme", "le problème")).containsExactly(
+                new WritingMarks.Mark(0, 2, null), new WritingMarks.Mark(8, 9, "è"));
+        assertThat(WritingMarks.between("le francais", "le Français")).containsExactly(
+                new WritingMarks.Mark(3, 4, null), new WritingMarks.Mark(7, 8, "ç"));
+        assertThat(WritingMarks.between("Ecole", "École")).containsExactly(new WritingMarks.Mark(0, 1, "É"));
+        assertThat(WritingMarks.between("nourritires", "nourritures")).containsExactly(new WritingMarks.Mark(7, 8, null));
+    }
+
+    @Test
     void aMissingLetterMarksItsGap() {
         assertThat(marked("des norritures", "des nourritures")).isEqualTo("des no[]rritures");
     }

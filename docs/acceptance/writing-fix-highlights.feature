@@ -63,3 +63,33 @@ Feature: The fix box shows exactly what is wrong
       Given a phone-sized screen and a fix longer than the field
       When I scroll or type in the field
       Then each highlight stays on its own letters, in both themes
+
+  Rule: A missing or wrong accent is told, not guessed
+    "Missing accent on 'o' and 'e'" didn't help the owner, who doesn't know which accent goes where.
+
+    Scenario: The box says which accent goes on which letter
+      Given the mistake "probleme" is wrong only by its accent
+      When I open its box
+      Then the "e" is highlighted and the box says "Accents: e → è"
+      And I still type it myself
+
+    Scenario: An accent line goes once I edit its word
+      When I change "probleme"
+      Then "e → è" is no longer shown
+
+    Scenario: Wrong words still hide their answer
+      Given "la probleme" should be "le problème"
+      Then the box tells me "e → è" but not that "la" should be "le"
+
+    Scenario: Pieces already graded get it too
+      Given a piece graded before this change
+      Then its accent mistakes say which accent goes where, with no AI check
+
+  Rule: The last right fix finishes the corrections
+    This replaces the Finish button (writing-inline-corrections.feature: "When every mistake is green, the button
+    finishes the piece").
+
+    Scenario: The page moves on by itself
+      When my last mistake turns green, by itself or after Check
+      Then I see it green for about a second, with no button to press
+      And then the finished piece shows, or the revision if one is due
