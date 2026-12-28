@@ -32,7 +32,7 @@ async function drift(page: Page, original: string, start: number) {
     const input = el as HTMLInputElement;
     const style = getComputedStyle(input);
     const probe = document.createElement("span");
-    for (const p of ["font", "letterSpacing", "fontKerning", "fontVariantLigatures"] as const) probe.style[p] = style[p];
+    for (const p of ["fontFamily", "fontSize", "fontWeight", "letterSpacing", "fontKerning", "fontVariantLigatures"] as const) probe.style[p] = style[p];
     probe.style.whiteSpace = "pre";
     probe.style.position = "absolute";
     probe.textContent = input.value.slice(0, at);

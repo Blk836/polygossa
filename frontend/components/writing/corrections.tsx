@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useHoldPage } from "@/components/page-restart";
 import { Button, FailureNote } from "@/components/ui";
 import { FixBox } from "@/components/writing/fix-box";
@@ -12,10 +12,17 @@ import { afterCorrections } from "@/lib/writing";
 import type { RubricScore } from "@/lib/types";
 import type { WritingPiece } from "@/lib/writing-types";
 
+const SEE_GREEN_MS = 1000;
+
 export function CorrectionStep({ piece: first, onChanged }: { piece: WritingPiece; onChanged: (t: WritingPiece) => void }) {
   const c = useCorrections(first);
   useHoldPage();
-  const { piece, fixes, shown } = c;
+  const { piece, fixes, shown, done } = c;
+  useEffect(() => {
+    if (!done) return;
+    const moveOn = setTimeout(() => onChanged(piece), SEE_GREEN_MS);
+    return () => clearTimeout(moveOn);
+  }, [done, piece, onChanged]);
   const grade = piece.grade!;
   const [boxHeight, setBoxHeight] = useState(0);
   return (
@@ -38,8 +45,8 @@ export function CorrectionStep({ piece: first, onChanged }: { piece: WritingPiec
               onNext={() => c.next(shown.index)} onClose={c.close} />
           )}
         </div>
-        {c.done
-          ? <Button onClick={() => onChanged(piece)}>Finish</Button>
+        {done
+          ? <p role="status" className="text-sm font-medium text-good">All corrected.</p>
           : <Button onClick={() => void c.check()} disabled={c.busy}>{c.busy ? "Checking…" : "Check"}</Button>}
         <FailureNote error={c.error} />
       </section>

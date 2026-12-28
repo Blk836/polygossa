@@ -96,7 +96,7 @@ class WritingCorrectionsApiTest extends WritingApiBase {
         AI.replyWhen(CHECK, "{\"results\": [{\"index\": 1, \"ok\": false, \"hint\": \"Accent\"}]}");
         JsonNode fix = fixes(user, id, Map.of(1, "le  probleme"), 200).get("fixes").get(1);
         assertThat(fix.get("checked").asString()).isEqualTo("le probleme");
-        assertThat(fix.get("marks").toString()).isEqualTo("[{\"start\":7,\"end\":8,\"accent\":\"è\"}]");
+        assertThat(fix.get("marks").toString()).isEqualTo("[{\"start\":8,\"end\":9,\"accent\":\"è\"}]");
         JsonNode reworded = fixes(user, id, Map.of(1, "ce que je ne sais pas faire"), 200).get("fixes").get(1);
         assertThat(reworded.get("marks").toString()).isEqualTo("[]");
     }

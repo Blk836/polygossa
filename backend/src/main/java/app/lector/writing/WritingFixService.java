@@ -74,12 +74,13 @@ public class WritingFixService {
     private static boolean settle(List<Fix> fixes, Rewrite r, boolean quiet) {
         Fix f = fixes.get(r.index());
         if (same(r.text(), r.mistake().corrected())) {
-            fixes.set(r.index(), new Fix(true, f.attempts(), r.text(), null));
+            fixes.set(r.index(), new Fix(true, f.attempts(), r.text(), null, null));
             return true;
         }
         boolean revealed = f.revealed();
         fixes.set(r.index(), new Fix(false, f.attempts(), r.text(),
-                revealed && !quiet ? WritingDiff.hint(r.text(), r.mistake().corrected()) : f.hint()));
+                revealed && !quiet ? WritingDiff.hint(r.text(), r.mistake().corrected()) : f.hint(),
+                revealed && !quiet ? r.text() : f.checked()));
         return revealed;
     }
 
@@ -90,8 +91,8 @@ public class WritingFixService {
             for (Rewrite r : rewrites) {
                 Fix f = fixes.get(r.index());
                 Verdict v = spelled(verdicts.get(r.index()), r);
-                fixes.set(r.index(), v.ok() ? new Fix(true, f.attempts(), r.text(), null)
-                        : quiet ? f : new Fix(false, f.attempts() + 1, r.text(), v.hint()));
+                fixes.set(r.index(), v.ok() ? new Fix(true, f.attempts(), r.text(), null, null)
+                        : quiet ? f : new Fix(false, f.attempts() + 1, r.text(), v.hint(), r.text()));
             }
             return null;
         } catch (ApiException e) {
