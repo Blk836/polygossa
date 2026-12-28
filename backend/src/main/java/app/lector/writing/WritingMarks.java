@@ -48,8 +48,7 @@ public final class WritingMarks {
                 case NEAR -> marks.addAll(letters(s.typed(), s.answer().text()));
                 case WRONG, EXTRA -> marks.add(new Mark(s.typed().start(), s.typed().end(), null));
                 case MISSING -> {
-                    boolean first = i == 0 || steps.get(i - 1).step() != Step.MISSING;
-                    if (first && !besideWrong(steps, i)) {
+                    if (opensGap(steps, i)) {
                         marks.add(new Mark(at, at, null));
                     }
                 }
@@ -67,6 +66,11 @@ public final class WritingMarks {
         return longest <= 2 || shared * 3 >= longest;
     }
 
+    private static boolean opensGap(List<Aligned> steps, int missing) {
+        boolean first = missing == 0 || steps.get(missing - 1).step() != Step.MISSING;
+        return first && !besideWrong(steps, missing);
+    }
+
     private static boolean besideWrong(List<Aligned> steps, int missing) {
         int after = missing;
         while (after < steps.size() && steps.get(after).step() == Step.MISSING) {
@@ -76,7 +80,7 @@ public final class WritingMarks {
                 || after < steps.size() && steps.get(after).step() == Step.WRONG;
     }
 
-    private static List<Aligned> align(List<Token> t, List<Token> a) {
+    private static int[][] costs(List<Token> t, List<Token> a) {
         int[][] cost = new int[t.size() + 1][a.size() + 1];
         for (int i = t.size(); i >= 0; i--) {
             for (int j = a.size(); j >= 0; j--) {
@@ -88,6 +92,11 @@ public final class WritingMarks {
                 }
             }
         }
+        return cost;
+    }
+
+    private static List<Aligned> align(List<Token> t, List<Token> a) {
+        int[][] cost = costs(t, a);
         List<Aligned> steps = new ArrayList<>();
         int i = 0;
         int j = 0;
