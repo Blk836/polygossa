@@ -78,6 +78,24 @@ Feature: A writing level worth trusting, from models that keep working
       Given the comparison so far cost $1
       Then nothing more is asked for, and the report says it stopped early
 
+  Rule: New level wording is adopted only if it does better on rated texts nobody tuned it on
+
+    Scenario: Old and new wording side by side
+      Given French learner texts rated by trained raters, kept on this PC, and new wording in a file beside them
+      When I run the wording comparison with my key
+      Then up to 40 texts of 40 words or more are marked once with the app's wording and once with the new one
+      And the levels take turns, so stopping early still covers them all
+      And the report shows for each wording how often it gave the exact level, how often within one, whether it tends
+        high or low, and every text it got wrong with the reason given
+
+    Scenario: It stops before the limit
+      Given the next group of markings could take the cost past $1
+      Then it isn't sent, and the report says it stopped early
+
+    Scenario: Something is missing
+      Given there is no key, no rated texts or no new wording
+      Then it says what is missing, and sends nothing
+
   Rule: Nothing depends on a model that is being switched off
 
     Scenario: The defaults
