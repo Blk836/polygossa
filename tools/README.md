@@ -139,3 +139,13 @@ $env:OPENAI_API_KEY = Read-Host "OpenAI key"
 ```
 
 Choose a model with `OPENAI_WRITING_MODEL`.
+
+## wordingTrial: does new level wording do better
+
+Marks up to 40 rated texts with the app's level wording and with the wording in `candidate.txt`, and writes
+`backend/build/wording-trial/report.md`. It stops before $1. Run it like `markingTrial`, as `:backend:wordingTrial`.
+
+`data/swiko` (git-ignored; `RATED_TEXTS_DIR` names another folder) holds `candidate.txt` and `heldout.json`, a list of
+`{"id", "level", "text"}`. The texts are French learners' from SWIKO (https://ifm-swiko.unifr.ch/, © 2017 Institute of
+Multilingualism, Fribourg, CC BY 4.0). Write wording only from `read.json`, the other students' texts, or the result
+means nothing.
