@@ -52,4 +52,17 @@ class WritingPromptsTest {
         assertThat(WritingPrompts.consistent(null)).isEmpty();
         assertThat(WritingPrompts.history(null)).isEmpty();
     }
+
+    @Test
+    void theLevelIsDescribedAndJudgedLastFromTheTextAlone() {
+        for (WritingGrader.Submission s : java.util.List.of(topic(null),
+                new WritingGrader.Submission(Language.FR, null, null, 3, "words", 60, "x", null, null, null))) {
+            String prompt = WritingPrompts.grade(s, WritingGrader.CRITERIA);
+            assertThat(prompt).contains("A1:", "A2:", "B1:", "B2:", "C1:", "C2:")
+                    .contains("not from the topic's level or the scores")
+                    .contains("both range and accuracy");
+            assertThat(prompt.indexOf("\"level\"")).isGreaterThan(prompt.indexOf("\"levelReason\": "));
+            assertThat(prompt.indexOf("\"levelReason\": ")).isGreaterThan(prompt.indexOf("\"summary\": "));
+        }
+    }
 }

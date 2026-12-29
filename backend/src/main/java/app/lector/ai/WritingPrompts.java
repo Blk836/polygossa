@@ -33,12 +33,28 @@ final class WritingPrompts {
                 + "its own subject in that sentence. Correct but "
                 + "unnatural phrasing goes in \"tips\" (at most " + WritingGrader.MAX_TIPS + "), never in corrections. "
                 + "Comments and explanations in English, one short sentence each. Reply with JSON: "
-                + "{\"level\": CEFR level the writing shows, \"rubric\": {" + rubric + "}, "
+                + "{\"rubric\": {" + rubric + "}, "
                 + "\"corrections\": [{\"original\": string, \"corrected\": string, \"explanation\": string}], "
                 + "\"tips\": [{\"original\": string, \"better\": string, \"explanation\": string}], "
                 + "\"correctedText\": the whole text with every correction applied, \"summary\": string "
-                + "(2-3 sentences: main strength, main thing to work on)}.";
+                + "(2-3 sentences: main strength, main thing to work on), \"levelReason\": string (one short English "
+                + "sentence naming what in the text shows its level), \"level\": CEFR level}. " + LEVELS;
     }
+
+    private static final String LEVELS = "Decide \"level\" last, from the language in the text alone, not from the "
+            + "topic's level or the scores above. What writing at each level shows: "
+            + "A1: isolated phrases and very short sentences, joined at most by \"and\" or \"but\"; memorised "
+            + "forms; basic errors everywhere. "
+            + "A2: short simple sentences linked by \"and\", \"but\", \"because\"; everyday vocabulary; attempts at "
+            + "past or future; systematic basic errors, but the meaning is usually clear. "
+            + "B1: a connected text that tells events or gives reasons and opinions; past, present and future used "
+            + "with reasonable control; enough vocabulary for familiar subjects; errors, but the meaning is clear. "
+            + "B2: a clear, detailed text that develops an argument; varied linking and complex sentences; good "
+            + "control, with slips that don't cause misunderstanding. "
+            + "C1: a well-structured text on a complex subject; wide, precise vocabulary; flexible style; errors rare. "
+            + "C2: fluent, exact and nuanced throughout, with full control of register. "
+            + "Give the highest level the text shows consistently in both range and accuracy: neither its best "
+            + "sentence nor its worst mistake decides. ";
 
     private static final java.util.Map<String, String> GUIDES = java.util.Map.of(
             "A1", "At A1, 5 means short simple sentences with basic forms (present tense, agreement, articles) almost "

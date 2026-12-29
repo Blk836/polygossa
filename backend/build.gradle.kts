@@ -81,11 +81,12 @@ tasks.register<org.springframework.boot.gradle.tasks.bundling.BootJar>("e2eJar")
 }
 
 tasks.register<JavaExec>("markingTrial") {
-    description = "Marks the latest writing with each candidate AI model and reports how they compare"
+    description = "Marks texts of known level with each candidate AI model and reports how close they come"
     mainClass = "app.lector.writing.MarkingTrial"
     classpath = sourceSets.test.get().runtimeClasspath
     val report = layout.buildDirectory.file("marking-trial/report.md")
-    argumentProviders.add(CommandLineArgumentProvider { listOf(report.get().asFile.path) })
+    val texts = rootProject.file("data/known-levels").path
+    argumentProviders.add(CommandLineArgumentProvider { listOf(report.get().asFile.path, texts) })
     jvmArgs("-Dstdout.encoding=UTF-8")
 }
 

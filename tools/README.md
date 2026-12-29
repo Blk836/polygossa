@@ -123,9 +123,14 @@ Tests: `node --test "tools/**/*.test.mjs"`. Mutation testing uses the frontend's
 
 ## markingTrial: which AI model marks writing best
 
-Marks the latest two pieces and the latest revision of whoever wrote most in the dev database, twice with each model
-listed in `MarkingTrial`, using the app's own prompts. It only reads the database, stops at 50 cents, and writes
-`backend/build/marking-trial/report.md`. In PowerShell, with the dev database running:
+Marks texts whose level examiners have already judged with each model listed in `MarkingTrial`, using the app's own
+prompts: twice as free writing and once as an answer to an A1 topic. It also has each model sort a fixed list of real
+and garbled words. It never reads the app's data, stops at $1, and writes `backend/build/marking-trial/report.md`.
+
+The texts are `.txt` files in `data/known-levels`, which git ignores because they belong to their publishers. Each
+file's name starts with its level, such as `B1 internet.txt`; `KNOWN_LEVELS_DIR` names another folder. The first ones
+came from the CIEP's published DELF and DALF samples
+(https://www.eaquals.org/wp-content/uploads/French-samples-CIEP.pdf). In PowerShell:
 
 ```powershell
 $env:JAVA_HOME = "$HOME\.jdks\openjdk-26.0.1"
