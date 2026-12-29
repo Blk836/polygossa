@@ -379,6 +379,27 @@ class AiSpendingTest {
     }
 
     @Test
+    void oneDayCountsTodayOnlyAndStartsAfreshAtMidnightUtc() throws Exception {
+        TestApi api = new TestApi(mvc, json);
+        String admin = admin();
+        AI.usage(100, 20);
+
+        CLOCK.set(day.minusDays(1).atTime(23, 59, 59).toInstant(ZoneOffset.UTC));
+        ai.completeJson(AiJob.DEFINITION, "system", "Word: chat");
+        CLOCK.set(day.atStartOfDay().toInstant(ZoneOffset.UTC));
+        JsonNode atMidnight = api.get(admin, "/api/admin/ai?days=1", 200);
+        assertThat(atMidnight.path("jobs")).isEmpty();
+        assertThat(atMidnight.path("total").path("cost").asDouble()).isZero();
+
+        ai.completeJson(AiJob.EXAMPLE, "system", "Word: chat");
+        JsonNode today = api.get(admin, "/api/admin/ai?days=1", 200);
+        assertThat(today.path("jobs")).hasSize(1);
+        assertThat(row(today, "EXAMPLE").path("calls").asLong()).isEqualTo(1);
+        assertThat(today.path("total").path("tokensIn").asLong()).isEqualTo(100);
+        assertThat(today.path("total").path("cost").asDouble()).isCloseTo((100 * 0.15 + 20 * 0.6) / 1e6, within(1e-9));
+    }
+
+    @Test
     void anEmptyPeriodHasNoRowsAndZeroTotals() throws Exception {
         JsonNode report = new TestApi(mvc, json).get(admin(), "/api/admin/ai?days=7", 200);
         assertThat(report.path("jobs")).isEmpty();

@@ -83,3 +83,37 @@ test("with no AI calls the tab says so, straight from the backend", async ({ pag
   await expect(page.getByRole("region", { name: "AI calls per job" })).toHaveCount(0);
   await expect(page.getByTestId("ai-ceiling")).toContainText("0 of 2,000,000 tokens today (UTC)");
 });
+
+test("Today shows today's calls and cost alone, and 30 days stays the default", async ({ page }) => {
+  await page.route("**/api/admin/ai?*", async (route) => {
+    const days = Number(new URL(route.request().url()).searchParams.get("days"));
+    await route.fulfill({ json: report(days, days === 1 ? [TAGGING] : [DEFINITIONS, TAGGING], 120_000) });
+  });
+  await page.goto("/admin?tab=ai");
+  const period = page.getByRole("radiogroup", { name: "Period" });
+  await expect(period.getByRole("radio")).toHaveText(["Today", "7 days", "30 days", "90 days"]);
+  await expect(period.getByRole("radio", { name: "30 days" })).toBeChecked();
+  const table = page.getByRole("region", { name: "AI calls per job" });
+  const total = table.getByRole("row").filter({ hasText: "Total" });
+  await expect(total).toContainText("$0.34");
+
+  await period.getByRole("radio", { name: "Today" }).click();
+  await expect(period.getByRole("radio", { name: "Today" })).toBeChecked();
+  await expect(total).toContainText("$0.03");
+  await expect(table.getByRole("row").filter({ hasText: "Word definitions" })).toHaveCount(0);
+});
+
+test("with nothing spent today, Today says there are no calls", async ({ page }) => {
+  await page.route("**/api/admin/ai?*", async (route) => {
+    const days = Number(new URL(route.request().url()).searchParams.get("days"));
+    await route.fulfill({ json: report(days, days === 1 ? [] : [DEFINITIONS], 0) });
+  });
+  await page.goto("/admin?tab=ai");
+  await page.getByRole("radiogroup", { name: "Period" }).getByRole("radio", { name: "Today" }).click();
+  await expect(page.getByText("No AI calls in this period.")).toBeVisible();
+});
+
+test("the Translations tab has no Today", async ({ page }) => {
+  await page.goto("/admin?tab=translations");
+  await expect(page.getByRole("radiogroup", { name: "Period" }).getByRole("radio")).toHaveText(["7 days", "30 days", "90 days"]);
+});

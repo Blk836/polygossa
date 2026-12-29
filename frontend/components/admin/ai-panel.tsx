@@ -67,7 +67,7 @@ export function AiPanel() {
 
   return (
     <div className="space-y-4">
-      <Period days={days} onDays={setDays} />
+      <Period days={days} onDays={setDays} today />
       <ErrorNote message={error} />
       {report ? <Report report={report} /> : !error && <Spinner />}
       <NotWordsPanel />

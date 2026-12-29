@@ -10,10 +10,10 @@ const PERIODS = [7, 30, 90] as const;
 
 const count = (n: number) => n.toLocaleString("en-US");
 
-export function Period({ days, onDays }: { days: number; onDays: (d: number) => void }) {
+export function Period({ days, onDays, today = false }: { days: number; onDays: (d: number) => void; today?: boolean }) {
   return (
     <div role="radiogroup" aria-label="Period" className="inline-flex rounded-lg border border-line bg-paper p-1 text-sm">
-      {PERIODS.map((d) => (
+      {(today ? [1, ...PERIODS] : PERIODS).map((d) => (
         <button
           key={d}
           type="button"
@@ -22,7 +22,7 @@ export function Period({ days, onDays }: { days: number; onDays: (d: number) => 
           onClick={() => onDays(d)}
           className={`rounded-md px-4 py-1.5 transition ${days === d ? "bg-card font-medium text-ink shadow-sm ring-1 ring-line" : "text-muted hover:text-ink"}`}
         >
-          {d} days
+          {d === 1 ? "Today" : `${d} days`}
         </button>
       ))}
     </div>
