@@ -56,8 +56,11 @@ Feature: A writing level worth trusting, from models that keep working
       Then each model sorts one fixed list of real and garbled French words
       And the report shows how many it got wrong each way
 
+    Scenario: My own pieces are left alone
+      Then the comparison never reads or marks a piece written in the app
+
     Scenario: No sample texts
-      Then the comparison runs on my own pieces only, and says known levels weren't checked
+      Then it says where to put them, and asks nothing
 
     Scenario: It never spends more than the limit
       Given the comparison so far cost $1
