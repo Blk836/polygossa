@@ -50,8 +50,8 @@ class WordingTrialTest {
                 new Rated("three", "B1", TEXT)), 1);
         assertThat(stub.requests()).hasSize(6);
         assertThat(stub.requests()).filteredOn(r -> r.contains(NEW_WORDING)).hasSize(3)
-                .allSatisfy(r -> assertThat(r).contains("wrote freely").doesNotContain("What writing at each level shows"));
-        assertThat(stub.requests()).filteredOn(r -> r.contains("What writing at each level shows")).hasSize(3);
+                .allSatisfy(r -> assertThat(r).contains("wrote freely").doesNotContain("What separates the levels"));
+        assertThat(stub.requests()).filteredOn(r -> r.contains("What separates the levels")).hasSize(3);
         assertThat(report).contains("| The app's | 1 of 3 | 3 of 3 | -0.7 |").contains("| The new one | 2 of 3 | 3 of 3 | +0.3 |")
                 .contains("two: rated B1, the app's wording said A2: Reads like A2")
                 .contains("one: rated A2, the new wording said B1: Reads like B1").doesNotContain("Stopped early");
