@@ -81,6 +81,14 @@ class WritingGraderTest {
     }
 
     @Test
+    void theLevelComesWithItsReasonOnlyWhenItIsUsable() {
+        Grade g = WritingGrader.parse(json("{\"levelReason\": \" Linked past tenses. \", \"level\": \"B1\"}"), "o");
+        assertThat(g.levelReason()).isEqualTo("Linked past tenses.");
+        assertThat(WritingGrader.parse(json("{\"levelReason\": \"x\", \"level\": \"Z9\"}"), "o").levelReason()).isNull();
+        assertThat(WritingGrader.parse(json("{\"level\": \"B1\"}"), "o").levelReason()).isNull();
+    }
+
+    @Test
     void levelsAreNormalisedToTheSixCefrBands() {
         assertThat(WritingGrader.parse(json("{\"level\": \" b2 \"}"), "o").level()).isEqualTo("B2");
         assertThat(WritingGrader.parse(json("{\"level\": \"C2\"}"), "o").level()).isEqualTo("C2");

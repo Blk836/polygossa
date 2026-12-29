@@ -272,6 +272,21 @@ class WritingPracticeApiTest extends WritingApiBase {
     }
 
     @Test
+    void aLevelIsGivenWithItsReasonUnlessThePieceIsTooShortToJudge() throws Exception {
+        AI.reply("""
+                {"rubric": {"grammar": {"score": 4}, "vocabulary": {"score": 4}, "coherence": {"score": 4}},
+                 "levelReason": "Reasons linked with simple past tenses.", "level": "A2"}
+                """);
+        JsonNode shortPiece = submit(user, start(user, "fr", "free", 201).get("id").asLong(), words(39), 200).get("grade");
+        assertThat(shortPiece.path("level").asString(null)).isNull();
+        assertThat(shortPiece.get("levelReason").asString()).isEqualTo("Too short to judge a level");
+        assertThat(shortPiece.get("rubric")).hasSize(3);
+        JsonNode longer = submit(user, start(user, "fr", "free", 201).get("id").asLong(), words(40), 200).get("grade");
+        assertThat(longer.get("level").asString()).isEqualTo("A2");
+        assertThat(longer.get("levelReason").asString()).isEqualTo("Reasons linked with simple past tenses.");
+    }
+
+    @Test
     void aSlowOrUnreadableAiAnswerKeepsTheWritingUngraded() throws Exception {
         AI.delay(Duration.ofSeconds(4));
         JsonNode slow = submit(user, start(user, "fr", "free", 201).get("id").asLong(), words(30), 200);

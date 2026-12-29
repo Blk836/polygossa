@@ -52,6 +52,10 @@ Feature: A writing level worth trusting, from models that keep working
       And the report shows for each model how often it gave the exact level, how often within one level, whether it
         tends high or low, and how often its two markings agree
 
+    Scenario: The comparison checks that a topic's level no longer sways the answer
+      Then each model also marks every text once as an answer to an A1 topic
+      And the report shows how often the level stayed the same
+
     Scenario: Spotting words that aren't real is compared too
       Then each model sorts one fixed list of real and garbled French words
       And the report shows how many it got wrong each way

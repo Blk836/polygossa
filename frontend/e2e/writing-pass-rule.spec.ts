@@ -48,11 +48,26 @@ test.describe("writing pass rule", () => {
     await context.close();
   });
 
+  test("the result gives the level roughly, with its reason, or says the piece is too short", async ({ browser }) => {
+    const { context, page } = await writingLearner(browser);
+    const grade = (piece: WritingPiece, level: "A2" | null, levelReason: string) => ({ grade: { ...finished(piece, "x").grade!, level, levelReason } });
+    await submitWith(page, "free", (t) => grade(t, "A2", "Simple linked sentences in the past."));
+    const result = page.getByRole("region", { name: "Result" });
+    await expect(result).toContainText("Reads at roughly A2");
+    await expect(result).toContainText("Simple linked sentences in the past.");
+    await page.unroute("**/api/writing/tests/*/submit");
+    await page.request.post(`/api/writing/tests/${(await startPiece(page, "free")).id}/submit`, { data: { content: "Hola a todos mis amigos." } });
+    await submitWith(page, "free", (t) => grade(t, null, "Too short to judge a level"));
+    await expect(result).toContainText("Too short to judge a level");
+    await expect(result).not.toContainText("Reads at");
+    await context.close();
+  });
+
   test("the start page states the rule", async ({ browser }) => {
     const { context, page } = await writingLearner(browser);
     await page.goto("/writing");
     await expect(page.getByText(
-      "Score 16/20, with at least 4 in every part and writing at the topic's level, twice in every skill to move up. A piece that misses can still pass with a revision.",
+      "Score 16/20, with at least 4 in every part, twice in every skill to move up. A piece that misses can still pass with a revision.",
     )).toBeVisible();
     await context.close();
   });
