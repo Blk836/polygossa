@@ -44,7 +44,7 @@ test.describe("the way back", () => {
     await expect(unfinished).toContainText("Corrections to do");
     await expect(step).toHaveCount(0);
     await expect(startTopic(page).first()).toBeDisabled();
-    await expect(startFree(page)).toBeDisabled();
+    await expect(startFree(page)).toBeEnabled();
     await unfinished.getByRole("button", { name: "Continue" }).click();
     await expect(step).toBeVisible();
     await page.reload();

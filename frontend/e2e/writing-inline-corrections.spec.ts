@@ -21,7 +21,7 @@ function pending(piece: WritingPiece, fixes: WritingFix[], corrections: WritingC
 }
 
 async function open(page: Page, fixes: WritingFix[] = none(), corrections?: WritingCorrection[], content?: string) {
-  const piece = await startPiece(page, "free");
+  const piece = await startPiece(page, "topic");
   await page.route("**/api/writing/tests?language=es", (route) => route.fulfill({ json: [pending(piece, fixes, corrections, content)] }));
   await page.goto("/writing");
   await expect(page.getByText(`Corrections to do: ${fixes.filter((f) => !f.fixed).length}`)).toBeVisible();

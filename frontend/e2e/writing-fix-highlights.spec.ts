@@ -12,7 +12,7 @@ const both = (text: string): WritingFix => ({
 });
 
 async function open(page: Page, original: string, fix: WritingFix, theme?: "light" | "dark") {
-  const piece = await startPiece(page, "free");
+  const piece = await startPiece(page, "topic");
   const shape = (f: WritingFix): WritingPiece => {
     const base = correcting(piece, `Ayer vi ${original} y otra frase.`, [f, { fixed: true, attempts: 0 }]);
     return { ...base, fixes: [f], correctionsLeft: 1, grade: { ...base.grade!, corrections: [{ original, corrected: null, explanation: "Look again." }] } };

@@ -103,7 +103,7 @@ test.describe("listening to corrected writing", () => {
 
   test("a piece still being corrected has no player", async ({ browser }) => {
     const { context, page } = await writingLearner(browser);
-    const piece = await startPiece(page, "free");
+    const piece = await startPiece(page, "topic");
     let asked = false;
     await page.route("**/api/writing/tests?language=es", (route) => route.fulfill({ json: [correcting(piece, "Tengo la perro.")] }));
     await page.route(`**/api/writing/tests/${piece.id}/audio`, (route) => {

@@ -29,7 +29,7 @@ async function contrast(locator: Locator): Promise<number> {
 test.describe("writing polish", () => {
   test("after the answer is shown, a wrong copy says which word differs", async ({ browser }) => {
     const { context, page } = await writingLearner(browser);
-    const piece = await startPiece(page, "free");
+    const piece = await startPiece(page, "topic");
     await page.route("**/api/writing/tests?language=es", (route) => route.fulfill({ json: [correcting(piece, "Tengo la perro y yo soy ido.", [
       { fixed: true, attempts: 0, rewrite: "el perro" },
       { fixed: false, attempts: 3, rewrite: "yo he io", hint: "“io” should be “ido”.", answer: "yo he ido" },
