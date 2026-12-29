@@ -90,6 +90,16 @@ tasks.register<JavaExec>("markingTrial") {
     jvmArgs("-Dstdout.encoding=UTF-8")
 }
 
+tasks.register<JavaExec>("wordingTrial") {
+    description = "Marks rated texts with the app's level wording and with new wording, and reports which comes closer"
+    mainClass = "app.lector.writing.WordingTrial"
+    classpath = sourceSets.test.get().runtimeClasspath
+    val report = layout.buildDirectory.file("wording-trial/report.md")
+    val texts = rootProject.file("data/swiko").path
+    argumentProviders.add(CommandLineArgumentProvider { listOf(report.get().asFile.path, texts) })
+    jvmArgs("-Dstdout.encoding=UTF-8")
+}
+
 checkstyle {
     toolVersion = "14.3.0"
     configFile = rootProject.file("config/checkstyle/checkstyle.xml")

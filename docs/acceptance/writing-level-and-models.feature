@@ -16,7 +16,12 @@ Feature: A writing level worth trusting, from models that keep working
 
     Scenario: Small mistakes don't hold the level down
       Given the first comparison rated B1 to C1 texts about a level low, blaming "frequent basic errors"
-      Then the request says mistakes that leave the meaning clear are expected up to B2 and never lower the level alone
+      Then the request says mistakes that leave the meaning clear never lower the level alone
+
+    Scenario: A2 and B1 are told apart by how sentences connect
+      Given raters gave B1 to short texts with many mistakes when their sentences built on each other
+      Then the request says A2 is simple statements side by side, and B1 is sentences that justify, compare or set a
+        condition, with a short example of each level from A1 to B2
 
     Scenario: The level comes with its reason
       When a piece is marked
@@ -77,6 +82,29 @@ Feature: A writing level worth trusting, from models that keep working
     Scenario: It never spends more than the limit
       Given the comparison so far cost $1
       Then nothing more is asked for, and the report says it stopped early
+
+  Rule: New level wording is adopted only if it does better on rated texts nobody tuned it on
+
+    Scenario: Old and new wording side by side
+      Given French learner texts rated by trained raters, kept on this PC, and new wording in a file beside them
+      When I run the wording comparison with my key
+      Then up to 40 texts of 40 words or more are marked once with the app's wording and once with the new one
+      And the levels take turns, so stopping early still covers them all
+      And the report shows for each wording how often it gave the exact level, how often within one, whether it tends
+        high or low, and every text it got wrong with the reason given
+
+    Scenario: The owner may still choose
+      Given the first new wording got 22 of 40 texts exactly right against 19, one short of the 4 more asked for
+      And it got 6 of 12 B1 texts right against 1, but 7 of 13 A1 texts against 10
+      Then the owner chose it, since the learners here are around A2 to B1
+
+    Scenario: It stops before the limit
+      Given the next group of markings could take the cost past $1
+      Then it isn't sent, and the report says it stopped early
+
+    Scenario: Something is missing
+      Given there is no key, no rated texts or no new wording
+      Then it says what is missing, and sends nothing
 
   Rule: Nothing depends on a model that is being switched off
 

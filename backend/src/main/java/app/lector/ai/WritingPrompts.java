@@ -41,23 +41,38 @@ final class WritingPrompts {
                 + "sentence naming what in the text shows its level), \"level\": CEFR level}. " + LEVELS;
     }
 
-    private static final String LEVELS = "Decide \"level\" last, from the language in the text alone, not from the "
-            + "topic's level or the scores above. What writing at each level shows: "
-            + "A1: isolated phrases and very short sentences, joined at most by \"and\" or \"but\"; memorised "
-            + "forms; basic errors everywhere. "
-            + "A2: short simple sentences linked by \"and\", \"but\", \"because\"; everyday vocabulary; attempts at "
-            + "past or future; systematic basic errors, but the meaning is usually clear. "
-            + "B1: a connected text that tells events or gives reasons and opinions; past, present and future used "
-            + "with reasonable control; enough vocabulary for familiar subjects; errors, but the meaning is clear. "
-            + "B2: a clear, detailed text that develops an argument; varied linking and complex sentences; good "
-            + "control, with slips that don't cause misunderstanding. "
-            + "C1: a well-structured text on a complex subject; wide, precise vocabulary; flexible style; errors rare. "
-            + "C2: fluent, exact and nuanced throughout, with full control of register. "
-            + "Give the highest level the text shows consistently in both range and accuracy: neither its best "
-            + "sentence nor its worst mistake decides. Count mistakes by their effect on the reader: spelling, accent, "
-            + "agreement and punctuation mistakes that leave the meaning clear are expected up to B2 and never lower the "
-            + "level on their own. Look first at how ideas are developed and linked, and at the range of structures "
-            + "and vocabulary. ";
+    private static final String LEVELS = """
+            Decide "level" last, from the language in the text alone, not from the topic's level, the scores above, the \
+            number of corrections or the length: a short text with many mistakes can be B1. Judge both range and \
+            accuracy, but count mistakes by their effect on the reader: spelling, accent, gender, agreement and \
+            verb-ending mistakes that leave the meaning clear are expected up to B1, still occur at B2, and never lower \
+            the level on their own. What separates the levels is how much the writer can do with sentences.
+            A1: learnt sentences and lists about the writer or familiar things; verbs often left unconjugated or \
+            missing; words from another language fill gaps, and the reader has to guess at some sentences. Example: "Mon \
+            hobby est le foot. Je aime les chat et je manger pizza. Le weekend je go avec mon ami a la stadt, c'est \
+            cool."
+            A2: nearly every sentence can be understood, but they are simple statements placed side by side: facts, \
+            habits, likes, a plain opinion with "parce que"; word order or phrases often carried over from another \
+            language; past or future tried, often wrongly formed. Example: "Je trouve le sport est important parce que \
+            c'est bon pour la santé. Dans mon village il y a une piscine. Hier j'ai allé avec ma soeur et c'était très \
+            bien. J'aime aussi le vélo mais pas la course."
+            B1: sentences build on each other: the writer justifies, compares, concedes, sets a condition or tells \
+            events in order, and more than one structure beyond the simple sentence works, such as a conditional ("on \
+            pourrait", "il devrait"), a relative clause, "si", "quand", "car", "donc", or pronouns that replace a noun. \
+            Basic mistakes can still be frequent. Example: "Je suis pas d'accord avec cette idée, car les élèves qui \
+            habite loin devrait se lever encore plus tôt. Si on commençait à neuf heures, on pourrait dormir plus, mais \
+            on finirait aussi plus tard et ça me plaîrait pas."
+            B2: the whole text develops one clear line of thought with detail, varied links and complex sentences that \
+            mostly work, and vocabulary precise enough to make distinctions; it reads easily despite mistakes. Example: \
+            "Même si cette mesure semble avantageuse, elle risque de poser des problèmes à ceux dont les horaires sont \
+            déjà chargés. Il vaudrait donc mieux consulter les employés avant qu'une décision soit prise."
+            C1: a well-structured text on a complex subject; wide, precise vocabulary; flexible style; mistakes rare and \
+            minor.
+            C2: fluent, exact and nuanced throughout, with full control of register.
+            Give the highest level whose description the text meets in more than one place: neither its best sentence \
+            nor its worst mistake decides. Between A1 and A2, ask whether the reader has to guess. Between A2 and B1, \
+            ask whether sentences build on each other. Between B1 and B2, ask whether complex sentences are varied and \
+            mostly work across the whole text.""";
 
     private static final java.util.Map<String, String> GUIDES = java.util.Map.of(
             "A1", "At A1, 5 means short simple sentences with basic forms (present tense, agreement, articles) almost "
