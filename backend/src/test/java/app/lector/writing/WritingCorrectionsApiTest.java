@@ -21,6 +21,12 @@ import tools.jackson.databind.JsonNode;
 @Import(WritingApiBase.Clocks.class)
 class WritingCorrectionsApiTest extends WritingApiBase {
 
+    private static final String CORRECTABLE_PASS = """
+            {"level": "A1", "rubric": {"task": {"score": 5}, "grammar": {"score": 4}, "vocabulary": {"score": 4},
+             "coherence": {"score": 4}}, "corrections": [{"original": "je suis allé", "corrected": "je suis allée",
+             "explanation": "Agreement"}], "correctedText": "Texte corrigé.", "summary": "s"}
+            """;
+
     private static final String CHECK = "Rewrites to check";
 
     @Test
@@ -177,14 +183,36 @@ class WritingCorrectionsApiTest extends WritingApiBase {
     }
 
     @Test
-    void pendingCorrectionsBlockStartingAnotherPieceInThatLanguage() throws Exception {
-        long id = graded(user, "free", GRADE);
-        JsonNode refused = start(user, "fr", "free", 409);
+    void aTopicsPendingCorrectionsBlockTheNextTopicInThatLanguageButNotFreeWriting() throws Exception {
+        long id = graded(user, "topic", CORRECTABLE_PASS);
+        JsonNode refused = start(user, "fr", "topic", 409);
         assertThat(refused.get("message").asString()).contains("correct");
-        start(user, "fr", "topic", 409);
-        start(user, "es", "free", 201);
+        start(user, "fr", "free", 201);
+        start(user, "es", "topic", 201);
         fixes(user, id, Map.of(0, "je suis allée"), 200);
         start(user, "fr", "topic", 201);
+    }
+
+    @Test
+    void aFreePiecesPendingCorrectionsBlockNothingAndCanStillBeDone() throws Exception {
+        long id = graded(user, "free", GRADE);
+        long another = start(user, "fr", "free", 201).get("id").asLong();
+        assertThat(another).isNotEqualTo(id);
+        start(user, "fr", "topic", 201);
+        assertThat(fixes(user, id, Map.of(0, "je suis allée"), 200).get("status").asString()).isEqualTo("finished");
+    }
+
+    @Test
+    void anUnfinishedTopicStaysListedHoweverManyFreePiecesFollowIt() throws Exception {
+        long topic = graded(user, "topic", GRADE);
+        for (int i = 0; i < 21; i++) {
+            CLOCK.advance(java.time.Duration.ofSeconds(1));
+            graded(user, "free", GRADE);
+        }
+        JsonNode list = api.get(user, "/api/writing/tests?language=fr", 200);
+        assertThat(list).hasSize(21);
+        assertThat(list.get(20).get("id").asLong()).isEqualTo(topic);
+        assertThat(list.get(20).get("status").asString()).isEqualTo("correcting");
     }
 
     @Test

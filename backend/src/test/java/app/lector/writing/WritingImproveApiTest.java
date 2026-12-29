@@ -218,15 +218,16 @@ class WritingImproveApiTest extends WritingApiBase {
         assertThat(fixed.get("improve").get("required").get(0).asString()).isEqualTo("grammar");
         assertThat(fixed.get("improve").get("required")).hasSize(1);
         assertThat(fixed.get("grade").get("correctedText").asString()).isEqualTo("Je mange du pain.");
-        assertThat(start(user, "fr", "free", 409).get("message").asString()).contains("Strengthen your last piece");
-        start(user, "es", "free", 201);
+        assertThat(start(user, "fr", "topic", 409).get("message").asString()).contains("Strengthen your last topic");
+        start(user, "es", "topic", 201);
+        start(user, "fr", "free", 201);
 
         AI.reply(scores(1, 1, 1, 1, MISTAKE));
         JsonNode done = revise(id, words(61), 200);
         assertThat(done.get("status").asString()).isEqualTo("finished");
         assertThat(done.get("improve").get("revision").get("grade").get("corrections")).hasSize(1);
         assertThat(done.get("improve").get("revision").get("content").asString()).isEqualTo(words(61));
-        start(user, "fr", "free", 201);
+        start(user, "fr", "topic", 201);
     }
 
     @Test

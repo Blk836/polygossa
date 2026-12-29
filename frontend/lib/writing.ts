@@ -121,7 +121,8 @@ const STATUS: Record<WritingPiece["status"], string> = {
 
 const KIND: Record<WritingPiece["kind"], string> = { free: "Free", topic: "Topic", test: "Test" };
 
-export const unfinished = (piece: WritingPiece) => piece.status === "correcting" || piece.status === "strengthening";
+export const unfinishedTopic = ({ kind, status }: Pick<WritingPiece, "kind" | "status">) =>
+  kind === "topic" && (status === "correcting" || status === "strengthening");
 
 export function historyScore({ points, outOf, improve }: Pick<WritingPiece, "points" | "outOf" | "improve">): string {
   const latest = improve?.revision?.grade?.rubric;

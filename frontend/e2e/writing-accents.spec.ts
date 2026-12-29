@@ -62,7 +62,7 @@ test.describe("accent buttons", () => {
 
   test("the row types into the open correction box", async ({ browser }) => {
     const { context, page } = await writingLearner(browser);
-    const piece: WritingPiece = await startPiece(page, "free");
+    const piece: WritingPiece = await startPiece(page, "topic");
     await page.route("**/api/writing/tests?language=es", (route) => route.fulfill({ json: [correcting(piece, "Tengo la perro y yo soy ido.")] }));
     await page.goto("/writing");
     const second = await openMistake(page, MISTAKES[1].original);

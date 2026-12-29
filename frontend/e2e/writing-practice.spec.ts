@@ -112,7 +112,7 @@ test.describe("writing practice", () => {
 
   test("Check fixes a right rewrite and says Not quite to a wrong one", async ({ browser }) => {
     const { context, page } = await writingLearner(browser);
-    const piece = await startPiece(page, "free");
+    const piece = await startPiece(page, "topic");
     const content = "Tengo la perro y yo soy ido.";
     await routeHistory(page, [correcting(piece, content)]);
     const sent = await routeFixes(page, () => correcting(piece, content, [
@@ -137,7 +137,7 @@ test.describe("writing practice", () => {
 
   test("after three wrong tries the answer is shown and must still be typed", async ({ browser }) => {
     const { context, page } = await writingLearner(browser);
-    const piece = await startPiece(page, "free");
+    const piece = await startPiece(page, "topic");
     await routeHistory(page, [correcting(piece, "Tengo la perro y yo soy ido.", [
       { fixed: true, attempts: 0, rewrite: "el perro" },
       { fixed: false, attempts: 3, rewrite: "yo fui", hint: "Type the correction shown", answer: "yo he ido" },
@@ -157,7 +157,7 @@ test.describe("writing practice", () => {
 
   test("fixing the last mistake shows the corrected text", async ({ browser }) => {
     const { context, page } = await writingLearner(browser);
-    const piece = await startPiece(page, "free");
+    const piece = await startPiece(page, "topic");
     const content = "Tengo la perro y yo soy ido.";
     await routeHistory(page, [correcting(piece, content, [{ fixed: true, attempts: 0, rewrite: "el perro" }, { fixed: false, attempts: 0 }])]);
     await routeFixes(page, () => finished(piece, content));
@@ -173,7 +173,7 @@ test.describe("writing practice", () => {
 
   test("a failed check keeps the rewrites and shows the error", async ({ browser }) => {
     const { context, page } = await writingLearner(browser);
-    const piece = await startPiece(page, "free");
+    const piece = await startPiece(page, "topic");
     const content = "Tengo la perro y yo soy ido.";
     await routeHistory(page, [correcting(piece, content)]);
     await routeFixes(page, () => ({
@@ -193,7 +193,7 @@ test.describe("writing practice", () => {
 
   test("pending corrections reopen on arrival instead of the start page", async ({ browser }) => {
     const { context, page } = await writingLearner(browser);
-    const piece = await startPiece(page, "free");
+    const piece = await startPiece(page, "topic");
     await routeHistory(page, [correcting(piece, "Tengo la perro y yo soy ido.")]);
     await page.goto("/writing");
     await expect(page.getByText("Corrections to do: 2")).toBeVisible();

@@ -6,7 +6,7 @@ import { PassDots } from "@/components/writing/pass-dots";
 import { ApiError, api } from "@/lib/api";
 import { languageName } from "@/lib/languages";
 import type { WritingLadder, WritingPiece } from "@/lib/writing-types";
-import { historyLabel, historyScore, ladderText, unfinished } from "@/lib/writing";
+import { historyLabel, historyScore, ladderText, unfinishedTopic } from "@/lib/writing";
 
 export function StartPanel({ language, history, ladder, onStarted }: {
   language: string;
@@ -16,8 +16,7 @@ export function StartPanel({ language, history, ladder, onStarted }: {
 }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<ApiError | string | null>(null);
-  const pending = history.find(unfinished);
-  const locked = busy !== null || !!pending;
+  const pending = history.find(unfinishedTopic);
   const draft = (kind: WritingPiece["kind"]) => history.some((t) => t.kind === kind && t.status === "draft");
 
   async function start(kind: "free" | "topic") {
@@ -52,14 +51,14 @@ export function StartPanel({ language, history, ladder, onStarted }: {
         {ladder && <LadderProgress ladder={ladder} />}
         <p className="mt-3 text-sm text-muted">Each level has its writing skills. Score 16/20, with at least 4 in every part and writing at the topic&apos;s level, twice in every skill to move up. A piece that misses can still pass with a revision.</p>
         <div className="mt-4 flex flex-wrap items-center gap-3">
-          <Button onClick={() => void start("topic")} disabled={locked}>{topicLabel}</Button>
+          <Button onClick={() => void start("topic")} disabled={busy !== null || !!pending}>{topicLabel}</Button>
           <LinkButton href="/writing/topics" variant="secondary">See all topics</LinkButton>
         </div>
       </section>
       <section aria-labelledby="free-writing" className="flex flex-col gap-2 rounded-xl border border-line bg-card px-5 py-3 sm:flex-row sm:items-center sm:gap-4">
         <h2 id="free-writing" className="text-xs font-semibold tracking-wide text-rubric uppercase">Free writing</h2>
         <p className="min-w-0 flex-1 text-sm text-muted">Write about anything you like in {languageName(language)}.</p>
-        <Button variant="secondary" onClick={() => void start("free")} disabled={locked}>{freeLabel}</Button>
+        <Button variant="secondary" onClick={() => void start("free")} disabled={busy !== null}>{freeLabel}</Button>
       </section>
       <p className="text-sm text-muted">
         After you submit, AI marks your writing and you rewrite every mistake until it&apos;s right. A topic that doesn&apos;t pass gets a revision.

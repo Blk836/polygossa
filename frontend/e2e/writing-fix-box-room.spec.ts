@@ -7,7 +7,7 @@ const LAST: WritingCorrection = { original: "la perro", corrected: "el perro", e
 const CONTENT = "Ayer fui al parque con mi hermana y vimos muchos árboles y flores. Al final jugué con la perro";
 
 async function open(page: Page, mistakeShape: WritingCorrection, fix: WritingFix) {
-  const piece = await startPiece(page, "free");
+  const piece = await startPiece(page, "topic");
   const base = { ...correcting(piece, CONTENT), fixes: [fix] };
   const pending = { ...base, correctionsLeft: 1, grade: { ...base.grade!, corrections: [{ ...mistakeShape, corrected: null }] } };
   await page.route("**/api/writing/tests?language=es", (route) => route.fulfill({ json: [pending] }));

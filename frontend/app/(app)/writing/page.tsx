@@ -13,7 +13,7 @@ import { StartPanel, WritingHistory } from "@/components/writing/start-panel";
 import { WritingEditor } from "@/components/writing/writing-editor";
 import { api, errorMessage } from "@/lib/api";
 import { LEARNING_LANGUAGE, languageName } from "@/lib/languages";
-import { unfinished } from "@/lib/writing";
+import { unfinishedTopic } from "@/lib/writing";
 import type { WritingLadder, WritingPiece } from "@/lib/writing-types";
 
 export default function WritingPage() {
@@ -78,7 +78,7 @@ function Writing({ language }: { language: string }) {
         if (cancelled) return;
         const list = withNewer(answer, sinceAsked.current);
         setHistory(list);
-        const pending = list.find(unfinished);
+        const pending = list.find(unfinishedTopic);
         if (round > 0) return;
         if (pending) setView(viewFor(pending));
         else if (requested) {
