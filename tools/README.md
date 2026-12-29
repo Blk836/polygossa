@@ -125,7 +125,7 @@ Tests: `node --test "tools/**/*.test.mjs"`. Mutation testing uses the frontend's
 
 Marks texts whose level examiners have already judged with each model listed in `MarkingTrial`, using the app's own
 prompts: twice as free writing and once as an answer to an A1 topic. It also has each model sort a fixed list of real
-and garbled words. It never reads the app's data, stops at $1, and writes `backend/build/marking-trial/report.md`.
+and garbled words, check rewrites and give word meanings, timing the last two. It never reads the app's data, stops at $1, and writes `backend/build/marking-trial/report.md`.
 
 The texts are `.txt` files in `data/known-levels`, which git ignores because they belong to their publishers. Each
 file's name starts with its level, such as `B1 internet.txt`; `KNOWN_LEVELS_DIR` names another folder. The first ones

@@ -24,15 +24,15 @@ public record AppProperties(
     public record OpenAi(
             @DefaultValue("") String apiKey,
             @DefaultValue("https://api.openai.com/v1") String baseUrl,
-            @DefaultValue("gpt-4o-mini") String model,
+            @DefaultValue("gpt-6-luna") String model,
             @DefaultValue("30s") Duration timeout,
             @DefaultValue("1000") int dailyLimit,
             @DefaultValue("text-embedding-3-small") String embeddingModel,
             @DefaultValue("15s") Duration meaningTimeout,
-            @DefaultValue("gpt-4.1-mini") String meaningModel,
+            @DefaultValue("gpt-6-luna") String meaningModel,
             @DefaultValue("2000000") long systemDailyTokens,
-            @DefaultValue("gpt-4.1") String notWordsModel,
-            @DefaultValue("gpt-4.1") String writingModel,
+            @DefaultValue("gpt-6-luna") String notWordsModel,
+            @DefaultValue("gpt-6.1-terra") String writingModel,
             @DefaultValue("90s") Duration thinkingTimeout) {
 
         public boolean enabled() {

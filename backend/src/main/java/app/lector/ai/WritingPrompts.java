@@ -54,7 +54,10 @@ final class WritingPrompts {
             + "C1: a well-structured text on a complex subject; wide, precise vocabulary; flexible style; errors rare. "
             + "C2: fluent, exact and nuanced throughout, with full control of register. "
             + "Give the highest level the text shows consistently in both range and accuracy: neither its best "
-            + "sentence nor its worst mistake decides. ";
+            + "sentence nor its worst mistake decides. Count mistakes by their effect on the reader: spelling, accent, "
+            + "agreement and punctuation mistakes that leave the meaning clear are expected up to B2 and never lower the "
+            + "level on their own. Look first at how ideas are developed and linked, and at the range of structures "
+            + "and vocabulary. ";
 
     private static final java.util.Map<String, String> GUIDES = java.util.Map.of(
             "A1", "At A1, 5 means short simple sentences with basic forms (present tense, agreement, articles) almost "

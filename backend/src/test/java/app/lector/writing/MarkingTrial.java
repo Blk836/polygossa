@@ -61,7 +61,7 @@ final class MarkingTrial {
 
     private record Sorting(Model model, Set<String> notWords, double dollars) {}
 
-    private static final List<Model> MODELS = List.of(new Model("gpt-4.1", 2, 8), new Model("gpt-6-luna", 0.10, 0.50),
+    private static final List<Model> MODELS = List.of(new Model("gpt-6-luna", 0.10, 0.50),
             new Model("gpt-6.1-terra", 1, 5));
 
     private final String baseUrl;
@@ -69,6 +69,7 @@ final class MarkingTrial {
     private final double limit;
     private final List<Marking> markings = new ArrayList<>();
     private final List<Sorting> sortings = new ArrayList<>();
+    private final List<QuickJobs> quickJobs = new ArrayList<>();
     private double spent;
     private boolean stopped;
 
@@ -81,6 +82,11 @@ final class MarkingTrial {
     void run(List<Known> texts) {
         sortings.addAll(MODELS.parallelStream().map(this::sort).toList());
         spent += sortings.stream().mapToDouble(Sorting::dollars).sum();
+        for (Model model : MODELS) {
+            double[] dollars = {0};
+            quickJobs.add(QuickJobs.run(model.name(), client(model, dollars)));
+            spent += dollars[0];
+        }
         for (Way way : Way.values()) {
             for (Known text : texts) {
                 if (spent >= limit) {
@@ -96,7 +102,8 @@ final class MarkingTrial {
 
     private AiClient client(Model model, double[] dollars) {
         return AiClients.with(Map.of("app.openai.api-key", key, "app.openai.base-url", baseUrl,
-                "app.openai.writing-model", model.name(), "app.openai.not-words-model", model.name()),
+                "app.openai.writing-model", model.name(), "app.openai.not-words-model", model.name(),
+                "app.openai.meaning-model", model.name()),
                 (in, out) -> dollars[0] += (in * model.dollarsIn() + out * model.dollarsOut()) / MILLION);
     }
 
@@ -140,6 +147,8 @@ final class MarkingTrial {
         out.append("\n## Spotting words that aren't real\n\n| Model | Real words refused | Others let through |\n")
                 .append("|---|---|---|\n");
         sortings.forEach(s -> out.append(words(s)));
+        out.append(QuickJobs.HEADING);
+        quickJobs.forEach(q -> out.append(q.line()));
         out.append(line("%nTotal: %.1f cents.%n", 100 * spent));
         if (stopped) {
             out.append(line("%nStopped early at the limit of %.0f cents.%n", 100 * limit));

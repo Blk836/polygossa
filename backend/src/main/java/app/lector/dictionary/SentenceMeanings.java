@@ -22,6 +22,8 @@ public class SentenceMeanings {
 
     static final int LONGEST = 100;
 
+    private static final String EARLIER_MODEL = "gpt-4.1-mini";
+
     private static final Pattern EDGES = Pattern.compile("^[\\s\"'«»“”]+|[\\s.,;:!?\"'«»“”]+$");
 
     private final AiClient ai;
@@ -55,15 +57,20 @@ public class SentenceMeanings {
 
     private Optional<Found> lookUp(Language source, NativeLanguage target, String term, String instructions,
                                    String message, String word, LookupTally tally) {
-        String hash = hash(ai.meaningModel() + "\n" + instructions + "\n" + message);
-        Optional<SentenceMeaning> known =
-                stored.findBySourceLanguageAndTargetLanguageAndTermAndContextHash(source, target, term, hash);
+        String asked = "\n" + instructions + "\n" + message;
+        String hash = hash(ai.meaningModel() + asked);
+        Optional<SentenceMeaning> known = saved(source, target, term, hash)
+                .or(() -> saved(source, target, term, hash(EARLIER_MODEL + asked)));
         if (known.isPresent()) {
             return Optional.of(new Found(known.get().getMeaning(), known.get().getWordType()));
         }
         Optional<Found> found = ask(instructions, message, tally).flatMap(answer -> usable(answer, word));
         found.ifPresent(f -> store(source, target, term, hash, f));
         return found;
+    }
+
+    private Optional<SentenceMeaning> saved(Language source, NativeLanguage target, String term, String hash) {
+        return stored.findBySourceLanguageAndTargetLanguageAndTermAndContextHash(source, target, term, hash);
     }
 
     private static String aloneInstructions(Language source, NativeLanguage target) {
