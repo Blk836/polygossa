@@ -14,6 +14,10 @@ Feature: A writing level worth trusting, from models that keep working
     Scenario: Ideas and accuracy at different levels
       Then the request says the level is the highest one the writing shows consistently in both, not its best sentence
 
+    Scenario: Small mistakes don't hold the level down
+      Given the first comparison rated B1 to C1 texts about a level low, blaming "frequent basic errors"
+      Then the request says mistakes that leave the meaning clear are expected up to B2 and never lower the level alone
+
     Scenario: The level comes with its reason
       When a piece is marked
       Then the level is given after the mistakes and scores, with one sentence saying what in the text shows it
@@ -60,6 +64,10 @@ Feature: A writing level worth trusting, from models that keep working
       Then each model sorts one fixed list of real and garbled French words
       And the report shows how many it got wrong each way
 
+    Scenario: Jobs a learner waits for are timed
+      Then each model checks the same right and wrong rewrites, and gives the meaning of the same words in sentences
+      And the report shows how many rewrites it judged rightly, each meaning, and the time each took
+
     Scenario: My own pieces are left alone
       Then the comparison never reads or marks a piece written in the app
 
@@ -74,7 +82,9 @@ Feature: A writing level worth trusting, from models that keep working
 
     Scenario: The defaults
       Then no job uses GPT-4.1, GPT-4.1 mini or GPT-4o mini unless the owner's settings name one
-      And every job uses "gpt-6-luna", unless the comparison shows writing or word spotting needs "gpt-6.1-terra"
+      And writing is marked by "gpt-6.1-terra", since in the comparison "gpt-6-luna" rated a C1 text B1 twice and missed
+        more mistakes
+      And every other job uses "gpt-6-luna", which spotted unreal words as well as GPT-4.1
 
     Scenario: The admin cost report uses the new prices
       When a job runs on its new model

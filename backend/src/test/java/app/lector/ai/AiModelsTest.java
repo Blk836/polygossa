@@ -52,6 +52,13 @@ class AiModelsTest {
     }
 
     @Test
+    void byDefaultNoJobUsesAModelBeingSwitchedOff() {
+        AiClient ai = AiClients.with(Map.of("app.openai.api-key", "k"), (in, out) -> { });
+        assertThat(ai.writingModel()).isEqualTo("gpt-6.1-terra");
+        assertThat(java.util.List.of(ai.model(), ai.meaningModel(), ai.notWordsModel())).containsOnly("gpt-6-luna");
+    }
+
+    @Test
     void quickJobsDontThink() {
         AiClient luna = client("gpt-6-luna");
         luna.completeJson(AiJob.DEFINITION, "s", TEXT);

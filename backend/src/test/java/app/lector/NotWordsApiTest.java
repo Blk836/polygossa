@@ -351,7 +351,7 @@ class NotWordsApiTest {
         paste("Il est imé.");
         JsonNode request = json.readTree(requests().getFirst());
         assertThat(request.get("max_completion_tokens").asInt()).isPositive();
-        assertThat(request.get("model").asString()).isEqualTo("gpt-4.1");
+        assertThat(request.get("model").asString()).isEqualTo("gpt-6-luna");
         assertThat(jobUsage.since(spending.today()))
                 .filteredOn(u -> u.getJob().equals(AiJob.NOT_WORDS.name()))
                 .singleElement().satisfies(u -> assertThat(u.getCalls()).isEqualTo(1));

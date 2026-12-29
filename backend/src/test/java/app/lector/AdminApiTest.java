@@ -76,11 +76,11 @@ class AdminApiTest {
     }
 
     @Test
-    void lookupCostsUseGpt41MiniPricesUnlessConfigured() throws Exception {
+    void lookupCostsUseLunasPricesUnlessConfigured() throws Exception {
         JsonNode prices = api.get(admin, "/api/admin/translations", 200).get("prices");
         assertThat(prices.has("translatePerMillionCharacters")).isFalse();
-        assertThat(prices.get("aiInputPerMillionTokens").asDouble()).isEqualTo(0.4);
-        assertThat(prices.get("aiOutputPerMillionTokens").asDouble()).isEqualTo(1.6);
+        assertThat(prices.get("aiInputPerMillionTokens").asDouble()).isEqualTo(0.1);
+        assertThat(prices.get("aiOutputPerMillionTokens").asDouble()).isEqualTo(0.5);
     }
 
     @Test
