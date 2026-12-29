@@ -36,7 +36,7 @@ final class WritingRemark {
             }
         }
         return new Grade(grade.score(), grade.level(), grade.rubric(), corrections, grade.correctedText(),
-                grade.summary(), tips);
+                grade.summary(), tips, grade.levelReason());
     }
 
     private static boolean telling(String wording) {

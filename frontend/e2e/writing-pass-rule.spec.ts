@@ -56,7 +56,6 @@ test.describe("writing pass rule", () => {
     await expect(result).toContainText("Reads at roughly A2");
     await expect(result).toContainText("Simple linked sentences in the past.");
     await page.unroute("**/api/writing/tests/*/submit");
-    await page.request.post(`/api/writing/tests/${(await startPiece(page, "free")).id}/submit`, { data: { content: "Hola a todos mis amigos." } });
     await submitWith(page, "free", (t) => grade(t, null, "Too short to judge a level"));
     await expect(result).toContainText("Too short to judge a level");
     await expect(result).not.toContainText("Reads at");

@@ -170,7 +170,7 @@ public class WritingViews {
 
     private static Optional<WritingPass.Result> pass(WritingTest t, Grade grade) {
         return grade == null || t.getKind() != WritingKind.TOPIC ? Optional.empty()
-                : Optional.of(WritingPass.judge(t.getLevel(), grade));
+                : Optional.of(WritingPass.judge(grade));
     }
 
     private static Integer correctionsLeft(WritingTest t, Grade grade, List<Fix> fixes) {
@@ -201,6 +201,6 @@ public class WritingViews {
             return new Correction(c.original(), shown ? c.corrected() : null, c.explanation());
         }).toList();
         return new Grade(grade.score(), grade.level(), grade.rubric(), corrections, null, grade.summary(),
-                grade.tips());
+                grade.tips(), grade.levelReason());
     }
 }

@@ -16,6 +16,7 @@ export interface WritingTip {
 export interface WritingGrade {
   score: number;
   level: CefrLevel | null;
+  levelReason?: string | null;
   rubric: RubricScore[];
   corrections: WritingCorrection[];
   correctedText?: string | null;

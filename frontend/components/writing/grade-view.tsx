@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Polly } from "@/components/polly";
 import { Bone, ButtonBone, CardFrame, SectionLoading } from "@/components/skeletons/parts";
 import { Button, FailureNote } from "@/components/ui";
+import { LevelNote } from "@/components/writing/level-note";
 import { PartCards, type PartAction } from "@/components/writing/part-cards";
 import { Result } from "@/components/writing/result";
 import { TextBlock } from "@/components/writing/text-block";
@@ -60,7 +61,7 @@ export function ScoreCard({ grade, test, partAction }: {
         <div className="flex-1">
           <p className="font-display text-2xl font-semibold">{scoreBand(points, outOf)}</p>
           <p className="text-sm text-muted">{scoreBreakdown(grade.rubric)}</p>
-          {grade.level && <p className="text-sm text-muted">Your writing reads at about {grade.level}.</p>}
+          <LevelNote grade={grade} />
           {test.passed !== undefined && (
             <p data-testid="writing-pass" className={`mt-1 text-sm font-medium ${test.passed ? "text-good" : "text-ink"}`}>
               {fullPassLine(test)}

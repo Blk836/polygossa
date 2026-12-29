@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui";
 import { NotMarked, PartSuggestions, useAllSuggestions } from "@/components/writing/improve";
+import { LevelNote } from "@/components/writing/level-note";
 import { Listen } from "@/components/writing/listen";
 import { MarkedEssay } from "@/components/writing/marked-essay";
 import { ReviseBox } from "@/components/writing/revise-box";
@@ -39,7 +40,6 @@ function WaitingRevision({ piece, onChanged }: { piece: WritingPiece; onChanged:
 
 function Summary({ piece, latest, onRevise, onNew }: { piece: WritingPiece; latest: LatestVersion; onRevise?: () => void; onNew: () => void }) {
   const { grade, revised } = latest;
-  const notes = [revised && `First try: ${piece.points}`, grade.level && `Reads at about ${grade.level}`].filter(Boolean);
   return (
     <section aria-label="Result" className="flex flex-wrap items-start gap-x-6 gap-y-3 rounded-xl border border-line bg-card p-5">
       <p data-testid="writing-score" className="font-display text-5xl font-semibold tabular-nums">{total(grade.rubric)} / {grade.rubric.length * 5}</p>
@@ -48,7 +48,8 @@ function Summary({ piece, latest, onRevise, onNew }: { piece: WritingPiece; late
           <p data-testid="writing-pass" className={`font-medium ${piece.passed ? "text-good" : "text-ink"}`}>{passLine(piece)}</p>
         )}
         <p>{grade.summary}</p>
-        <p className="text-sm text-muted">{notes.join(" · ")}</p>
+        {revised && <p className="text-sm text-muted">First try: {piece.points}</p>}
+        <LevelNote grade={grade} />
         <NextSteps label={onRevise ? reviseLabel(piece, grade) : null} onRevise={onRevise} onNew={onNew} />
       </div>
     </section>

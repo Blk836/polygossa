@@ -17,11 +17,13 @@ public class WritingGrader {
     public static final List<String> CRITERIA = List.of("task", "grammar", "vocabulary", "coherence");
     public static final List<String> FREE_CRITERIA = List.of("grammar", "vocabulary", "coherence");
 
-    public static final String PROMPT_VERSION = "2026-12-25.2";
+    public static final String PROMPT_VERSION = "2026-12-29.1";
 
     static final int MAX_CORRECTIONS = 15;
     static final int MAX_TIPS = 3;
     private static final int CHECK_TEXT_CHARS = 3000;
+    private static final int LEVEL_MINIMUM_WORDS = 40;
+    private static final String TOO_SHORT = "Too short to judge a level";
 
     public record RubricScore(String criterion, int score, String comment) {}
 
@@ -42,7 +44,18 @@ public class WritingGrader {
     public record Tip(String original, String better, String explanation) {}
 
     public record Grade(int score, String level, List<RubricScore> rubric, List<Correction> corrections,
-                        String correctedText, String summary, List<Tip> tips) {}
+                        String correctedText, String summary, List<Tip> tips,
+                        @JsonInclude(JsonInclude.Include.NON_NULL) String levelReason) {
+
+        public Grade(int score, String level, List<RubricScore> rubric, List<Correction> corrections,
+                     String correctedText, String summary, List<Tip> tips) {
+            this(score, level, rubric, corrections, correctedText, summary, tips, null);
+        }
+
+        Grade reading(String newLevel, String reason) {
+            return new Grade(score, newLevel, rubric, corrections, correctedText, summary, tips, reason);
+        }
+    }
 
     public record Submission(Language language, String level, String situation, int minimum, String unit, int count,
                              String content, String skill, String skillCheck, String structure) {
@@ -70,7 +83,8 @@ public class WritingGrader {
         List<String> criteria = s.free() ? FREE_CRITERIA : CRITERIA;
         JsonNode r = ai.reply(AiJob.WRITING_GRADE, model(), WritingPrompts.grade(s, criteria) + WritingPrompts.consistent(earlier),
                 WritingPrompts.answer(s) + WritingPrompts.history(earlier)).json();
-        return parse(r, s.content(), criteria);
+        Grade grade = parse(r, s.content(), criteria);
+        return s.count() < LEVEL_MINIMUM_WORDS ? grade.reading(null, TOO_SHORT) : grade;
     }
 
     public Map<Integer, Verdict> check(Language language, String content, List<Rewrite> rewrites) {
@@ -102,8 +116,11 @@ public class WritingGrader {
             rubric.add(new RubricScore(c, score, node.path("comment").asString("")));
         }
         int score = Math.round(sum * 100f / (5 * criteria.size()));
-        return new Grade(score, level(r.path("level")), rubric, corrections(r.path("corrections")),
-                r.path("correctedText").asString(original), r.path("summary").asString(""), tips(r.path("tips")));
+        String level = level(r.path("level"));
+        String reason = r.path("levelReason").asString("").strip();
+        return new Grade(score, level, rubric, corrections(r.path("corrections")),
+                r.path("correctedText").asString(original), r.path("summary").asString(""), tips(r.path("tips")),
+                level == null || reason.isEmpty() ? null : reason);
     }
 
     private static List<Correction> corrections(JsonNode nodes) {

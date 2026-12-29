@@ -72,7 +72,7 @@ public class WritingTestService {
                 .stream().map(t -> {
                     Grade grade = views.standing(t);
                     return new WritingLadder.Piece(t.getPromptId(), t.getLevel(),
-                            grade == null ? null : WritingPass.judge(t.getLevel(), grade).passed(), t.isReview());
+                            grade == null ? null : WritingPass.judge(grade).passed(), t.isReview());
                 }).toList();
     }
 
@@ -85,7 +85,7 @@ public class WritingTestService {
                     return new WritingTopicMap.Entry(t.getId(), t.getPromptId(), t.getLevel(),
                             grade == null ? null : WritingGrader.points(grade),
                             grade == null ? null : WritingGrader.outOf(grade),
-                            grade == null ? null : WritingPass.judge(t.getLevel(), grade).passed(), t.isReview());
+                            grade == null ? null : WritingPass.judge(grade).passed(), t.isReview());
                 }).toList());
     }
 

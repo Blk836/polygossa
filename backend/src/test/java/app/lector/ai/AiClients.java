@@ -22,6 +22,11 @@ public final class AiClients {
                 .bindOrCreate("app", AppProperties.class);
         AiSpending spending = new AiSpending(null, Clock.systemUTC(), props) {
             @Override
+            public boolean systemBudgetLeft() {
+                return true;
+            }
+
+            @Override
             public void succeeded(AiJob job, long tokensIn, long tokensOut) {
                 spent.tokens(tokensIn, tokensOut);
             }
