@@ -11,6 +11,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.Collections;
 import java.util.List;
+import java.util.stream.Stream;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -35,12 +36,8 @@ public class WritingTestService {
 
     @Transactional
     public PieceDto start(User user, Language language, WritingKind kind) {
-        if (tests.existsByUserIdAndLanguageAndStrengtheningTrueAndFinishedAtIsNull(user.getId(), language)) {
-            throw ApiException.conflict("Strengthen your last piece first");
-        }
-        if (tests.existsByUserIdAndLanguageAndKindNotAndGradeJsonIsNotNullAndFinishedAtIsNull(user.getId(), language,
-                WritingKind.TEST)) {
-            throw ApiException.conflict("Finish correcting your last piece first");
+        if (kind == WritingKind.TOPIC) {
+            requireTopicsFinished(user, language);
         }
         var draft = tests.findFirstByUserIdAndLanguageAndKindAndSubmittedAtIsNullOrderByStartedAtDesc(user.getId(),
                 language, kind);
@@ -55,6 +52,14 @@ public class WritingTestService {
         PromptBank.Prompt topic = next.prompt();
         return views.dto(tests.save(WritingTest.topic(user, language, topic,
                 WritingRules.minimum(topic.level(), language), now, next.review())));
+    }
+
+    private void requireTopicsFinished(User user, Language language) {
+        List<WritingTest> unfinished = tests.unfinishedTopics(user, language);
+        if (!unfinished.isEmpty()) {
+            throw ApiException.conflict(unfinished.getFirst().awaitsRevision()
+                    ? "Strengthen your last topic first" : "Finish correcting your last topic first");
+        }
     }
 
     @Transactional(readOnly = true)
@@ -91,8 +96,9 @@ public class WritingTestService {
 
     @Transactional(readOnly = true)
     public List<PieceDto> history(User user, Language language) {
-        return tests.findTop20ByUserIdAndLanguageOrderByStartedAtDescIdDesc(user.getId(), language).stream()
-                .map(views::dto).toList();
+        List<WritingTest> recent = tests.findTop20ByUserIdAndLanguageOrderByStartedAtDescIdDesc(user.getId(), language);
+        return Stream.concat(recent.stream(), tests.unfinishedTopics(user, language).stream())
+                .distinct().map(views::dto).toList();
     }
 
     @Transactional

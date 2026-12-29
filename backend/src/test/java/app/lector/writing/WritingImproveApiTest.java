@@ -218,7 +218,7 @@ class WritingImproveApiTest extends WritingApiBase {
         assertThat(fixed.get("improve").get("required").get(0).asString()).isEqualTo("grammar");
         assertThat(fixed.get("improve").get("required")).hasSize(1);
         assertThat(fixed.get("grade").get("correctedText").asString()).isEqualTo("Je mange du pain.");
-        assertThat(start(user, "fr", "topic", 409).get("message").asString()).contains("Strengthen your last piece");
+        assertThat(start(user, "fr", "topic", 409).get("message").asString()).contains("Strengthen your last topic");
         start(user, "es", "topic", 201);
         start(user, "fr", "free", 201);
 

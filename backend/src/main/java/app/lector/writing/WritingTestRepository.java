@@ -17,10 +17,13 @@ public interface WritingTestRepository extends JpaRepository<WritingTest, Long> 
     Optional<WritingTest> findFirstByUserIdAndLanguageAndKindAndSubmittedAtIsNullOrderByStartedAtDesc(
             Long userId, Language language, WritingKind kind);
 
-    boolean existsByUserIdAndLanguageAndKindNotAndGradeJsonIsNotNullAndFinishedAtIsNull(Long userId, Language language,
-                                                                                    WritingKind kind);
+    List<WritingTest> findByUserIdAndLanguageAndKindAndGradeJsonIsNotNullAndFinishedAtIsNullOrderByStartedAtDesc(
+            Long userId, Language language, WritingKind kind);
 
-    boolean existsByUserIdAndLanguageAndStrengtheningTrueAndFinishedAtIsNull(Long userId, Language language);
+    default List<WritingTest> unfinishedTopics(User user, Language language) {
+        return findByUserIdAndLanguageAndKindAndGradeJsonIsNotNullAndFinishedAtIsNullOrderByStartedAtDesc(
+                user.getId(), language, WritingKind.TOPIC);
+    }
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select t from WritingTest t where t.id = :id and t.user.id = :userId")
