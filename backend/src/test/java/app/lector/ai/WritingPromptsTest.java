@@ -60,7 +60,7 @@ class WritingPromptsTest {
             String prompt = WritingPrompts.grade(s, WritingGrader.CRITERIA);
             assertThat(prompt).contains("A1:", "A2:", "B1:", "B2:", "C1:", "C2:")
                     .contains("not from the topic's level or the scores")
-                    .contains("both range and accuracy");
+                    .contains("both range and accuracy").contains("never lower the level on their own");
             assertThat(prompt.indexOf("\"level\"")).isGreaterThan(prompt.indexOf("\"levelReason\": "));
             assertThat(prompt.indexOf("\"levelReason\": ")).isGreaterThan(prompt.indexOf("\"summary\": "));
         }

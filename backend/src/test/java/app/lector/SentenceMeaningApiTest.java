@@ -3,13 +3,20 @@ package app.lector;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 
+import app.lector.ai.AiClient;
+import app.lector.ai.AiClients;
 import app.lector.dictionary.SentenceMeaningRepository;
+import app.lector.dictionary.SentenceMeanings;
 import app.lector.token.Language;
 import app.lector.token.NativeLanguage;
+import app.lector.translation.InContext;
+import app.lector.translation.LookupTally;
 import app.lector.writing.OpenAiStub;
+import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -481,12 +488,25 @@ class SentenceMeaningApiTest {
     }
 
     @Test
-    void theAiIsAskedForTheTypeFormAndDictionaryFormWithTheStrongerModel() throws Exception {
+    void theAiIsAskedForTheTypeFormAndDictionaryFormWithTheMeaningModel() throws Exception {
         String word = fresh();
         AI.reply(meaning("rug"));
         lookup(word, "On dit tirer le ", ".");
         assertThat(AI.requests().getFirst()).contains("\\\"partOfSpeech\\\"").contains("\\\"form\\\"")
-                .contains("\\\"lemma\\\"").contains("\"model\":\"gpt-4.1-mini\"");
+                .contains("\\\"lemma\\\"").contains("\"model\":\"gpt-6-luna\"");
+    }
+
+    @Test
+    void aMeaningSavedWithTheOldModelIsStillUsed() throws Exception {
+        String word = fresh();
+        AI.reply(typed("rug", "noun", "masculine singular", null));
+        AiClient old = AiClients.with(Map.of("app.openai.api-key", "k", "app.openai.base-url", AI.baseUrl(),
+                "app.openai.meaning-model", "gpt-4.1-mini"), (in, out) -> { });
+        new SentenceMeanings(old, sentenceMeanings, Clock.systemUTC()).meaning(Language.FR, NativeLanguage.EN, word,
+                InContext.of("On dit tirer le ", word, ".").orElseThrow(), new LookupTally());
+        AI.reset();
+        assertThat(meanings(lookup(word, "On dit tirer le ", "."))).containsExactly("rug");
+        assertThat(AI.requests()).isEmpty();
     }
 
     @Test

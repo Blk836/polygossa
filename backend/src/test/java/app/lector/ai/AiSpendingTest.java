@@ -144,7 +144,7 @@ class AiSpendingTest {
         ai.completeJson(AiJob.WRITING_FEEDBACK, "system", "x".repeat(300));
         assertThat(lastRequest().path("max_completion_tokens").asInt()).isEqualTo(1200);
         ai.completeJson(AiJob.WRITING_GRADE, "system", "x".repeat(300), 0);
-        assertThat(lastRequest().path("max_completion_tokens").asInt()).isEqualTo(2100);
+        assertThat(lastRequest().path("max_completion_tokens").asInt()).isEqualTo(2100 + AiJob.WRITING_GRADE.thinkingTokens());
     }
 
     @Test
@@ -335,7 +335,7 @@ class AiSpendingTest {
         assertThat(definitions.path("failures").asLong()).isZero();
         assertThat(definitions.path("tokensIn").asLong()).isEqualTo(1_000_100);
         assertThat(definitions.path("tokensOut").asLong()).isEqualTo(100_020);
-        assertThat(definitions.path("cost").asDouble()).isCloseTo(0.15 + 0.06 + (100 * 0.15 + 20 * 0.6) / 1e6,
+        assertThat(definitions.path("cost").asDouble()).isCloseTo(0.1 + 0.05 + (100 * 0.1 + 20 * 0.5) / 1e6,
                 within(1e-9));
 
         JsonNode tags = row(week, "TOPIC_TAGS");
@@ -349,7 +349,7 @@ class AiSpendingTest {
         assertThat(total.path("tokensIn").asLong()).isEqualTo(1_000_200);
         assertThat(total.path("cost").asDouble()).isCloseTo(definitions.path("cost").asDouble()
                 + tags.path("cost").asDouble(), within(1e-9));
-        assertThat(definitions.path("price").path("output").asDouble()).isEqualTo(0.6);
+        assertThat(definitions.path("price").path("output").asDouble()).isEqualTo(0.5);
 
         JsonNode month = api.get(admin, "/api/admin/ai?days=30", 200);
         assertThat(row(month, "DEFINITION").path("calls").asLong()).isEqualTo(3);
@@ -365,15 +365,14 @@ class AiSpendingTest {
         double sum = 0;
         for (AiJob job : AiJob.values()) {
             double in = switch (job) {
-                case WRITING_GRADE, WRITING_CHECK, WRITING_SUGGEST, NOT_WORDS -> 2;
-                case WORD_MEANING -> 0.4;
-                default -> 0.15;
+                case WRITING_GRADE, WRITING_CHECK, WRITING_SUGGEST -> 1;
+                default -> 0.1;
             };
             JsonNode row = row(report, job.name());
             assertThat(row.path("price").path("input").asDouble()).as(job.name()).isEqualTo(in);
-            assertThat(row.path("price").path("output").asDouble()).as(job.name()).isCloseTo(in * 4, within(1e-9));
-            assertThat(row.path("cost").asDouble()).as(job.name()).isCloseTo(in * 5, within(1e-9));
-            sum += in * 5;
+            assertThat(row.path("price").path("output").asDouble()).as(job.name()).isCloseTo(in * 5, within(1e-9));
+            assertThat(row.path("cost").asDouble()).as(job.name()).isCloseTo(in * 6, within(1e-9));
+            sum += in * 6;
         }
         assertThat(report.path("total").path("cost").asDouble()).isCloseTo(sum, within(1e-9));
     }
@@ -396,7 +395,7 @@ class AiSpendingTest {
         assertThat(today.path("jobs")).hasSize(1);
         assertThat(row(today, "EXAMPLE").path("calls").asLong()).isEqualTo(1);
         assertThat(today.path("total").path("tokensIn").asLong()).isEqualTo(100);
-        assertThat(today.path("total").path("cost").asDouble()).isCloseTo((100 * 0.15 + 20 * 0.6) / 1e6, within(1e-9));
+        assertThat(today.path("total").path("cost").asDouble()).isCloseTo((100 * 0.1 + 20 * 0.5) / 1e6, within(1e-9));
     }
 
     @Test

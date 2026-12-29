@@ -6,14 +6,14 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
 
 @ConfigurationProperties(prefix = "app.lookup-prices")
 public record LookupPrices(
-        @DefaultValue("0.4") double aiInputPerMillionTokens,
-        @DefaultValue("1.6") double aiOutputPerMillionTokens,
-        @DefaultValue("2") double notWordsInputPerMillionTokens,
-        @DefaultValue("8") double notWordsOutputPerMillionTokens,
-        @DefaultValue("2") double writingInputPerMillionTokens,
-        @DefaultValue("8") double writingOutputPerMillionTokens,
-        @DefaultValue("0.15") double otherInputPerMillionTokens,
-        @DefaultValue("0.6") double otherOutputPerMillionTokens) {
+        @DefaultValue("0.1") double aiInputPerMillionTokens,
+        @DefaultValue("0.5") double aiOutputPerMillionTokens,
+        @DefaultValue("0.1") double notWordsInputPerMillionTokens,
+        @DefaultValue("0.5") double notWordsOutputPerMillionTokens,
+        @DefaultValue("1") double writingInputPerMillionTokens,
+        @DefaultValue("5") double writingOutputPerMillionTokens,
+        @DefaultValue("0.1") double otherInputPerMillionTokens,
+        @DefaultValue("0.5") double otherOutputPerMillionTokens) {
 
     public record Price(double input, double output) {
 
