@@ -38,5 +38,9 @@
   {
     "test": "reader-pages-hold-still.spec.ts › the video gives way so three lines of text fit, and no page scrolls",
     "note": "Timed out at 30 s; its retry took 20 s. Seen 2026-12-29, PR #129 (AI models, backend only); passed 3 of 3 alone, about 16 s each."
+  },
+  {
+    "test": "reader-turn-while-playing.spec.ts › with marking pages known off › turning the page while paused, then pressing Play, plays the page shown",
+    "note": "apiRequestContext.get: read ECONNRESET while cleaning up its words. Seen 2026-12-30, PR #137 (writing advice); passed 3 of 3 alone."
   }
 ]
