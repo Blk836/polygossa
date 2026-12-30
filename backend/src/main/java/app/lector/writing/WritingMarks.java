@@ -51,8 +51,7 @@ public final class WritingMarks {
             switch (s.step()) {
                 case SAME -> { }
                 case NEAR -> marks.addAll(letters(s.typed(), s.answer().text()));
-                case WRONG, EXTRA -> marks.add(new Mark(s.typed().start(), s.typed().end(), null,
-                        s.answer() != null && lacksOneLetter(s.typed().text(), s.answer().text()) ? true : null));
+                case WRONG, EXTRA -> marks.add(whole(s.typed(), s.answer()));
                 case MISSING -> {
                     if (opensGap(steps, i)) {
                         marks.add(new Mark(at, at, null));
@@ -152,11 +151,8 @@ public final class WritingMarks {
             }
             return marks;
         }
-        if (Math.abs(t.length() - answer.length()) > 1) {
-            return List.of(new Mark(typed.start(), typed.end(), null));
-        }
-        if (t.length() < answer.length()) {
-            return List.of(new Mark(typed.start(), typed.end(), null, lacksOneLetter(t, answer) ? true : null));
+        if (t.length() < answer.length() || t.length() - answer.length() > 1) {
+            return List.of(whole(typed, new Token(answer, 0, answer.length())));
         }
         int same = 0;
         while (same < answer.length() && bare(t.substring(same, same + 1))
@@ -165,6 +161,11 @@ public final class WritingMarks {
         }
         int start = typed.start() + same;
         return List.of(new Mark(start, start + 1, null));
+    }
+
+    private static Mark whole(Token typed, Token answer) {
+        boolean oneShort = answer != null && lacksOneLetter(typed.text(), answer.text());
+        return new Mark(typed.start(), typed.end(), null, oneShort ? true : null);
     }
 
     private static boolean lacksOneLetter(String typed, String answer) {

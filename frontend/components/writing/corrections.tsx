@@ -10,7 +10,7 @@ import { MarkedEssay } from "@/components/writing/marked-essay";
 import { useCorrections } from "@/components/writing/use-corrections";
 import { afterCorrections } from "@/lib/writing";
 import type { RubricScore } from "@/lib/types";
-import type { WritingPiece } from "@/lib/writing-types";
+import type { WritingCorrection, WritingPiece } from "@/lib/writing-types";
 
 const SEE_GREEN_MS = 1000;
 
@@ -24,7 +24,6 @@ export function CorrectionStep({ piece: first, onChanged }: { piece: WritingPiec
     return () => clearTimeout(moveOn);
   }, [done, piece, onChanged]);
   const grade = piece.grade!;
-  const solved = c.solved === null ? null : grade.corrections[c.solved];
   const all = useAllSuggestions(piece, grade.rubric, c.suggested);
   const [boxHeight, setBoxHeight] = useState(0);
   return (
@@ -48,15 +47,21 @@ export function CorrectionStep({ piece: first, onChanged }: { piece: WritingPiec
               onNext={() => c.next(shown.index)} onClose={c.close} />
           )}
         </div>
-        {solved && (
-          <p role="status" className="text-sm"><span className="font-medium text-good" lang={piece.language}>{solved.corrected}</span> {solved.explanation}</p>
-        )}
+        <Solved corrections={grade.corrections} index={c.solved} language={piece.language} />
         {done
           ? <p role="status" className="text-sm font-medium text-good">All corrected.</p>
           : <Button onClick={() => void c.check()} disabled={c.busy}>{c.busy ? "Checking…" : "Check"}</Button>}
         <FailureNote error={c.error} />
       </section>
     </div>
+  );
+}
+
+function Solved({ corrections, index, language }: { corrections: WritingCorrection[]; index: number | null; language: string }) {
+  if (index === null) return null;
+  const mistake = corrections[index];
+  return (
+    <p role="status" className="text-sm"><span className="font-medium text-good" lang={language}>{mistake.corrected}</span> {mistake.explanation}</p>
   );
 }
 
