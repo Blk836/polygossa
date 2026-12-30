@@ -45,6 +45,16 @@ test("every part keeps its suggestions when I revise, the needed one first, with
   await context.close();
 });
 
+test("only the mistakes I fixed are called fixed, below any other grammar suggestion", async ({ browser }) => {
+  const { context, page } = await writingLearner(browser);
+  const piece = stuck(await startPiece(page, "topic"), true);
+  const grammar = [...FOUND.grammar, { quote: "come", advice: "Try another tense." }];
+  await open(page, { ...piece, improve: { ...piece.improve!, suggestions: { ...FOUND, grammar } } });
+  await page.goto("/writing");
+  await expect(part(page, "Grammar")).toContainText(/Try another tense\..*You've fixed these\..*la perro → el perro/);
+  await context.close();
+});
+
 test("while I correct, suggestions quote my words without the answer, and tips sit in their part", async ({ browser }) => {
   const { context, page } = await writingLearner(browser);
   await open(page, stuck(await startPiece(page, "topic"), false));
