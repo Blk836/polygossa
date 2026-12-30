@@ -46,7 +46,8 @@ public class WritingViews {
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record ImproveDto(List<String> required, Map<String, List<Suggestion>> suggestions, String draft,
-                             WritingImprovement.Revision revision, List<String> passReasons) {}
+                             WritingImprovement.Revision revision, List<String> passReasons,
+                             String start) {}
 
     private final ObjectMapper json;
     private final PromptBank bank = PromptBank.load();
@@ -116,7 +117,7 @@ public class WritingViews {
                 .filter(i -> hides(fixes, i))
                 .mapToObj(i -> grade.corrections().get(i)).toList() : List.of();
         String text = correcting ? t.getContent()
-                : improvement.remarked() ? improvement.revision().content() : grade.correctedText();
+                : improvement.remarked() ? improvement.revision().content() : correctedText(t);
         return new WritingCoach.Piece(t.getLanguage(), t.getLevel(), t.getSituation(), text, grade, unsolved,
                 improvement.remarked());
     }
@@ -129,7 +130,22 @@ public class WritingViews {
         boolean revisionDue = t.awaitsRevision() || "correcting".equals(status) && missed(t, grade);
         return new ImproveDto(revisionDue ? WritingPass.toStrengthen(grade) : null, i.current(), i.draft(),
                 i.revision(), i.revision() == null ? null
-                        : pass(t, i.revision().grade()).map(WritingPass.Result::reasons).orElse(null));
+                        : pass(t, i.revision().grade()).map(WritingPass.Result::reasons).orElse(null),
+                "correcting".equals(status) ? null : ownText(t, grade));
+    }
+
+    private String ownText(WritingTest t, Grade grade) {
+        return WritingFix.ownText(t.getContent(), grade.corrections(), fixes(t));
+    }
+
+    private String correctedText(WritingTest t) {
+        Grade grade = grade(t);
+        return Optional.ofNullable(ownText(t, grade)).orElse(grade.correctedText());
+    }
+
+    WritingGrader.Earlier earlier(WritingTest t, WritingImprovement improvement) {
+        Grade first = grade(t);
+        return improvement.earlier(first, correctedText(t), WritingFix.ownWordings(first.corrections(), fixes(t)));
     }
 
     public String write(Object value) {

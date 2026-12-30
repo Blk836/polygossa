@@ -47,6 +47,30 @@ public record WritingFix(boolean fixed, int attempts, String rewrite, String che
         return fixed && rewrite != null && !WritingDiff.sameButForAccents(rewrite, c.corrected());
     }
 
+    static List<Correction> ownWordings(List<Correction> corrections, List<WritingFix> fixes) {
+        return IntStream.range(0, fixes.size()).filter(i -> fixes.get(i).own(corrections.get(i)))
+                .mapToObj(i -> new Correction(corrections.get(i).original(), fixes.get(i).rewrite(),
+                        corrections.get(i).explanation())).toList();
+    }
+
+    static String ownText(String content, List<Correction> corrections, List<WritingFix> fixes) {
+        if (!allFixed(fixes) || ownWordings(corrections, fixes).isEmpty()) {
+            return null;
+        }
+        StringBuilder out = new StringBuilder();
+        int at = 0;
+        for (int i = 0; i < fixes.size(); i++) {
+            Correction c = corrections.get(i);
+            int found = content.indexOf(c.original(), at);
+            if (found < 0) {
+                return null;
+            }
+            out.append(content, at, found).append(fixes.get(i).own(c) ? fixes.get(i).rewrite() : c.corrected());
+            at = found + c.original().length();
+        }
+        return out.append(content.substring(at)).toString();
+    }
+
     static boolean allFixed(List<WritingFix> fixes) {
         return fixes.stream().allMatch(WritingFix::fixed);
     }

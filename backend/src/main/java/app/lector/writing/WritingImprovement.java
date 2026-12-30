@@ -43,10 +43,11 @@ public record WritingImprovement(Map<String, List<Suggestion>> suggestions, Stri
                 given);
     }
 
-    Earlier earlier(Grade first) {
+    Earlier earlier(Grade first, String text, List<Correction> ownWordings) {
         List<Correction> corrections = new ArrayList<>(first.corrections());
+        corrections.addAll(ownWordings);
         corrections.addAll(allGiven());
-        return new Earlier(remarked() ? revision.content() : first.correctedText(), corrections);
+        return new Earlier(remarked() ? revision.content() : text, corrections);
     }
 
     private List<Correction> allGiven() {

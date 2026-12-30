@@ -60,6 +60,7 @@ export interface WritingImprove {
   draft?: string;
   revision?: WritingRevision;
   passReasons?: string[];
+  start?: string;
 }
 
 export interface WritingPiece {

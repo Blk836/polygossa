@@ -137,7 +137,7 @@ public class WritingImproveService {
     private Revision mark(WritingTest piece, String text, int count, Instant at, WritingImprovement improvement) {
         try {
             return new Revision(text, count, at,
-                    marker.remark(piece, text, count, improvement.earlier(views.grade(piece))), null);
+                    marker.remark(piece, text, count, views.earlier(piece, improvement)), null);
         } catch (ApiException e) {
             return new Revision(text, count, at, null, e.getMessage());
         }
