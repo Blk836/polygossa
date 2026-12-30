@@ -1,5 +1,5 @@
 import type { RubricScore } from "./types";
-import type { WritingCorrection, WritingFix, WritingGrade, WritingLadder, WritingPiece } from "./writing-types";
+import type { WritingCorrection, WritingFix, WritingGrade, WritingLadder, WritingPiece, WritingTip } from "./writing-types";
 
 const WORD = /[\p{L}\p{M}\p{N}]+/gu;
 const CHARACTER = /[\p{L}\p{N}]/gu;
@@ -77,12 +77,31 @@ export const fullPassLine = (piece: Verdict) => (piece.passed ? passed(piece) : 
 export const passLine = (piece: Verdict) =>
   piece.passed ? passed(piece) : missed(piece, shorter(piece.improve?.passReasons ?? piece.passReasons ?? []));
 
-export function afterCorrections(piece: Pick<WritingPiece, "grade" | "improve">): string | null {
+const AGAIN = "try the answers you were shown again";
+
+function thenRevise(again: boolean): string {
+  return again ? `Fix these first, then ${AGAIN}. After that, you can revise to improve any part below 5.`
+    : "Fix these first, then you can revise to improve any part below 5.";
+}
+
+export function afterCorrections(piece: Pick<WritingPiece, "grade" | "improve" | "fixes">): string | null {
   if (!piece.improve) return null;
   const { required } = piece.improve;
-  if (required?.length) return `Next: strengthen ${new Intl.ListFormat("en").format(required)}.`;
-  const improvable = piece.grade?.rubric.some((r) => r.score < 5);
-  return improvable ? "Fix these first, then you can revise to improve any part below 5." : null;
+  const again = !!piece.fixes?.some((f) => f.attempts > 0);
+  if (required?.length) return `Next: ${again ? `${AGAIN}, then ` : ""}strengthen ${new Intl.ListFormat("en").format(required)}.`;
+  if (piece.grade?.rubric.some((r) => r.score < 5)) return thenRevise(again);
+  return again ? `Next: ${AGAIN}.` : null;
+}
+
+export function tipsFor(grade: WritingGrade, criterion: string): WritingTip[] {
+  const marked = (part?: string) => grade.rubric.some((r) => r.criterion === part);
+  return (grade.tips ?? []).filter((t) => (marked(t.part) ? t.part : "vocabulary") === criterion);
+}
+
+export function advisedParts(grade: WritingGrade, required: string[] = []): RubricScore[] {
+  const advised = grade.rubric.filter((r) => r.score < 5 || tipsFor(grade, r.criterion).length > 0);
+  const needed = (r: RubricScore) => required.includes(r.criterion);
+  return [...advised.filter(needed), ...advised.filter((r) => !needed(r))];
 }
 
 export function revisionStart(piece: Pick<WritingPiece, "content" | "grade" | "improve">): string {
@@ -156,6 +175,30 @@ export function unchanged(typed: string, original: string): boolean {
 
 export function fixedWords(mistake: WritingCorrection, fix?: WritingFix): string | null | undefined {
   return fix?.own ? fix.rewrite : mistake.corrected ?? fix?.rewrite;
+}
+
+type Fixing = { content: string; corrections: WritingCorrection[]; fixes: WritingFix[] };
+
+export function quoteNow(quote: string, { content, corrections, fixes }: Fixing): { before: string; after: string } | null {
+  if (!quote) return null;
+  let end = 0;
+  const parts = highlightParts(content, corrections.map((c) => c.original)).map((p) => {
+    const start = end;
+    end += p.text.length;
+    return { ...p, start, end };
+  });
+  const fixed = parts.filter((p) => p.mistake !== undefined && fixes[p.mistake]?.fixed);
+  for (let at = content.indexOf(quote); at >= 0; at = content.indexOf(quote, at + 1)) {
+    const touched = fixed.filter((p) => p.start < at + quote.length && p.end > at);
+    if (touched.length === 0) continue;
+    const from = Math.min(at, touched[0].start);
+    const to = Math.max(at + quote.length, touched.at(-1)!.end);
+    const after = parts.filter((p) => p.start < to && p.end > from).map((p) =>
+      touched.includes(p) ? fixedWords(corrections[p.mistake!], fixes[p.mistake!]) ?? p.text
+        : content.slice(Math.max(from, p.start), Math.min(to, p.end)));
+    return { before: content.slice(from, to), after: after.join("") };
+  }
+  return null;
 }
 
 const SENTENCE_END = /[.!?…]+["»”)]*\s+|\n+/g;

@@ -12,6 +12,7 @@ export interface WritingTip {
   original: string;
   better: string;
   explanation: string;
+  part?: string;
 }
 
 export interface WritingGrade {

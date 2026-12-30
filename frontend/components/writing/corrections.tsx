@@ -66,11 +66,10 @@ function Solved({ ref, corrections, fixes, index, language }: { ref: Ref<HTMLPar
 }
 
 function PartAhead({ piece, part, failed, onChanged }: { piece: WritingPiece; part: RubricScore; failed: boolean; onChanged: (t: WritingPiece) => void }) {
-  if (!piece.improve || part.score >= 5) return null;
   return (
     <>
-      {piece.improve.required?.includes(part.criterion) && <p className="mt-2 text-sm font-medium">You&apos;ll revise this next</p>}
-      <ImprovePart piece={piece} part={part.criterion} failed={failed} onChanged={onChanged} />
+      {piece.improve?.required?.includes(part.criterion) && <p className="mt-2 text-sm font-medium">You&apos;ll revise this next</p>}
+      <ImprovePart piece={piece} part={part} failed={failed} onChanged={onChanged} />
     </>
   );
 }

@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui";
-import { NotMarked, PartSuggestions, useAllSuggestions } from "@/components/writing/improve";
+import { hasAdvice, NotMarked, PartSuggestions, useAllSuggestions } from "@/components/writing/improve";
 import { LevelNote } from "@/components/writing/level-note";
 import { Listen } from "@/components/writing/listen";
 import { MarkedEssay } from "@/components/writing/marked-essay";
@@ -27,7 +27,6 @@ export function Result({ piece, first, onChanged, onNew }: { piece: WritingPiece
       {revising && <ReviseBox piece={piece} onDone={(t) => { setRevising(false); onChanged(t); }} />}
       {!latest.revised && piece.fixes?.length ? <CorrectedText piece={piece} grade={first} fixes={piece.fixes} />
         : <YourText key={latest.text} latest={latest} language={piece.language} />}
-      <Tips grade={latest.grade} language={piece.language} />
       {latest.revised ? <FirstTry piece={piece} grade={first} />
         : <Fold title="Corrected text and audio"><Listen piece={piece} text={first.correctedText ?? ""} /></Fold>}
     </>
@@ -74,7 +73,7 @@ function Parts({ piece, latest, onChanged }: { piece: WritingPiece; latest: Late
       <ul aria-label="Scores" className="divide-y divide-line rounded-xl border border-line bg-card px-5">
         {latest.grade.rubric.map((r) => (
           <PartRow key={r.criterion} part={r} before={latest.changes.find((c) => c.name === criterionName(r.criterion))?.before}
-            suggestions={piece.improve && !failed && r.score < 5 && <PartSuggestions piece={piece} part={r.criterion} onChanged={onChanged} />} />
+            suggestions={hasAdvice({ piece, part: r, failed }) && <PartSuggestions piece={piece} part={r} failed={failed} onChanged={onChanged} />} />
         ))}
       </ul>
     </>
@@ -164,22 +163,6 @@ function Fold({ title, children }: { title: string; children: ReactNode }) {
       <summary className="cursor-pointer font-medium">{title}</summary>
       {open && <div className="space-y-4 pt-3 pb-2">{children}</div>}
     </details>
-  );
-}
-
-function Tips({ grade, language }: { grade: WritingGrade; language: string }) {
-  if (!grade.tips?.length) return null;
-  return (
-    <Fold title={`Tips (${grade.tips.length})`}>
-      <ul className="space-y-3" lang={language}>
-        {grade.tips.map((t, i) => (
-          <li key={i} className="text-sm">
-            {t.original} → <span className="font-medium">{t.better}</span>
-            <p className="text-muted" lang="en">{t.explanation}</p>
-          </li>
-        ))}
-      </ul>
-    </Fold>
   );
 }
 
