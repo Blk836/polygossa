@@ -100,6 +100,8 @@ describe("revisionStart", () => {
     expect(revisionStart({ content: "mine", grade, improve: { suggestions: {}, draft: "", revision } })).toBe("");
     expect(revisionStart({ content: "mine", grade, improve: { suggestions: {}, revision } })).toBe("revised");
     expect(revisionStart({ content: "mine", grade, improve: { suggestions: {} } })).toBe("fixed");
+    expect(revisionStart({ content: "mine", grade, improve: { suggestions: {}, start: "my own" } })).toBe("my own");
+    expect(revisionStart({ content: "mine", grade, improve: { suggestions: {}, start: "my own", revision } })).toBe("revised");
     expect(revisionStart({ content: "mine" })).toBe("mine");
   });
 });
