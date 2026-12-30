@@ -7,7 +7,7 @@ const ORIGINAL = "la gros arbol";
 const LONG = "la gros perro que vive en la casa grande de mi hermana mayor duerme siempre debajo del arbol";
 const both = (text: string): WritingFix => ({
   fixed: false,
-  attempts: 0,
+  attempts: 1,
   marks: [{ start: 0, end: 2 }, { start: text.length - 5, end: text.length - 4 }],
 });
 
@@ -15,7 +15,7 @@ async function open(page: Page, original: string, fix: WritingFix, theme?: "ligh
   const piece = await startPiece(page, "topic");
   const shape = (f: WritingFix): WritingPiece => {
     const base = correcting(piece, `Ayer vi ${original} y otra frase.`, [f, { fixed: true, attempts: 0 }]);
-    return { ...base, fixes: [f], correctionsLeft: 1, grade: { ...base.grade!, corrections: [{ original, corrected: null, explanation: "Look again." }] } };
+    return { ...base, fixes: [f], correctionsLeft: 1, grade: { ...base.grade!, corrections: [{ original, corrected: "el gran árbol", explanation: "Look again." }] } };
   };
   await page.route("**/api/writing/tests?language=es", (route) => route.fulfill({ json: [shape(fix)] }));
   if (theme) await page.emulateMedia({ colorScheme: theme });
@@ -59,24 +59,12 @@ test.describe("highlights in the fix box", () => {
 
   test("a missing word shows a visible marker in the gap until something is typed there", async ({ browser }) => {
     const { context, page } = await writingLearner(browser);
-    const { field } = await open(page, "y hablamos", { fixed: false, attempts: 0, marks: [{ start: 1, end: 1 }] });
+    const { field } = await open(page, "y hablamos", { fixed: false, attempts: 1, marks: [{ start: 1, end: 1 }] });
     await expect(marks(page)).toHaveCount(1);
     await expect(marks(page)).toHaveText("");
     expect((await marks(page).boundingBox())!.width).toBeGreaterThanOrEqual(2);
     await field.fill("y n hablamos");
     await expect(marks(page)).toHaveCount(0);
-    await context.close();
-  });
-
-  test("an accent slip says which letter to use until its word is edited", async ({ browser }) => {
-    const { context, page } = await writingLearner(browser);
-    const { field } = await open(page, "la proximo dia", { fixed: false, attempts: 0,
-      marks: [{ start: 0, end: 2 }, { start: 5, end: 6, accent: "ó" }, { start: 12, end: 13, accent: "í" }] });
-    await expect(fixBox(page).getByText("Accents:")).toHaveText("Accents: o → ó, i → í");
-    await field.fill("la próximo dia");
-    await expect(fixBox(page).getByText("Accents:")).toHaveText("Accents: i → í");
-    await field.fill("la próximo día");
-    await expect(fixBox(page).getByText("Accents:")).toHaveCount(0);
     await context.close();
   });
 
@@ -90,7 +78,7 @@ test.describe("highlights in the fix box", () => {
       if (body.quiet) quiet += 1;
       await route.fulfill({ json: shape(body.quiet
         ? { ...both(ORIGINAL), rewrite: typed }
-        : { fixed: false, attempts: 1, rewrite: typed, checked: typed, hint: "The accent.", marks: [{ start: 8, end: 9 }, { start: 11, end: 12 }] }) });
+        : { fixed: false, attempts: 1, rewrite: typed, checked: typed, marks: [{ start: 8, end: 9 }, { start: 11, end: 12 }] }) });
     });
     await field.fill(typed);
     await expect(marks(page)).toHaveCount(0);
@@ -98,7 +86,6 @@ test.describe("highlights in the fix box", () => {
     await page.waitForTimeout(500);
     await expect(marks(page)).toHaveCount(0);
     await page.getByRole("button", { name: "Check", exact: true }).click();
-    await expect(fixBox(page)).toContainText("Not quite. The accent.");
     await expect(marks(page)).toHaveText(["a", "ó"]);
     await context.close();
   });

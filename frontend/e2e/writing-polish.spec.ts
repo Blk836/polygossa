@@ -1,30 +1,6 @@
-import { expect, test, type Locator } from "@playwright/test";
-import { correcting, writingLearner, startFree, startPiece, startTopic } from "./writing-helpers";
+import { expect, test } from "@playwright/test";
+import { contrast, correcting, writingLearner, startFree, startPiece, startTopic } from "./writing-helpers";
 import { fixBox, openMistake } from "./writing-inline-helpers";
-
-async function contrast(locator: Locator): Promise<number> {
-  return locator.evaluate((el) => {
-    const rgb = (c: string) => (c.match(/[\d.]+/g) ?? []).slice(0, 4).map(Number);
-    const lum = ([r, g, b]: number[]) => {
-      const f = (v: number) => {
-        const s = v / 255;
-        return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
-      };
-      return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
-    };
-    let bg: number[] = [];
-    for (let n: Element | null = el; n; n = n.parentElement) {
-      const c = rgb(getComputedStyle(n).backgroundColor);
-      if (c.length === 3 || (c.length === 4 && c[3] > 0.5)) {
-        bg = c;
-        break;
-      }
-    }
-    const fg = lum(rgb(getComputedStyle(el).color));
-    const back = lum(bg.length ? bg : [255, 255, 255]);
-    return (Math.max(fg, back) + 0.05) / (Math.min(fg, back) + 0.05);
-  });
-}
 
 test.describe("writing polish", () => {
   test("after the answer is shown, a wrong copy says which word differs", async ({ browser }) => {
@@ -32,12 +8,12 @@ test.describe("writing polish", () => {
     const piece = await startPiece(page, "topic");
     await page.route("**/api/writing/tests?language=es", (route) => route.fulfill({ json: [correcting(piece, "Tengo la perro y yo soy ido.", [
       { fixed: true, attempts: 0, rewrite: "el perro" },
-      { fixed: false, attempts: 3, rewrite: "yo he io", hint: "“io” should be “ido”.", answer: "yo he ido" },
+      { fixed: false, attempts: 2, rewrite: "yo he io", checked: "yo he io", marks: [{ start: 6, end: 8 }] },
     ])] }));
     await page.goto("/writing");
     await openMistake(page, "yo soy ido");
-    await expect(fixBox(page)).toContainText("The correction is “yo he ido”. Type it to finish.");
-    await expect(fixBox(page)).toContainText("Not quite. “io” should be “ido”.");
+    await expect(fixBox(page)).toContainText("yo soy ido → yo he ido");
+    await expect(fixBox(page).locator("mark")).toHaveText(["io"]);
     await context.close();
   });
 

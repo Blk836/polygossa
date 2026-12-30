@@ -139,7 +139,7 @@ class WritingCorrectionsApiTest extends WritingApiBase {
     void aMisspelledFixTheAiAcceptsIsNotFixed() throws Exception {
         long id = graded(user, "free", TWO_MISTAKES);
         AI.replyWhen(CHECK, "{\"results\": [{\"index\": 1, \"ok\": true}]}");
-        JsonNode fix = fixes(user, id, Map.of(1, "le problèmme"), 200).get("fixes").get(1);
+        JsonNode fix = fixes(user, id, Map.of(1, "le prroblème"), 200).get("fixes").get(1);
         assertThat(fix.get("fixed").asBoolean()).isFalse();
         assertThat(fix.get("attempts").asInt()).isEqualTo(1);
     }

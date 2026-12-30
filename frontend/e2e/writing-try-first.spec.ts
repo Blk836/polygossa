@@ -35,22 +35,22 @@ test.describe("trying before being helped", () => {
     await context.close();
   });
 
-  test("a wrong Check brings the explanation, the whole word and what is missing", async ({ browser }) => {
+  test("a wrong Check brings the answer, the explanation and the wrong word", async ({ browser }) => {
     const { context, page } = await writingLearner(browser);
     const piece = await open(page);
-    const tried: WritingFix = { fixed: false, attempts: 1, rewrite: "plusier", checked: "plusier", hint: "One more letter.",
-      marks: [{ start: 0, end: 7, missingLetter: true }] };
+    const tried: WritingFix = { fixed: false, attempts: 1, rewrite: "plusier", checked: "plusier",
+      marks: [{ start: 0, end: 7 }] };
     await page.route("**/api/writing/tests/*/fixes", (route) => route.fulfill({
-      json: shape(piece, [tried, none()[1]], [{ ...TWO[0], explanation: "The u is missing." }, TWO[1]]),
+      json: shape(piece, [tried, none()[1]], [{ ...TWO[0], corrected: "plusieurs", explanation: "The u is missing." }, TWO[1]]),
     }));
     await mistake(page, "plusiers").click();
     await rewrite(page, "plusiers").fill("plusier");
     await page.getByRole("button", { name: "Check", exact: true }).click();
     await expect(fixBox(page)).toContainText("The u is missing.");
-    await expect(fixBox(page)).toContainText("A letter is missing");
+    await expect(fixBox(page)).toContainText("plusiers → plusieurs");
     await expect(fixBox(page).locator("mark")).toHaveText(["plusier"]);
     await rewrite(page, "plusiers").fill("plusieurs");
-    await expect(fixBox(page).getByText("A letter is missing")).toHaveCount(0);
+    await expect(fixBox(page).locator("mark")).toHaveCount(0);
     await context.close();
   });
 

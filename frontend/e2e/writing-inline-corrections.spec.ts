@@ -16,7 +16,7 @@ function pending(piece: WritingPiece, fixes: WritingFix[], corrections: WritingC
   return {
     ...base,
     correctionsLeft: fixes.filter((f) => !f.fixed).length,
-    grade: { ...base.grade!, corrections: corrections.map((m, i) => ({ ...m, corrected: fixes[i].fixed ? m.corrected : null })) },
+    grade: { ...base.grade!, corrections: corrections.map((m, i) => ({ ...m, corrected: fixes[i].fixed || fixes[i].attempts ? m.corrected : null })) },
   };
 }
 
@@ -122,24 +122,22 @@ test.describe("fixing mistakes inside the essay", () => {
     await context.close();
   });
 
-  test("Check reviews typed fixes still red, marking wrong ones Not quite", async ({ browser }) => {
+  test("Check reviews only the open mistake and shows its answer when it is wrong", async ({ browser }) => {
     const { context, page } = await writingLearner(browser);
     const piece = await open(page);
-    const sent = await routeFixes(page, (b) => b.quiet
-      ? pending(piece, fixedAt([], Object.fromEntries(b.rewrites.map((r) => [r.index, { fixed: false, attempts: 0, rewrite: r.text }]))))
-      : pending(piece, fixedAt([], {
-        0: { fixed: false, attempts: 1, rewrite: "palabra0 peor", hint: "Look at the ending." },
-        1: { fixed: false, attempts: 1, rewrite: "palabra1 peor", hint: "Check the gender." },
-      })));
+    const sent = await routeFixes(page, (b) => pending(piece, fixedAt([], Object.fromEntries(
+      b.rewrites.map((r) => [r.index, { fixed: false, attempts: b.quiet ? 0 : 1, rewrite: r.text, checked: b.quiet ? undefined : r.text }])))));
     for (const i of [0, 1]) {
       await mistake(page, ELEVEN[i].original).click();
       await rewrite(page, ELEVEN[i].original).fill(`palabra${i} peor`);
     }
-    await page.getByRole("button", { name: "Check" }).click();
-    await expect.poll(() => sent.some((s) => !s.quiet)).toBe(true);
-    expect(sent.find((s) => !s.quiet)!.rewrites).toEqual([{ index: 0, text: "palabra0 peor" }, { index: 1, text: "palabra1 peor" }]);
+    await expect.poll(() => sent.length).toBe(1);
+    expect(sent[0]).toEqual({ rewrites: [{ index: 0, text: "palabra0 peor" }], quiet: true });
+    await fixBox(page).getByRole("button", { name: "Check" }).click();
+    await expect(fixBox(page)).toContainText("palabra1 mala → palabra1 buena");
+    expect(sent.filter((s) => !s.quiet)).toEqual([{ rewrites: [{ index: 1, text: "palabra1 peor" }] }]);
     await mistake(page, ELEVEN[0].original).click();
-    await expect(fixBox(page)).toContainText("Not quite. Look at the ending.");
+    await expect(fixBox(page)).not.toContainText("palabra0 buena");
     await context.close();
   });
 
@@ -155,8 +153,8 @@ test.describe("fixing mistakes inside the essay", () => {
     const all = page.getByRole("region", { name: "Your text" });
     await expect(all).toHaveCount(0);
     await expect(page.getByRole("button", { name: /^(Finish|Check)$/ })).toHaveCount(0);
-    await expect(all).toContainText("11 mistakes. Click one to see the fix.");
-    await expect(all.getByRole("button")).toHaveCount(11);
+    await expect(all).toContainText("11 mistakes fixed. Click one to see what you first wrote.");
+    await expect(all.locator("mark").getByRole("button")).toHaveCount(11);
     await context.close();
   });
 
