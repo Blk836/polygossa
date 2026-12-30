@@ -43,6 +43,10 @@ public record WritingFix(boolean fixed, int attempts, String rewrite, String che
                 && WritingDiff.sameButForAccents(rewrite, c.corrected());
     }
 
+    boolean own(Correction c) {
+        return fixed && rewrite != null && !WritingDiff.sameButForAccents(rewrite, c.corrected());
+    }
+
     static boolean allFixed(List<WritingFix> fixes) {
         return fixes.stream().allMatch(WritingFix::fixed);
     }
