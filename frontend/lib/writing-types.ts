@@ -28,18 +28,16 @@ export interface WritingGrade {
 export interface FixMark {
   start: number;
   end: number;
-  accent?: string;
-  missingLetter?: boolean;
 }
 
 export interface WritingFix {
   fixed: boolean;
   attempts: number;
   rewrite?: string;
-  hint?: string;
-  answer?: string;
   checked?: string;
   marks?: FixMark[];
+  accents?: boolean;
+  retry?: "right" | "missed" | "skipped";
 }
 
 export interface WritingSuggestion {
@@ -91,6 +89,7 @@ export interface WritingPiece {
   checkError?: string;
   improve?: WritingImprove;
   revisedPoints?: number;
+  retry?: number[];
 }
 
 export interface WritingSkillProgress {

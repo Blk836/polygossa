@@ -110,14 +110,14 @@ test.describe("writing practice", () => {
     await context.close();
   });
 
-  test("Check fixes a right rewrite and says Not quite to a wrong one", async ({ browser }) => {
+  test("Check fixes a right rewrite and shows the answer to a wrong one", async ({ browser }) => {
     const { context, page } = await writingLearner(browser);
     const piece = await startPiece(page, "topic");
     const content = "Tengo la perro y yo soy ido.";
     await routeHistory(page, [correcting(piece, content)]);
     const sent = await routeFixes(page, () => correcting(piece, content, [
       { fixed: true, attempts: 0, rewrite: "el perro" },
-      { fixed: false, attempts: 1, rewrite: "yo fui ido", hint: "Think about which auxiliary verb." },
+      { fixed: false, attempts: 1, rewrite: "yo fui ido" },
     ]));
     await page.goto("/writing");
     await (await openMistake(page, MISTAKES[0].original)).fill("el perro");
@@ -125,26 +125,26 @@ test.describe("writing practice", () => {
     await check(page).click();
 
     await expect(page.getByText("Corrections to do: 1")).toBeVisible();
-    expect(sent.at(-1)).toEqual([{ index: 0, text: "el perro" }, { index: 1, text: "yo fui ido" }]);
+    expect(sent.at(-1)).toEqual([{ index: 1, text: "yo fui ido" }]);
     await expect(corrections(page).getByRole("listitem").filter({ hasText: MISTAKES[0].explanation! })).toHaveCount(0);
     await expect(corrections(page).locator("mark", { hasText: "el perro" })).toHaveClass(/bg-good-soft/);
     await expect(rewriteBox(page, 0)).toHaveCount(0);
-    await openMistake(page, MISTAKES[1].original);
-    await expect(fixBox(page)).toContainText("Not quite. Think about which auxiliary verb.");
+    await expect(fixBox(page)).toContainText("yo soy ido → yo he ido");
+    await expect(fixBox(page)).toContainText(MISTAKES[1].explanation!);
     await expect(rewriteBox(page, 1)).toHaveValue("yo fui ido");
     await context.close();
   });
 
-  test("after three wrong tries the answer is shown and must still be typed", async ({ browser }) => {
+  test("after a wrong try the answer is shown and must still be typed", async ({ browser }) => {
     const { context, page } = await writingLearner(browser);
     const piece = await startPiece(page, "topic");
     await routeHistory(page, [correcting(piece, "Tengo la perro y yo soy ido.", [
       { fixed: true, attempts: 0, rewrite: "el perro" },
-      { fixed: false, attempts: 3, rewrite: "yo fui", hint: "Type the correction shown", answer: "yo he ido" },
+      { fixed: false, attempts: 1, rewrite: "yo fui" },
     ])]);
     await page.goto("/writing");
     await openMistake(page, MISTAKES[1].original);
-    await expect(fixBox(page)).toContainText("The correction is “yo he ido”. Type it to finish.");
+    await expect(fixBox(page)).toContainText("yo soy ido → yo he ido");
     await expect(rewriteBox(page, 1)).toBeVisible();
     const blocked = await rewriteBox(page, 1).evaluate((el) => {
       const event = new ClipboardEvent("paste", { bubbles: true, cancelable: true, clipboardData: new DataTransfer() });

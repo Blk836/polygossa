@@ -17,7 +17,7 @@ public class WritingGrader {
     public static final List<String> CRITERIA = List.of("task", "grammar", "vocabulary", "coherence");
     public static final List<String> FREE_CRITERIA = List.of("grammar", "vocabulary", "coherence");
 
-    public static final String PROMPT_VERSION = "2026-12-29.5";
+    public static final String PROMPT_VERSION = "2026-12-29.6";
 
     static final int MAX_CORRECTIONS = 15;
     static final int MAX_TIPS = 3;
@@ -71,8 +71,6 @@ public class WritingGrader {
 
     public record Rewrite(int index, Correction mistake, String text) {}
 
-    public record Verdict(boolean ok, String hint) {}
-
     private final AiClient ai;
 
     public WritingGrader(AiClient ai) {
@@ -91,7 +89,7 @@ public class WritingGrader {
         return s.count() < LEVEL_MINIMUM_WORDS ? grade.reading(null, TOO_SHORT) : grade;
     }
 
-    public Map<Integer, Verdict> check(Language language, String content, List<Rewrite> rewrites) {
+    public Map<Integer, Boolean> check(Language language, String content, List<Rewrite> rewrites) {
         String text = content.length() > CHECK_TEXT_CHARS ? content.substring(0, CHECK_TEXT_CHARS) + "…" : content;
         JsonNode r = ai.reply(AiJob.WRITING_CHECK, model(), WritingPrompts.check(language),
                 WritingPrompts.rewrites(text, rewrites)).json();
@@ -132,13 +130,17 @@ public class WritingGrader {
         for (JsonNode c : nodes) {
             String original = c.path("original").asString("").strip();
             String corrected = c.path("corrected").asString("").strip();
-            if (!original.isEmpty() && !corrected.isEmpty() && !original.equals(corrected)
+            if (!original.isEmpty() && !corrected.isEmpty() && !plain(original).equals(plain(corrected))
                     && out.size() < MAX_CORRECTIONS) {
                 out.add(new Correction(original, corrected, c.path("explanation").asString(""), null,
                         kind(c.path("kind").asString(""))));
             }
         }
         return out;
+    }
+
+    private static String plain(String text) {
+        return text.replace("œ", "oe").replace("Œ", "Oe");
     }
 
     private static String kind(String said) {
@@ -156,16 +158,15 @@ public class WritingGrader {
         return out;
     }
 
-    public static Map<Integer, Verdict> parseCheck(JsonNode r, List<Integer> asked) {
-        Map<Integer, Verdict> out = new HashMap<>();
+    public static Map<Integer, Boolean> parseCheck(JsonNode r, List<Integer> asked) {
+        Map<Integer, Boolean> out = new HashMap<>();
         for (Integer index : asked) {
-            out.put(index, new Verdict(false, ""));
+            out.put(index, false);
         }
         for (JsonNode node : r.path("results")) {
             int index = node.path("index").asInt(-1);
             if (out.containsKey(index)) {
-                boolean ok = node.path("ok").asBoolean(false);
-                out.put(index, new Verdict(ok, ok ? "" : node.path("hint").asString("")));
+                out.put(index, node.path("ok").asBoolean(false));
             }
         }
         return out;

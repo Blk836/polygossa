@@ -148,3 +148,29 @@ export function ladderText(ladder: WritingLadder): string {
 export function mistakeSummary(mistake: { explanation?: string | null; kind?: string | null }): string {
   return mistake.explanation || mistake.kind || "Something's wrong here";
 }
+
+export function unchanged(typed: string, original: string): boolean {
+  const squeezed = (s: string) => s.trim().replace(/\s+/g, " ");
+  return !typed.trim() || squeezed(typed) === squeezed(original);
+}
+
+const SENTENCE_END = /[.!?…]+["»”)]*\s+|\n+/g;
+
+export function gapSentence(content: string, corrections: WritingCorrection[], index: number): { before: string; after: string } | null {
+  const parts = highlightParts(content, corrections.map((c) => c.original));
+  const gap = parts.findIndex((p) => p.mistake === index);
+  if (gap < 0) return null;
+  const text = (some: TextPart[]) => some.map((p) => (p.mistake === undefined ? p.text : corrections[p.mistake].corrected ?? p.text)).join("");
+  const before = text(parts.slice(0, gap));
+  const after = text(parts.slice(gap + 1));
+  const start = [...before.matchAll(SENTENCE_END)].at(-1);
+  const end = after.matchAll(SENTENCE_END).next().value;
+  return {
+    before: start ? before.slice(start.index + start[0].length) : before,
+    after: end ? after.slice(0, end.index + end[0].trimEnd().length) : after,
+  };
+}
+
+export function fixedCount(count: number): string {
+  return `${count} ${count === 1 ? "mistake" : "mistakes"} fixed. Click one to see what you first wrote.`;
+}

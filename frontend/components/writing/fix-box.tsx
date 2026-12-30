@@ -1,105 +1,88 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
-import { inputClass } from "@/components/ui";
-import { AccentBar } from "@/components/writing/accent-bar";
-import { typeInto } from "@/lib/accents";
-import { accentsToAdd, carryMarks, markPieces } from "@/lib/fix-marks";
-import { mistakeSummary } from "@/lib/writing";
+import { useEffect, useRef, useState, type MouseEvent, type RefObject } from "react";
+import { Button, FailureNote } from "@/components/ui";
+import { Answer, AnswerField, type FieldHandle } from "@/components/writing/answer-field";
+import type { ApiError } from "@/lib/api";
+import { carryMarks } from "@/lib/fix-marks";
+import { mistakeSummary, unchanged } from "@/lib/writing";
 import type { WritingCorrection, WritingFix } from "@/lib/writing-types";
 
-const FIELD_TEXT = "font-reading [font-kerning:none] [font-variant-ligatures:none]";
+export const keepCursor = (e: MouseEvent) => e.preventDefault();
 
-export function FixBox({ mistake, fix, language, value, top, onHeight, onChange, onNow, onNext, onClose }: {
-  mistake: WritingCorrection;
-  fix: WritingFix;
-  language: string;
-  value: string;
-  top: number;
-  onHeight: (height: number) => void;
-  onChange: (v: string) => void;
-  onNow: () => void;
-  onNext: () => void;
-  onClose: () => void;
-}) {
-  const input = useRef<HTMLInputElement | null>(null);
-  const [pasteBlocked, setPasteBlocked] = useState(false);
-  const box = useRef<HTMLDivElement | null>(null);
-  const behind = useRef<HTMLSpanElement | null>(null);
-  const marks = carryMarks(fix.checked ?? mistake.original, fix.marks ?? [], value);
-  const accents = accentsToAdd(value, marks);
-
-  function followScroll() {
-    if (behind.current && input.current) behind.current.style.transform = `translateX(${-input.current.scrollLeft}px)`;
-  }
-
-  useLayoutEffect(followScroll);
-
+function useHeight(box: RefObject<HTMLDivElement | null>, onHeight: (height: number) => void) {
   useEffect(() => {
     const el = box.current;
     if (!el) return;
     const watch = new ResizeObserver(() => onHeight(el.offsetHeight));
     watch.observe(el);
     return () => watch.disconnect();
-  }, [onHeight]);
+  }, [box, onHeight]);
+}
 
-  function onKeyDown(e: KeyboardEvent<HTMLInputElement>) {
-    if (e.key === "Tab" && !e.shiftKey) {
-      e.preventDefault();
-      onNext();
-    } else if (e.key === "Escape") {
-      onClose();
-    } else if (e.key === "Enter") {
-      onNow();
-    }
+function useEscape(onClose: () => void) {
+  useEffect(() => {
+    const closeOnEscape = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [onClose]);
+}
+
+function shownMarks(mistake: WritingCorrection, fix: WritingFix, value: string) {
+  return fix.attempts > 0 ? carryMarks(fix.checked ?? mistake.original, fix.marks ?? [], value) : [];
+}
+
+export function FixBox({ mistake, fix, language, value, busy, error, onHeight, onChange, onCheck, onGiveUp, onNext, onClose }: {
+  mistake: WritingCorrection;
+  fix: WritingFix;
+  language: string;
+  value: string;
+  busy: boolean;
+  error: ApiError | string | null;
+  onHeight: (height: number) => void;
+  onChange: (v: string) => void;
+  onCheck: () => void;
+  onGiveUp: () => void;
+  onNext: () => void;
+  onClose: () => void;
+}) {
+  const box = useRef<HTMLDivElement | null>(null);
+  const field = useRef<FieldHandle>(null);
+  const [asked, setAsked] = useState(false);
+  const shown = fix.attempts > 0;
+  const marks = shownMarks(mistake, fix, value);
+
+  useHeight(box, onHeight);
+  useEscape(onClose);
+
+  function check() {
+    const same = !shown && unchanged(value, mistake.original);
+    setAsked(same);
+    if (!same && !busy) onCheck();
+    field.current?.focus();
+  }
+
+  function giveUp() {
+    setAsked(false);
+    onGiveUp();
+    field.current?.focus();
   }
 
   return (
-    <div ref={box} role="group" aria-label={`Fix “${mistake.original}”`} style={{ top }}
-      className="absolute inset-x-0 z-10 rounded-lg border border-line bg-card p-3 text-sm shadow-lg">
-      <p className="text-muted">{mistakeSummary(mistake)}</p>
-      {fix.answer && (
-        <p className="mt-2 font-medium">The correction is “<span lang={language}>{fix.answer}</span>”. Type it to finish.</p>
-      )}
-      {fix.attempts > 0 && <p className="mt-2 text-bad">Not quite.{fix.hint ? ` ${fix.hint}` : ""}</p>}
-      {marks.some((m) => m.missingLetter) && <p className="mt-2 font-medium">A letter is missing</p>}
-      {accents && <p className="mt-2 font-medium">Accents: <span lang={language}>{accents}</span></p>}
-      <div data-field className="relative mt-2 rounded-lg bg-card">
-        <div aria-hidden className={`${FIELD_TEXT} pointer-events-none absolute inset-0 border border-transparent px-3 py-2 text-sm text-transparent`}>
-          <div className="overflow-hidden whitespace-pre">
-            <span ref={behind} className="inline-block">
-              {markPieces(value, marks).map((p, i) => !p.marked ? <span key={i}>{p.text}</span> : (
-                <mark key={i} className={p.text
-                  ? "rounded-xs bg-bad-soft text-transparent shadow-[inset_0_-2px_var(--bad)]"
-                  : "absolute inset-y-0 w-0.5 bg-bad"}>{p.text}</mark>
-              ))}
-            </span>
-          </div>
-        </div>
-        <input
-          ref={input}
-          autoFocus
-          className={`${inputClass} ${FIELD_TEXT} relative`}
-          style={{ backgroundColor: "transparent" }}
-          onScroll={followScroll}
-          lang={language}
-          value={value}
-          spellCheck={false}
-          autoCorrect="off"
-          autoComplete="off"
-          aria-label={`Rewrite “${mistake.original}”`}
-          onChange={(e) => onChange(e.target.value)}
-          onKeyDown={onKeyDown}
-          onPaste={(e) => {
-            e.preventDefault();
-            setPasteBlocked(true);
-          }}
-        />
+    <div ref={box} role="group" aria-label={`Fix “${mistake.original}”`}
+      className="absolute inset-x-0 z-10 rounded-lg border border-line bg-card p-3 font-sans text-sm leading-normal whitespace-normal shadow-lg" lang="en">
+      <div aria-live="polite">
+        {shown ? <Answer {...mistake} language={language} /> : <p className="text-muted">{mistakeSummary(mistake)}</p>}
       </div>
-      {pasteBlocked && <p className="mt-1 text-xs text-muted">Pasting is turned off: type it yourself.</p>}
-      <div className="mt-2">
-        <AccentBar language={language} onPick={(letter) => input.current && typeInto(input.current, letter, onChange)} />
+      {shown && <p className="mt-1 text-muted">Type it to move on.</p>}
+      <AnswerField ref={field} label={`Rewrite “${mistake.original}”`} language={language} value={value} marks={marks}
+        restIsRight={shown && marks.length > 0 && value === fix.checked} onChange={onChange} onEnter={check} onTab={onNext} />
+      {asked && <p role="status" className="mt-2">Change the words first, or press “I don&apos;t know” to see the answer.</p>}
+      <div className="mt-3 flex flex-wrap gap-2">
+        <Button onMouseDown={keepCursor} onClick={check} disabled={busy}>{busy ? "Checking…" : "Check"}</Button>
+        {!shown && <Button variant="secondary" onMouseDown={keepCursor} onClick={giveUp} disabled={busy}>I don&apos;t know</Button>}
       </div>
+      <FailureNote error={error} />
     </div>
   );
 }

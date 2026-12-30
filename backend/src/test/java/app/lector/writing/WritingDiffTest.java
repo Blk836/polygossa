@@ -7,33 +7,34 @@ import org.junit.jupiter.api.Test;
 class WritingDiffTest {
 
     @Test
-    void namesTheFirstWordThatDiffers() {
-        assertThat(WritingDiff.hint("aux Étas-Unis", "aux États-Unis")).isEqualTo("“Étas-Unis” should be “États-Unis”.");
-        assertThat(WritingDiff.hint("j'y suis allée", "je suis allée")).isEqualTo("“j'y” should be “je”.");
+    void theLigatureAndSpacingDontMakeADifference() {
+        assertThat(WritingDiff.same("ma  soeur", "ma sœur")).isTrue();
+        assertThat(WritingDiff.same("l'école ", "l’école")).isTrue();
+        assertThat(WritingDiff.same("ma sour", "ma sœur")).isFalse();
+        assertThat(WritingDiff.same("l'ecole", "l’école")).isFalse();
     }
 
     @Test
-    void namesAMissingOrExtraWord() {
-        assertThat(WritingDiff.hint("je suis", "je suis allée")).isEqualTo("“allée” is missing.");
-        assertThat(WritingDiff.hint("je suis bien allée", "je suis allée")).isEqualTo("“bien” shouldn't be there.");
+    void accentsAreForgivenOnlyWhenTheMistakeWasSomethingElse() {
+        assertThat(WritingDiff.rightButForAccents("etait belle", "était belle", "etait beau")).isTrue();
+        assertThat(WritingDiff.rightButForAccents("etait beau", "était belle", "etait beau")).isFalse();
+        assertThat(WritingDiff.rightButForAccents("visite", "visité", "visite")).isFalse();
     }
 
     @Test
     void aWrongLetterOrAccentIsASlip() {
-        assertThat(WritingDiff.slip("Il y a des norritures - les pommes", "Il y a des nourritures : les pommes"))
-                .isEqualTo("Nearly: check the spelling of “norritures”.");
-        assertThat(WritingDiff.slip("la majorite du temps", "la majorité du temps"))
-                .isEqualTo("Nearly: check the accents on “majorite”.");
-        assertThat(WritingDiff.slip("a distance", "à distance")).isEqualTo("Nearly: check the accents on “a”.");
+        assertThat(WritingDiff.slips("Il y a des norritures - les pommes", "Il y a des nourritures : les pommes")).isTrue();
+        assertThat(WritingDiff.slips("la majorite du temps", "la majorité du temps")).isTrue();
+        assertThat(WritingDiff.slips("a distance", "à distance")).isTrue();
     }
 
     @Test
     void anotherFormOrWordIsNotASlip() {
-        assertThat(WritingDiff.slip("je mange", "j'ai mangé")).isNull();
-        assertThat(WritingDiff.slip("je suis allé", "je suis allée")).isNull();
-        assertThat(WritingDiff.slip("elles mangent", "elle mange")).isNull();
-        assertThat(WritingDiff.slip("Des oeufs", "des œufs")).isNull();
-        assertThat(WritingDiff.slip("un plat", "un repas")).isNull();
-        assertThat(WritingDiff.slip("je suis là", "je suis là.")).isNull();
+        assertThat(WritingDiff.slips("je mange", "j'ai mangé")).isFalse();
+        assertThat(WritingDiff.slips("je suis allé", "je suis allée")).isFalse();
+        assertThat(WritingDiff.slips("elles mangent", "elle mange")).isFalse();
+        assertThat(WritingDiff.slips("Des oeufs", "des œufs")).isFalse();
+        assertThat(WritingDiff.slips("un plat", "un repas")).isFalse();
+        assertThat(WritingDiff.slips("je suis là", "je suis là.")).isFalse();
     }
 }

@@ -32,9 +32,14 @@ final class WritingPrompts {
                 + "include any missing word the sentence needs, such as a subject, and every verb must agree with "
                 + "its own subject in that sentence. Correct but "
                 + "unnatural phrasing goes in \"tips\" (at most " + WritingGrader.MAX_TIPS + "), never in corrections. "
-                + "Comments and explanations in English, one short sentence each. A correction's explanation names what "
+                + "Comments in English, one short sentence each. A correction's explanation, in English, names what "
                 + "was wrong in the learner's own word, such as the missing letter, and gives the spelling or grammar "
                 + "rule when there is one. Never explain only that the correction is right or is the correct spelling. "
+                + "Write it in one or two short sentences for someone who doesn't know the rule: say what the learner's words "
+                + "mean or why they don't work, then why the correction does. Avoid grammar terms such as \"indirect object\" "
+                + "or \"auxiliary\"; use everyday words instead. For example, for \"le premier temps\" corrected to "
+                + "\"la première fois\": \"Temps is time in general; fois is one occasion, so 'the first time' is la "
+                + "première fois.\" "
                 + "A correction's \"kind\": one of " + String.join(", ", WritingGrader.KINDS) + "; it names the sort "
                 + "of mistake, never the correction itself. Reply with JSON: "
                 + "{\"rubric\": {" + rubric + "}, "
@@ -138,9 +143,8 @@ final class WritingPrompts {
                 + "fits the sentence and keeps its meaning, even if it differs from the suggested fix; spelling and "
                 + "accents count. To decide, put the rewrite back into its whole sentence in the text: a rewrite "
                 + "that is right alone but leaves the sentence wrong is not ok, unless what is wrong is another "
-                + "mistake elsewhere in the sentence. When it is not ok, \"hint\" is one short English "
-                + "sentence that helps without giving the answer. Reply with JSON: {\"results\": [{\"index\": number, \"ok\": boolean, "
-                + "\"hint\": string}]}.";
+                + "mistake elsewhere in the sentence. Reply with JSON: "
+                + "{\"results\": [{\"index\": number, \"ok\": boolean}]}.";
     }
 
     static String rewrites(String text, List<WritingGrader.Rewrite> rewrites) {

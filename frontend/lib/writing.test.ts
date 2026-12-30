@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { afterCorrections, countWriting, highlightParts, historyLabel, historyScore, ladderText, revisionStart, scoreBand, scoreBreakdown, scoreChanges } from "./writing";
+import { afterCorrections, countWriting, gapSentence, highlightParts, historyLabel, historyScore, ladderText, revisionStart, scoreBand, scoreBreakdown, scoreChanges, unchanged } from "./writing";
 import type { RubricScore } from "./types";
 
 describe("countWriting (mirrors the server's WritingRules.count)", () => {
@@ -134,5 +134,31 @@ describe("historyScore", () => {
 
   it("is a dash when nothing was marked", () => {
     expect(historyScore({})).toBe("–");
+  });
+});
+
+describe("unchanged", () => {
+  it("is true for the same words, whatever the spacing, and for nothing at all", () => {
+    expect(unchanged("  la  perro ", "la perro")).toBe(true);
+    expect(unchanged(" ", "la perro")).toBe(true);
+    expect(unchanged("el perro", "la perro")).toBe(false);
+  });
+});
+
+describe("gapSentence", () => {
+  const corrections = [
+    { original: "Le premier temps", corrected: "La première fois" },
+    { original: "je visite", corrected: null },
+    { original: "les gens était", corrected: "les gens étaient" },
+  ];
+  const content = "J'aime Montréal. Le premier temps que je visite, les gens était gentils! Et puis je suis parti.";
+
+  it("keeps only the mistake's sentence, with the other mistakes corrected where their answer is known", () => {
+    expect(gapSentence(content, corrections, 0)).toEqual({ before: "", after: " que je visite, les gens étaient gentils!" });
+    expect(gapSentence(content, corrections, 2)).toEqual({ before: "La première fois que je visite, ", after: " gentils!" });
+  });
+
+  it("has nothing to show when the mistake isn't in the text", () => {
+    expect(gapSentence("Autre chose.", corrections, 0)).toBeNull();
   });
 });

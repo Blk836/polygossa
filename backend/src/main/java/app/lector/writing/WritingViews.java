@@ -23,8 +23,6 @@ import tools.jackson.databind.ObjectMapper;
 @Component
 public class WritingViews {
 
-    public static final int REVEAL_AFTER = 3;
-
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record PieceDto(Long id, String kind, Language language, String level, String prompt, String skill,
                            Boolean review, int minWords,
@@ -33,33 +31,22 @@ public class WritingViews {
                            List<String> passReasons, String gradeError,
                            String gradeModel,
                            String gradePromptVersion, List<FixDto> fixes, Integer correctionsLeft, String checkError,
-                           ImproveDto improve, Integer revisedPoints) {
+                           ImproveDto improve, Integer revisedPoints, List<Integer> retry) {
 
         PieceDto withCheckError(String error) {
             return new PieceDto(id, kind, language, level, prompt, skill, review, minWords, unit, startedAt, status, content,
                     wordCount, submittedAt, grade, points, outOf, passed, passReasons, gradeError, gradeModel, gradePromptVersion, fixes,
-                    correctionsLeft, error, improve, revisedPoints);
+                    correctionsLeft, error, improve, revisedPoints, retry);
         }
     }
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
-    public record FixDto(boolean fixed, int attempts, String rewrite, String hint, String answer, String checked,
-                         List<WritingMarks.Mark> marks) {}
+    public record FixDto(boolean fixed, int attempts, String rewrite, String checked, List<WritingMarks.Mark> marks,
+                         Boolean accents, String retry) {}
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record ImproveDto(List<String> required, Map<String, List<Suggestion>> suggestions, String draft,
                              WritingImprovement.Revision revision, List<String> passReasons) {}
-
-    public record Fix(boolean fixed, int attempts, String rewrite, String hint, String checked) {
-
-        static Fix none() {
-            return new Fix(false, 0, null, null, null);
-        }
-
-        boolean revealed() {
-            return !fixed && attempts >= REVEAL_AFTER;
-        }
-    }
 
     private final ObjectMapper json;
     private final PromptBank bank = PromptBank.load();
@@ -90,9 +77,9 @@ public class WritingViews {
         return t.getGradeJson() == null ? null : json.readValue(t.getGradeJson(), Grade.class);
     }
 
-    public List<Fix> fixes(WritingTest t) {
+    public List<WritingFix> fixes(WritingTest t) {
         return t.getFixesJson() == null ? new ArrayList<>()
-                : new ArrayList<>(json.readValue(t.getFixesJson(), new TypeReference<List<Fix>>() {}));
+                : new ArrayList<>(json.readValue(t.getFixesJson(), new TypeReference<List<WritingFix>>() {}));
     }
 
     public WritingImprovement improvement(WritingTest t) {
@@ -124,9 +111,9 @@ public class WritingViews {
 
     WritingCoach.Piece coached(WritingTest t, Grade grade, WritingImprovement improvement) {
         boolean correcting = "correcting".equals(status(t));
-        List<Fix> fixes = fixes(t);
+        List<WritingFix> fixes = fixes(t);
         List<Correction> unsolved = correcting ? IntStream.range(0, fixes.size())
-                .filter(i -> !fixes.get(i).fixed() && !fixes.get(i).revealed())
+                .filter(i -> hides(fixes, i))
                 .mapToObj(i -> grade.corrections().get(i)).toList() : List.of();
         String text = correcting ? t.getContent()
                 : improvement.remarked() ? improvement.revision().content() : grade.correctedText();
@@ -152,8 +139,9 @@ public class WritingViews {
     public PieceDto dto(WritingTest t) {
         String status = status(t);
         Grade grade = grade(t);
-        List<Fix> fixes = fixes(t);
+        List<WritingFix> fixes = fixes(t);
         boolean correcting = "correcting".equals(status);
+        List<Integer> retry = correcting ? waiting(fixes) : null;
         Grade standing = standing(t);
         boolean revised = !Objects.equals(standing, grade);
         boolean submitted = t.getSubmittedAt() != null;
@@ -163,9 +151,9 @@ public class WritingViews {
                 correcting ? hidden(grade, fixes) : grade, grade == null ? null : WritingGrader.points(grade),
                 grade == null ? null : WritingGrader.outOf(grade), pass(t, standing).map(WritingPass.Result::passed).orElse(null),
                 pass(t, standing).map(WritingPass.Result::reasons).orElse(null), grade == null ? t.getGradeError() : null,
-                t.getGradeModel(), t.getGradePromptVersion(), fixes.isEmpty() ? null : views(fixes, grade),
+                t.getGradeModel(), t.getGradePromptVersion(), fixes.isEmpty() ? null : views(fixes, grade, correcting),
                 correctionsLeft(t, grade, fixes), null, improve(t, grade, status),
-                revised ? WritingGrader.points(standing) : null);
+                revised ? WritingGrader.points(standing) : null, retry);
     }
 
     private static Optional<WritingPass.Result> pass(WritingTest t, Grade grade) {
@@ -173,24 +161,30 @@ public class WritingViews {
                 : Optional.of(WritingPass.judge(grade));
     }
 
-    private static Integer correctionsLeft(WritingTest t, Grade grade, List<Fix> fixes) {
+    private static Integer correctionsLeft(WritingTest t, Grade grade, List<WritingFix> fixes) {
         return grade == null || t.getKind() == WritingKind.TEST ? null : (int) fixes.stream().filter(f -> !f.fixed()).count();
     }
 
-    private static List<FixDto> views(List<Fix> fixes, Grade grade) {
+    private static List<Integer> waiting(List<WritingFix> fixes) {
+        List<Integer> retry = WritingFix.toRetry(fixes);
+        return retry.isEmpty() ? null : retry;
+    }
+
+    private static boolean hides(List<WritingFix> fixes, int i) {
+        return !fixes.get(i).fixed() && !fixes.get(i).shown() || WritingFix.toRetry(fixes).contains(i);
+    }
+
+    private static List<FixDto> views(List<WritingFix> fixes, Grade grade, boolean correcting) {
         return IntStream.range(0, fixes.size()).mapToObj(i -> {
-            Fix f = fixes.get(i);
+            WritingFix f = fixes.get(i);
             Correction c = grade.corrections().get(i);
-            return new FixDto(f.fixed(), f.attempts(), f.rewrite(), f.hint(), f.revealed() ? c.corrected() : null,
-                    f.checked(), f.fixed() || !helped(f) ? null : marks(f, c));
+            boolean waiting = correcting && f.fixed() && hides(fixes, i);
+            return new FixDto(f.fixed(), f.attempts(), waiting ? null : f.rewrite(), f.checked(),
+                    f.fixed() || !f.shown() ? null : marks(f, c), f.rightButForAccents(c) ? true : null, f.retry());
         }).toList();
     }
 
-    private static boolean helped(Fix f) {
-        return f.attempts() > 0 || f.revealed();
-    }
-
-    private static List<WritingMarks.Mark> marks(Fix f, Correction c) {
+    private static List<WritingMarks.Mark> marks(WritingFix f, Correction c) {
         if (f.checked() == null) {
             return WritingMarks.between(c.original(), c.corrected());
         }
@@ -198,13 +192,11 @@ public class WritingViews {
                 ? WritingMarks.between(f.checked(), c.corrected()) : List.of();
     }
 
-    private static Grade hidden(Grade grade, List<Fix> fixes) {
+    private static Grade hidden(Grade grade, List<WritingFix> fixes) {
         List<Correction> corrections = IntStream.range(0, grade.corrections().size()).mapToObj(i -> {
             Correction c = grade.corrections().get(i);
-            Fix f = i < fixes.size() ? fixes.get(i) : null;
-            boolean shown = f != null && (f.fixed() || f.revealed());
-            boolean explained = f != null && (f.fixed() || helped(f));
-            return new Correction(c.original(), shown ? c.corrected() : null, explained ? c.explanation() : null,
+            boolean shown = i < fixes.size() && !hides(fixes, i);
+            return new Correction(c.original(), shown ? c.corrected() : null, shown ? c.explanation() : null,
                     null, c.kind());
         }).toList();
         return new Grade(grade.score(), grade.level(), grade.rubric(), corrections, null, grade.summary(),

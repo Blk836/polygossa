@@ -8,8 +8,8 @@ import { Listen } from "@/components/writing/listen";
 import { MarkedEssay } from "@/components/writing/marked-essay";
 import { ReviseBox } from "@/components/writing/revise-box";
 import type { RubricScore } from "@/lib/types";
-import type { WritingGrade, WritingPiece } from "@/lib/writing-types";
-import { criterionName, latestVersion, mistakeCount, passLine, reviseLabel, type LatestVersion } from "@/lib/writing";
+import type { WritingFix, WritingGrade, WritingPiece } from "@/lib/writing-types";
+import { criterionName, fixedCount, latestVersion, mistakeCount, passLine, reviseLabel, type LatestVersion } from "@/lib/writing";
 
 type Changed = (t: WritingPiece) => void;
 
@@ -25,7 +25,8 @@ export function Result({ piece, first, onChanged, onNew }: { piece: WritingPiece
       <Summary piece={piece} latest={latest} onRevise={revise} onNew={onNew} />
       <Parts key={`scores ${latest.text}`} piece={piece} latest={latest} onChanged={onChanged} />
       {revising && <ReviseBox piece={piece} onDone={(t) => { setRevising(false); onChanged(t); }} />}
-      <YourText key={latest.text} latest={latest} language={piece.language} />
+      {!latest.revised && piece.fixes?.length ? <CorrectedText piece={piece} grade={first} fixes={piece.fixes} />
+        : <YourText key={latest.text} latest={latest} language={piece.language} />}
       <Tips grade={latest.grade} language={piece.language} />
       {latest.revised ? <FirstTry piece={piece} grade={first} />
         : <Fold title="Corrected text and audio"><Listen piece={piece} text={first.correctedText ?? ""} /></Fold>}
@@ -120,13 +121,27 @@ function YourText({ latest: { text, grade }, language }: { latest: LatestVersion
   );
 }
 
-function TextWithFixes({ text, grade, language }: { text: string; grade: WritingGrade; language: string }) {
+function CorrectedText({ piece, grade, fixes }: { piece: WritingPiece; grade: WritingGrade; fixes: WritingFix[] }) {
+  const [original, setOriginal] = useState(false);
+  return (
+    <section aria-label="Your text" className="rounded-xl border border-line bg-card p-5">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="font-display text-lg font-semibold">Your text</h2>
+        <button type="button" aria-pressed={original} onClick={() => setOriginal((o) => !o)} className="text-sm font-medium text-accent hover:underline">What I wrote</button>
+      </div>
+      <p className="mb-2 text-sm text-muted">{original ? mistakeCount(grade.corrections) : fixedCount(fixes.length)}</p>
+      <TextWithFixes key={String(original)} text={piece.content ?? ""} grade={grade} language={piece.language} fixes={original ? [] : fixes} />
+    </section>
+  );
+}
+
+function TextWithFixes({ text, grade, language, fixes = [] }: { text: string; grade: WritingGrade; language: string; fixes?: WritingFix[] }) {
   const [open, setOpen] = useState<number | null>(null);
   const fix = open === null ? undefined : grade.corrections[open];
   return (
     <>
-      <MarkedEssay content={text} language={language} corrections={grade.corrections} fixes={[]} openIndex={open}
-        onOpen={(i) => setOpen((o) => (o === i ? null : i))} markRef={() => {}} />
+      <MarkedEssay content={text} language={language} corrections={grade.corrections} fixes={fixes} openIndex={open} fixesOpen
+        onOpen={(i) => setOpen((o) => (o === i ? null : i))} />
       <div aria-live="polite">
         {fix && (
           <div data-testid="fix" className="mt-3 rounded-lg bg-paper px-3 py-2 text-sm">

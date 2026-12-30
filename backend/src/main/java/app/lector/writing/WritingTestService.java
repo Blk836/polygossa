@@ -5,7 +5,6 @@ import app.lector.ai.WritingGrader.Grade;
 import app.lector.common.ApiException;
 import app.lector.token.Language;
 import app.lector.user.User;
-import app.lector.writing.WritingViews.Fix;
 import app.lector.writing.WritingViews.PieceDto;
 import java.time.Clock;
 import java.time.Instant;
@@ -143,7 +142,7 @@ public class WritingTestService {
             piece.graded(views.write(grade), grader.model(), WritingGrader.PROMPT_VERSION);
             if (piece.getKind() != WritingKind.TEST) {
                 int mistakes = grade.corrections().size();
-                piece.corrected(views.write(Collections.nCopies(mistakes, Fix.none())));
+                piece.corrected(views.write(Collections.nCopies(mistakes, WritingFix.none())));
                 if (mistakes == 0) {
                     piece.allCorrected(WritingViews.missed(piece, grade), clock.instant());
                 }

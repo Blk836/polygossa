@@ -51,10 +51,10 @@ class WritingQuietCheckApiTest extends WritingApiBase {
     }
 
     @Test
-    void aWrongFixCheckedQuietlyIsKeptButCountsNoTryAndShowsNoHint() throws Exception {
+    void aWrongFixCheckedQuietlyIsKeptButCountsNoTryAndShowsNothing() throws Exception {
         long id = graded(user, "free", TWO_MISTAKES);
         AI.replyWhen(CHECK, """
-                {"results": [{"index": 1, "ok": false, "hint": "Problème is masculine"}]}
+                {"results": [{"index": 1, "ok": false}]}
                 """);
         JsonNode fix = quiet(id, 1, "la problèmes").get("fixes").get(1);
         assertThat(fix.get("fixed").asBoolean()).isFalse();
@@ -69,7 +69,7 @@ class WritingQuietCheckApiTest extends WritingApiBase {
     void theSameTextIsNeverCheckedTwice() throws Exception {
         long id = graded(user, "free", TWO_MISTAKES);
         AI.replyWhen(CHECK, """
-                {"results": [{"index": 1, "ok": false, "hint": "Problème is masculine"}]}
+                {"results": [{"index": 1, "ok": false}]}
                 """);
         quiet(id, 1, "la problèmes");
         int calls = AI.requests().size();
@@ -90,11 +90,10 @@ class WritingQuietCheckApiTest extends WritingApiBase {
     void checkAfterAQuietMissStillCountsTheTry() throws Exception {
         long id = graded(user, "free", TWO_MISTAKES);
         AI.replyWhen(CHECK, """
-                {"results": [{"index": 1, "ok": false, "hint": "Problème is masculine"}]}
+                {"results": [{"index": 1, "ok": false}]}
                 """);
         quiet(id, 1, "la problèmes");
         JsonNode fix = fixes(user, id, Map.of(1, "la problèmes"), 200).get("fixes").get(1);
         assertThat(fix.get("attempts").asInt()).isEqualTo(1);
-        assertThat(fix.get("hint").asString()).isEqualTo("Problème is masculine");
     }
 }

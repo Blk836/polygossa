@@ -1,7 +1,5 @@
 package app.lector.writing;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
-import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -9,13 +7,7 @@ import java.util.regex.Pattern;
 
 public final class WritingMarks {
 
-    @JsonInclude(JsonInclude.Include.NON_NULL)
-    public record Mark(int start, int end, String accent, Boolean missingLetter) {
-
-        public Mark(int start, int end, String accent) {
-            this(start, end, accent, null);
-        }
-    }
+    public record Mark(int start, int end) {}
 
     private record Token(String text, int start, int end) {
 
@@ -51,10 +43,10 @@ public final class WritingMarks {
             switch (s.step()) {
                 case SAME -> { }
                 case NEAR -> marks.addAll(letters(s.typed(), s.answer().text()));
-                case WRONG, EXTRA -> marks.add(whole(s.typed(), s.answer()));
+                case WRONG, EXTRA -> marks.add(whole(s.typed()));
                 case MISSING -> {
                     if (opensGap(steps, i)) {
-                        marks.add(new Mark(at, at, null));
+                        marks.add(new Mark(at, at));
                     }
                 }
             }
@@ -119,8 +111,8 @@ public final class WritingMarks {
     }
 
     private static Step pair(Token typed, Token answer) {
-        String t = fold(typed.text());
-        String a = fold(answer.text());
+        String t = WritingDiff.fold(typed.text());
+        String a = WritingDiff.fold(answer.text());
         if (t.equals(a)) {
             return Step.SAME;
         }
@@ -142,17 +134,14 @@ public final class WritingMarks {
         if (t.length() == answer.length()) {
             List<Mark> marks = new ArrayList<>();
             for (int i = 0; i < t.length(); i++) {
-                String from = fold(t.substring(i, i + 1));
-                String to = fold(answer.substring(i, i + 1));
-                if (!from.equals(to)) {
-                    boolean accent = bare(from).equals(bare(to)) && !from.equalsIgnoreCase(to);
-                    marks.add(new Mark(typed.start() + i, typed.start() + i + 1, accent ? to : null));
+                if (!WritingDiff.fold(t.substring(i, i + 1)).equals(WritingDiff.fold(answer.substring(i, i + 1)))) {
+                    marks.add(new Mark(typed.start() + i, typed.start() + i + 1));
                 }
             }
             return marks;
         }
         if (t.length() < answer.length() || t.length() - answer.length() > 1) {
-            return List.of(whole(typed, new Token(answer, 0, answer.length())));
+            return List.of(whole(typed));
         }
         int same = 0;
         while (same < answer.length() && bare(t.substring(same, same + 1))
@@ -160,31 +149,16 @@ public final class WritingMarks {
             same++;
         }
         int start = typed.start() + same;
-        return List.of(new Mark(start, start + 1, null));
+        return List.of(new Mark(start, start + 1));
     }
 
-    private static Mark whole(Token typed, Token answer) {
-        boolean oneShort = answer != null && lacksOneLetter(typed.text(), answer.text());
-        return new Mark(typed.start(), typed.end(), null, oneShort ? true : null);
-    }
-
-    private static boolean lacksOneLetter(String typed, String answer) {
-        String t = bare(fold(typed));
-        String a = bare(fold(answer));
-        int same = 0;
-        while (same < Math.min(t.length(), a.length()) && t.charAt(same) == a.charAt(same)) {
-            same++;
-        }
-        return a.length() == t.length() + 1 && a.substring(same + 1).equals(t.substring(same));
+    private static Mark whole(Token typed) {
+        return new Mark(typed.start(), typed.end());
     }
 
     private static List<Token> tokens(String text) {
         return text == null ? List.of() : TOKEN.matcher(text).results()
                 .map(m -> new Token(m.group(), m.start(), m.end())).toList();
-    }
-
-    private static String fold(String s) {
-        return Normalizer.normalize(s, Normalizer.Form.NFC).replace('’', '\'').replace("œ", "oe").replace("Œ", "Oe");
     }
 
     private static String bare(String s) {

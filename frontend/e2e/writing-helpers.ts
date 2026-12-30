@@ -41,7 +41,7 @@ export function correcting(t: WritingPiece, content: string, fixes: WritingFix[]
       level: "A2",
       summary: "Watch your genders.",
       rubric: RUBRIC,
-      corrections: MISTAKES.map((m, i) => ({ ...m, corrected: fixes[i].fixed || fixes[i].answer ? m.corrected : null })),
+      corrections: MISTAKES.map((m, i) => ({ ...m, corrected: fixes[i].fixed || fixes[i].attempts ? m.corrected : null })),
       correctedText: null,
       tips: [{ original: "muy bueno", better: "buenísimo", explanation: "More natural here." }],
     },
@@ -93,4 +93,28 @@ export async function top(locator: Locator) {
   const box = await locator.boundingBox();
   expect(box, "element has a box").not.toBeNull();
   return Math.round(box!.y);
+}
+
+export async function contrast(locator: Locator): Promise<number> {
+  return locator.evaluate((el) => {
+    const rgb = (c: string) => (c.match(/[\d.]+/g) ?? []).slice(0, 4).map(Number);
+    const lum = ([r, g, b]: number[]) => {
+      const f = (v: number) => {
+        const s = v / 255;
+        return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+      };
+      return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+    };
+    let bg: number[] = [];
+    for (let n: Element | null = el; n; n = n.parentElement) {
+      const c = rgb(getComputedStyle(n).backgroundColor);
+      if (c.length === 3 || (c.length === 4 && c[3] > 0.5)) {
+        bg = c;
+        break;
+      }
+    }
+    const fg = lum(rgb(getComputedStyle(el).color));
+    const back = lum(bg.length ? bg : [255, 255, 255]);
+    return (Math.max(fg, back) + 0.05) / (Math.min(fg, back) + 0.05);
+  });
 }
