@@ -59,7 +59,7 @@ tasks.test {
     useJUnitPlatform()
     maxParallelForks = (findProperty("test.forks") as String?)?.toInt()
         ?: (Runtime.getRuntime().availableProcessors() - 2).coerceIn(1, 4)
-    jvmArgs("-XX:TieredStopAtLevel=1", "-XX:+UseSerialGC")
+    jvmArgs("-XX:TieredStopAtLevel=1", "-XX:ReservedCodeCacheSize=128m", "-XX:+UseSerialGC")
     testShard?.let { (index, count) ->
         exclude { file ->
             !file.isDirectory && Math.floorMod(

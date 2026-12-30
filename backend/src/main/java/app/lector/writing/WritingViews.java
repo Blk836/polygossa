@@ -42,7 +42,7 @@ public class WritingViews {
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record FixDto(boolean fixed, int attempts, String rewrite, String checked, List<WritingMarks.Mark> marks,
-                         Boolean accents, String retry) {}
+                         Boolean accents, Boolean own, String retry) {}
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record ImproveDto(List<String> required, Map<String, List<Suggestion>> suggestions, String draft,
@@ -180,7 +180,8 @@ public class WritingViews {
             Correction c = grade.corrections().get(i);
             boolean waiting = correcting && f.fixed() && hides(fixes, i);
             return new FixDto(f.fixed(), f.attempts(), waiting ? null : f.rewrite(), f.checked(),
-                    f.fixed() || !f.shown() ? null : marks(f, c), f.rightButForAccents(c) ? true : null, f.retry());
+                    f.fixed() || !f.shown() ? null : marks(f, c), f.rightButForAccents(c) ? true : null,
+                    !waiting && f.own(c) ? true : null, f.retry());
         }).toList();
     }
 

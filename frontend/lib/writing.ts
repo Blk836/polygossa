@@ -1,5 +1,5 @@
 import type { RubricScore } from "./types";
-import type { WritingCorrection, WritingGrade, WritingLadder, WritingPiece } from "./writing-types";
+import type { WritingCorrection, WritingFix, WritingGrade, WritingLadder, WritingPiece } from "./writing-types";
 
 const WORD = /[\p{L}\p{M}\p{N}]+/gu;
 const CHARACTER = /[\p{L}\p{N}]/gu;
@@ -154,13 +154,17 @@ export function unchanged(typed: string, original: string): boolean {
   return !typed.trim() || squeezed(typed) === squeezed(original);
 }
 
+export function fixedWords(mistake: WritingCorrection, fix?: WritingFix): string | null | undefined {
+  return fix?.own ? fix.rewrite : mistake.corrected ?? fix?.rewrite;
+}
+
 const SENTENCE_END = /[.!?…]+["»”)]*\s+|\n+/g;
 
-export function gapSentence(content: string, corrections: WritingCorrection[], index: number): { before: string; after: string } | null {
+export function gapSentence(content: string, corrections: WritingCorrection[], index: number, fixes: WritingFix[] = []): { before: string; after: string } | null {
   const parts = highlightParts(content, corrections.map((c) => c.original));
   const gap = parts.findIndex((p) => p.mistake === index);
   if (gap < 0) return null;
-  const text = (some: TextPart[]) => some.map((p) => (p.mistake === undefined ? p.text : corrections[p.mistake].corrected ?? p.text)).join("");
+  const text = (some: TextPart[]) => some.map((p) => (p.mistake === undefined ? p.text : fixedWords(corrections[p.mistake], fixes[p.mistake]) ?? p.text)).join("");
   const before = text(parts.slice(0, gap));
   const after = text(parts.slice(gap + 1));
   const start = [...before.matchAll(SENTENCE_END)].at(-1);

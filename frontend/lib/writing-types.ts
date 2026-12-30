@@ -37,6 +37,7 @@ export interface WritingFix {
   checked?: string;
   marks?: FixMark[];
   accents?: boolean;
+  own?: boolean;
   retry?: "right" | "missed" | "skipped";
 }
 

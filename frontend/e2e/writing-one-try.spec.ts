@@ -147,8 +147,10 @@ test.describe("shown mistakes come back once", () => {
     await expect(again(page).getByRole("heading")).toHaveText("Try these again: 1");
     await expect(answerBox(page)).toBeFocused();
     await expect(answerBox(page)).toHaveValue("");
+    await answerBox(page).fill("yo he");
     await button(page, "I don't know").click();
     await expect(again(page).getByTestId("answer")).toContainText("yo soy ido → yo he ido");
+    await expect(again(page)).not.toContainText("You typed");
     await expect(again(page)).toContainText("Use haber for the perfect.");
     await button(page, "Next").click();
     await expect(page.getByRole("region", { name: "Your text" })).toBeVisible();
@@ -161,6 +163,7 @@ test.describe("shown mistakes come back once", () => {
     await open(page, start({ fixed: true, attempts: 1, rewrite: "el perro" }, { fixed: false, attempts: 1 }),
       (c, t) => (c.path === "retries" ? retrying(t, [1], ["right"]) : retrying(t, [0, 1])));
     await (await openMistake(page, "yo soy ido")).fill("yo he ido");
+    await button(page, "Continue").click();
     await expect(again(page).getByRole("heading")).toHaveText("Try these again: 2");
     await answerBox(page).fill("el perro");
     await button(page, "Check").click();

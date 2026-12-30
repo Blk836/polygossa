@@ -158,6 +158,12 @@ describe("gapSentence", () => {
     expect(gapSentence(content, corrections, 2)).toEqual({ before: "La première fois que je visite, ", after: " gentils!" });
   });
 
+  it("shows my own accepted wording of another mistake", () => {
+    const own = { fixed: true, attempts: 0, rewrite: "les gens semblaient", own: true };
+    const shown = { fixed: true, attempts: 1 };
+    expect(gapSentence(content, corrections, 0, [shown, shown, own])!.after).toBe(" que je visite, les gens semblaient gentils!");
+  });
+
   it("has nothing to show when the mistake isn't in the text", () => {
     expect(gapSentence("Autre chose.", corrections, 0)).toBeNull();
   });
