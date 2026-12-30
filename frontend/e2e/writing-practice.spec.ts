@@ -101,7 +101,7 @@ test.describe("writing practice", () => {
     await expect(page.locator("mark")).toHaveText(["la perro", "yo soy ido"]);
     for (const i of [0, 1]) {
       await expect(await openMistake(page, MISTAKES[i].original)).toHaveValue(MISTAKES[i].original);
-      await expect(fixBox(page)).toContainText(MISTAKES[i].explanation);
+      await expect(fixBox(page)).toContainText(MISTAKES[i].explanation!);
     }
     await expect(page.getByText("el perro")).toHaveCount(0);
     await expect(page.getByText("Corrected", { exact: true })).toHaveCount(0);
@@ -126,7 +126,7 @@ test.describe("writing practice", () => {
 
     await expect(page.getByText("Corrections to do: 1")).toBeVisible();
     expect(sent.at(-1)).toEqual([{ index: 0, text: "el perro" }, { index: 1, text: "yo fui ido" }]);
-    await expect(corrections(page).getByRole("listitem").filter({ hasText: MISTAKES[0].explanation })).toHaveCount(0);
+    await expect(corrections(page).getByRole("listitem").filter({ hasText: MISTAKES[0].explanation! })).toHaveCount(0);
     await expect(corrections(page).locator("mark", { hasText: "el perro" })).toHaveClass(/bg-good-soft/);
     await expect(rewriteBox(page, 0)).toHaveCount(0);
     await openMistake(page, MISTAKES[1].original);

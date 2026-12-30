@@ -182,8 +182,12 @@ public class WritingViews {
             Fix f = fixes.get(i);
             Correction c = grade.corrections().get(i);
             return new FixDto(f.fixed(), f.attempts(), f.rewrite(), f.hint(), f.revealed() ? c.corrected() : null,
-                    f.checked(), f.fixed() ? null : marks(f, c));
+                    f.checked(), f.fixed() || !helped(f) ? null : marks(f, c));
         }).toList();
+    }
+
+    private static boolean helped(Fix f) {
+        return f.attempts() > 0 || f.revealed();
     }
 
     private static List<WritingMarks.Mark> marks(Fix f, Correction c) {
@@ -197,8 +201,11 @@ public class WritingViews {
     private static Grade hidden(Grade grade, List<Fix> fixes) {
         List<Correction> corrections = IntStream.range(0, grade.corrections().size()).mapToObj(i -> {
             Correction c = grade.corrections().get(i);
-            boolean shown = i < fixes.size() && (fixes.get(i).fixed() || fixes.get(i).revealed());
-            return new Correction(c.original(), shown ? c.corrected() : null, c.explanation());
+            Fix f = i < fixes.size() ? fixes.get(i) : null;
+            boolean shown = f != null && (f.fixed() || f.revealed());
+            boolean explained = f != null && (f.fixed() || helped(f));
+            return new Correction(c.original(), shown ? c.corrected() : null, explained ? c.explanation() : null,
+                    null, c.kind());
         }).toList();
         return new Grade(grade.score(), grade.level(), grade.rubric(), corrections, null, grade.summary(),
                 grade.tips(), grade.levelReason());

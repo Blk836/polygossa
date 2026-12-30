@@ -1,7 +1,7 @@
 "use client";
 
 import type { WritingCorrection, WritingFix } from "@/lib/writing-types";
-import { highlightParts } from "@/lib/writing";
+import { highlightParts, mistakeSummary } from "@/lib/writing";
 
 export function MarkedEssay({ content, language, corrections, fixes, openIndex, onOpen, markRef }: {
   content: string;
@@ -27,7 +27,7 @@ export function MarkedEssay({ content, language, corrections, fixes, openIndex, 
           }
           return (
             <mark key={i} className="rounded bg-bad-soft" ref={(el) => markRef(m, el)}>
-              <button type="button" title={corrections[m].explanation} aria-expanded={openIndex === m}
+              <button type="button" title={mistakeSummary(corrections[m])} aria-expanded={openIndex === m}
                 className="px-0.5 underline decoration-bad decoration-2 underline-offset-4" onClick={() => onOpen(m)}>
                 {p.text}
               </button>

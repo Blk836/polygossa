@@ -44,6 +44,13 @@ class WritingPromptsTest {
     }
 
     @Test
+    void eachCorrectionIsGivenAKind() {
+        assertThat(WritingPrompts.grade(topic(null), WritingGrader.CRITERIA))
+                .contains("\"kind\": one of").contains("Spelling").contains("Missing word")
+                .contains("never the correction itself");
+    }
+
+    @Test
     void aRewriteIsCheckedInsideItsWholeSentence() {
         assertThat(WritingPrompts.check(Language.FR))
                 .contains("put the rewrite back into its whole sentence")

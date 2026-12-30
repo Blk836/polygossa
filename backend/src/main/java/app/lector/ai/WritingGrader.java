@@ -17,25 +17,29 @@ public class WritingGrader {
     public static final List<String> CRITERIA = List.of("task", "grammar", "vocabulary", "coherence");
     public static final List<String> FREE_CRITERIA = List.of("grammar", "vocabulary", "coherence");
 
-    public static final String PROMPT_VERSION = "2026-12-29.4";
+    public static final String PROMPT_VERSION = "2026-12-29.5";
 
     static final int MAX_CORRECTIONS = 15;
     static final int MAX_TIPS = 3;
     private static final int CHECK_TEXT_CHARS = 3000;
     private static final int LEVEL_MINIMUM_WORDS = 40;
     private static final String TOO_SHORT = "Too short to judge a level";
+    static final List<String> KINDS = List.of("Spelling", "Accent", "Capital letter", "Punctuation", "Agreement",
+            "Verb form", "Verb tense", "Word choice", "Preposition", "Article", "Word order", "Missing word",
+            "Extra word");
 
     public record RubricScore(String criterion, int score, String comment) {}
 
     public record Correction(String original, String corrected, String explanation,
-                             @JsonInclude(JsonInclude.Include.NON_NULL) Boolean missed) {
+                             @JsonInclude(JsonInclude.Include.NON_NULL) Boolean missed,
+                             @JsonInclude(JsonInclude.Include.NON_NULL) String kind) {
 
         public Correction(String original, String corrected, String explanation) {
-            this(original, corrected, explanation, null);
+            this(original, corrected, explanation, null, null);
         }
 
         public Correction asMissed() {
-            return new Correction(original, corrected, explanation, true);
+            return new Correction(original, corrected, explanation, true, kind);
         }
     }
 
@@ -130,10 +134,15 @@ public class WritingGrader {
             String corrected = c.path("corrected").asString("").strip();
             if (!original.isEmpty() && !corrected.isEmpty() && !original.equals(corrected)
                     && out.size() < MAX_CORRECTIONS) {
-                out.add(new Correction(original, corrected, c.path("explanation").asString("")));
+                out.add(new Correction(original, corrected, c.path("explanation").asString(""), null,
+                        kind(c.path("kind").asString(""))));
             }
         }
         return out;
+    }
+
+    private static String kind(String said) {
+        return KINDS.stream().filter(k -> k.equalsIgnoreCase(said.strip())).findFirst().orElse(null);
     }
 
     private static List<Tip> tips(JsonNode nodes) {

@@ -17,7 +17,14 @@ export function useCorrections(first: WritingPiece) {
   const sentQuietly = useRef<Record<number, string>>(lastTried(first.fixes ?? []));
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const marks = useRef<Record<number, HTMLElement | null>>({});
+  const [solved, setSolved] = useState<number | null>(null);
   const fixes = piece.fixes ?? [];
+
+  function receive(next: WritingPiece) {
+    const newly = (next.fixes ?? []).findIndex((f, i) => f.fixed && !fixes[i]?.fixed);
+    if (newly >= 0) setSolved(newly);
+    setPiece(next);
+  }
 
   function openAt(index: number | null) {
     const el = index === null ? null : marks.current[index];
@@ -30,7 +37,7 @@ export function useCorrections(first: WritingPiece) {
     sentQuietly.current[index] = typed;
     try {
       const next = await api<WritingPiece>(`writing/tests/${piece.id}/fixes`, { body: { rewrites: [{ index, text }], quiet: true } });
-      setPiece(next);
+      receive(next);
       if (next.fixes?.[index]?.fixed) openAt(nextRed(next.fixes, index));
     } catch {
       delete sentQuietly.current[index];
@@ -50,7 +57,7 @@ export function useCorrections(first: WritingPiece) {
     setError(null);
     try {
       const next = await api<WritingPiece>(`writing/tests/${piece.id}/fixes`, { body: { rewrites: sent } });
-      setPiece(next);
+      receive(next);
       setError(next.checkError ?? null);
     } catch (e) {
       setError(e instanceof ApiError ? e : String(e));
@@ -62,7 +69,7 @@ export function useCorrections(first: WritingPiece) {
   const suggested = (t: WritingPiece) => setPiece((p) => ({ ...p, improve: t.improve }));
 
   return {
-    suggested, piece, fixes, rewrites, busy, error, openAt, change, quiet, check,
+    suggested, solved, piece, fixes, rewrites, busy, error, openAt, change, quiet, check,
     markRef: (i: number, el: HTMLElement | null) => { marks.current[i] = el; },
     shown: open && !fixes[open.index]?.fixed ? open : null,
     done: fixes.length > 0 && fixes.every((f) => f.fixed),

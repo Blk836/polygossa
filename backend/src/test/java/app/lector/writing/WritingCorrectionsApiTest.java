@@ -24,7 +24,7 @@ class WritingCorrectionsApiTest extends WritingApiBase {
     private static final String CORRECTABLE_PASS = """
             {"level": "A1", "rubric": {"task": {"score": 5}, "grammar": {"score": 4}, "vocabulary": {"score": 4},
              "coherence": {"score": 4}}, "corrections": [{"original": "je suis allé", "corrected": "je suis allée",
-             "explanation": "Agreement"}], "correctedText": "Texte corrigé.", "summary": "s"}
+             "explanation": "Agreement", "kind": "agreement"}], "correctedText": "Texte corrigé.", "summary": "s"}
             """;
 
     private static final String CHECK = "Rewrites to check";
@@ -37,7 +37,7 @@ class WritingCorrectionsApiTest extends WritingApiBase {
         assertThat(piece.get("correctionsLeft").asInt()).isEqualTo(1);
         JsonNode mistake = piece.get("grade").get("corrections").get(0);
         assertThat(mistake.get("original").asString()).isEqualTo("je suis allé");
-        assertThat(mistake.get("explanation").asString()).isEqualTo("Agreement");
+        assertThat(mistake.has("explanation") && !mistake.get("explanation").isNull()).isFalse();
         assertThat(mistake.path("corrected").isNull() || mistake.path("corrected").isMissingNode()).isTrue();
         assertThat(piece.get("grade").path("correctedText").isNull()
                 || piece.get("grade").path("correctedText").isMissingNode()).isTrue();
@@ -86,12 +86,33 @@ class WritingCorrectionsApiTest extends WritingApiBase {
     }
 
     @Test
+    void theHelpComesOnlyAfterAWrongCheck() throws Exception {
+        long id = graded(user, "topic", CORRECTABLE_PASS);
+        JsonNode before = api.get(user, "/api/writing/tests/" + id, 200);
+        assertThat(before.get("grade").get("corrections").get(0).get("kind").asString()).isEqualTo("Agreement");
+        assertThat(before.get("fixes").get(0).has("marks")).isFalse();
+        assertThat(before.get("grade").get("corrections").get(0).path("explanation").asString("")).isEmpty();
+        AI.replyWhen(CHECK, "{\"results\": [{\"index\": 0, \"ok\": false, \"hint\": \"Look again\"}]}");
+        JsonNode after = fixes(user, id, Map.of(0, "je suis allez"), 200);
+        assertThat(after.get("grade").get("corrections").get(0).get("explanation").asString()).isEqualTo("Agreement");
+        assertThat(after.get("fixes").get(0).has("marks")).isTrue();
+    }
+
+    @Test
+    void aRightFirstTryShowsTheExplanation() throws Exception {
+        long id = graded(user, "free", TWO_MISTAKES);
+        JsonNode piece = fixes(user, id, Map.of(0, "je suis allée"), 200);
+        assertThat(piece.get("grade").get("corrections").get(0).path("explanation").asString("")).isNotEmpty();
+        assertThat(piece.get("grade").get("corrections").get(1).path("explanation").asString("")).isEmpty();
+    }
+
+    @Test
     void theMistakeIsLocatedWithoutGivingTheAnswerAway() throws Exception {
         long id = graded(user, "free", TWO_MISTAKES);
-        JsonNode piece = api.get(user, "/api/writing/tests/" + id, 200);
+        AI.replyWhen(CHECK, "{\"results\": [{\"index\": 1, \"ok\": false, \"hint\": \"Gender\"}]}");
+        JsonNode piece = fixes(user, id, Map.of(1, "la problème"), 200);
         JsonNode fix = piece.get("fixes").get(1);
         assertThat(fix.get("marks").toString()).isEqualTo("[{\"start\":0,\"end\":2}]");
-        assertThat(fix.has("checked")).isFalse();
         assertThat(piece.toString()).doesNotContain("le problème");
         assertThat(fixes(user, id, Map.of(0, "je suis allée"), 200).get("fixes").get(0).has("marks")).isFalse();
     }
@@ -113,7 +134,7 @@ class WritingCorrectionsApiTest extends WritingApiBase {
         AI.setFailing(true);
         JsonNode fix = fixes(user, id, Map.of(1, "le probleme"), 200).get("fixes").get(1);
         assertThat(fix.has("checked")).isFalse();
-        assertThat(fix.get("marks").toString()).isEqualTo("[{\"start\":0,\"end\":2}]");
+        assertThat(fix.has("marks")).isFalse();
     }
 
     @Test

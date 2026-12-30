@@ -49,7 +49,7 @@ test.describe("fixing mistakes inside the essay", () => {
     await open(page);
     await expect(page.locator("mark.bg-bad-soft")).toHaveCount(11);
     await expect(page.getByRole("textbox")).toHaveCount(0);
-    await expect(mistake(page, ELEVEN[0].original)).toHaveAttribute("title", ELEVEN[0].explanation);
+    await expect(mistake(page, ELEVEN[0].original)).toHaveAttribute("title", ELEVEN[0].explanation!);
     await context.close();
   });
 
@@ -58,7 +58,7 @@ test.describe("fixing mistakes inside the essay", () => {
     await open(page);
     await mistake(page, ELEVEN[3].original).click();
     await expect(fixBox(page)).toHaveCount(1);
-    await expect(fixBox(page)).toContainText(ELEVEN[3].explanation);
+    await expect(fixBox(page)).toContainText(ELEVEN[3].explanation!);
     await expect(rewrite(page, ELEVEN[3].original)).toHaveValue(ELEVEN[3].original);
     await expect(rewrite(page, ELEVEN[3].original)).toBeFocused();
     const m = (await mistake(page, ELEVEN[3].original).boundingBox())!;
@@ -70,7 +70,7 @@ test.describe("fixing mistakes inside the essay", () => {
     await expect(rewrite(page, ELEVEN[3].original)).toHaveValue(`${ELEVEN[3].original}ñ`);
     await mistake(page, ELEVEN[5].original).click();
     await expect(fixBox(page)).toHaveCount(1);
-    await expect(fixBox(page)).toContainText(ELEVEN[5].explanation);
+    await expect(fixBox(page)).toContainText(ELEVEN[5].explanation!);
     await context.close();
   });
 
