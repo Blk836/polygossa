@@ -39,7 +39,8 @@ The user is the product manager and doesn't read the code line by line, so the c
 7. Commit each step (scenarios, failing tests, implementation, a fix) as its own commit saying what changed and why.
    Work on a feature branch, push it, open a pull request (`gh pr create`) and merge it yourself
    (`gh pr merge --merge --delete-branch`, keeping the commits) only when GitHub's checks on its latest commit are
-   green (`gh pr checks --watch`). If main moved since, merge it in and let them run again. Keep few branches
+   green (`gh pr checks --watch`) and, for anything a person can see or do, you have tried it (see "Try it before
+   merging"). If main moved since, merge it in and let them run again. Keep few branches
    finishing at once, since each merge sends the others round again (the repository is a personal one, so GitHub's
    merge queue isn't available): put small related changes in one pull request, and push a branch once, when its
    commits are ready, since every push starts a run. If a check fails, fix it on the branch and re-run only the
@@ -48,9 +49,22 @@ The user is the product manager and doesn't read the code line by line, so the c
    list below, re-run the failed jobs, merge, and say so in the report. `gh pr merge` can't merge a workflow-file change without the CLI's `workflow`
    scope: merge locally with `git merge --no-ff` and push.
    After merging, leave the worktree and update the main folder with `git pull --ff-only origin main`, only if it is
-   on main; if it isn't, or git refuses, leave it alone and say so. Never restart the user's servers: they do that
-   themselves, so say when a merge needs a restart or `npm ci`.
+   on main; if it isn't, or git refuses, leave it alone and say so. Restart the user's servers only to try a branch:
+   otherwise they do that themselves, so say when a merge needs a restart or `npm ci`.
    Merging is the end: deploy only when the user asks (the `production` skill).
+
+### Try it before merging
+Passing tests don't prove that a feature works well or looks right. So when a change affects anything a person can
+see or do, use it in Claude in Chrome while GitHub's checks run, in the user's own app: their account, database and
+AI. The `verify` skill has the steps ("Trying a branch before merging").
+- Go through the whole flow as a learner would, not only the part that changed: make mistakes, try an edge case, and
+  judge whether it is clear and pleasant as well as whether it works.
+- Fix what is broken or confusing in the change (a failing test first), push, and try that part again. Report other
+  problems you notice instead of fixing them.
+- Merge only when both the checks and this are good. In the report, say what you tried, what you saw and what you
+  couldn't try. If nobody can see the change, say so and skip this.
+- Ask the user first if the branch has a new migration or could otherwise alter or delete existing data: that changes
+  their real database before the merge, and switching back doesn't undo it.
 
 ### Flaky tests (tech debt)
 End-to-end tests that fail in a full run on a loaded machine but pass alone are listed, with when they were seen, in
@@ -62,7 +76,8 @@ test is fixed.
 Several Claude sessions work on this repository at once, and in one shared folder they would switch branches under
 each other. So a session that changes files first moves into its own worktree (`EnterWorktree`, a new branch from
 `origin/main` under `.claude/worktrees/`) and works, commits and pushes only there. The main folder belongs to the
-user and the IntelliJ dev servers: apart from the pull after a merge (step 7), don't switch, check out, reset, rebase
+user and the IntelliJ dev servers: apart from the pull after a merge (step 7) and trying a branch before
+merging, don't switch, check out, reset, rebase
 or stash there (the commands that discard work are also denied in `.claude/settings.json`). Even when only answering questions, read the latest main
 (`git fetch`, then `git show origin/main:<path>`), since the main folder is often stale.
 - Delete your worktree when done (merged or abandoned): `ExitWorktree` with remove, or `git worktree remove` from the
