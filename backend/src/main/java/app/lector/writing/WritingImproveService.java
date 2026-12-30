@@ -47,7 +47,7 @@ public class WritingImproveService {
 
     public PieceDto suggest(User user, Long id, String part) {
         return ask(user, id, (piece, grade, current) -> {
-            List<String> parts = piece.awaitsRevision() ? WritingPass.toStrengthen(grade)
+            List<String> parts = part == null && piece.awaitsRevision() ? WritingPass.toStrengthen(grade)
                     : List.of(chosen(grade, part));
             return parts.stream().filter(p -> current.getOrDefault(p, List.of()).isEmpty()).toList();
         }, coach::suggest);

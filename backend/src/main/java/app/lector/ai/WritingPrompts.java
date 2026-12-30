@@ -32,6 +32,7 @@ final class WritingPrompts {
                 + "include any missing word the sentence needs, such as a subject, and every verb must agree with "
                 + "its own subject in that sentence. Correct but "
                 + "unnatural phrasing goes in \"tips\" (at most " + WritingGrader.MAX_TIPS + "), never in corrections. "
+                + "A tip's \"part\" is the criterion it would help most: " + String.join(", ", criteria) + ". "
                 + "Comments in English, one short sentence each. A correction's explanation, in English, names what "
                 + "was wrong in the learner's own word, such as the missing letter, and gives the spelling or grammar "
                 + "rule when there is one. Never explain only that the correction is right or is the correct spelling. "
@@ -44,7 +45,8 @@ final class WritingPrompts {
                 + "of mistake, never the correction itself. Reply with JSON: "
                 + "{\"rubric\": {" + rubric + "}, "
                 + "\"corrections\": [{\"original\": string, \"corrected\": string, \"explanation\": string, \"kind\": string}], "
-                + "\"tips\": [{\"original\": string, \"better\": string, \"explanation\": string}], "
+                + "\"tips\": [{\"original\": string, \"better\": string, \"explanation\": string, "
+                + "\"part\": string}], "
                 + "\"correctedText\": the whole text with every correction applied, \"summary\": string "
                 + "(2-3 sentences: main strength, main thing to work on), \"levelReason\": string (one short English "
                 + "sentence naming what in the text shows its level), \"level\": CEFR level}. " + LEVELS;
