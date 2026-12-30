@@ -12,26 +12,24 @@ public final class WritingDiff {
 
     private WritingDiff() {}
 
-    public static String hint(String typed, String answer) {
-        List<String> t = words(typed);
-        List<String> a = words(answer);
-        int i = 0;
-        while (i < t.size() && i < a.size() && t.get(i).equals(a.get(i))) {
-            i++;
-        }
-        if (i >= a.size()) {
-            return i < t.size() ? "“" + t.get(i) + "” shouldn't be there." : "Check each letter against the correction.";
-        }
-        if (i >= t.size() || t.subList(i, t.size()).equals(a.subList(i + 1, a.size()))) {
-            return "“" + a.get(i) + "” is missing.";
-        }
-        if (t.subList(i + 1, t.size()).equals(a.subList(i, a.size()))) {
-            return "“" + t.get(i) + "” shouldn't be there.";
-        }
-        return "“" + t.get(i) + "” should be “" + a.get(i) + "”.";
+    public static boolean same(String a, String b) {
+        return plain(a).equals(plain(b));
     }
 
-    public static String slip(String typed, String answer) {
+    public static boolean sameButForAccents(String a, String b) {
+        return bare(plain(a)).equals(bare(plain(b)));
+    }
+
+    public static boolean rightButForAccents(String typed, String answer, String mistake) {
+        return sameButForAccents(typed, answer) && !sameButForAccents(mistake, answer);
+    }
+
+    public static boolean remembered(String typed, String answer, String mistake) {
+        return same(typed, answer) || rightButForAccents(typed.toLowerCase(Locale.ROOT),
+                answer.toLowerCase(Locale.ROOT), mistake.toLowerCase(Locale.ROOT));
+    }
+
+    public static boolean slips(String typed, String answer) {
         List<String> t = spellings(typed);
         List<String> a = spellings(answer);
         for (int i = 0; i < t.size(); i++) {
@@ -39,15 +37,13 @@ public final class WritingDiff {
             for (int j = 0; j < a.size() && !a.contains(word); j++) {
                 String right = a.get(j);
                 boolean sameBefore = i == 0 ? j == 0 : j > 0 && t.get(i - 1).equals(a.get(j - 1));
-                if (sameBefore && bare(word).equals(bare(right))) {
-                    return "Nearly: check the accents on “" + word + "”.";
-                }
-                if (!t.contains(right) && misspelled(bare(word), bare(right))) {
-                    return "Nearly: check the spelling of “" + word + "”.";
+                if (sameBefore && bare(word).equals(bare(right))
+                        || !t.contains(right) && misspelled(bare(word), bare(right))) {
+                    return true;
                 }
             }
         }
-        return null;
+        return false;
     }
 
     static boolean misspelled(String word, String right) {
@@ -76,8 +72,11 @@ public final class WritingDiff {
         return Normalizer.normalize(word, Normalizer.Form.NFD).replaceAll("\\p{M}", "");
     }
 
-    private static List<String> words(String text) {
-        String s = text == null ? "" : text.strip();
-        return s.isEmpty() ? List.of() : Arrays.asList(s.split("\\s+"));
+    static String fold(String s) {
+        return Normalizer.normalize(s, Normalizer.Form.NFC).replace('’', '\'').replace("œ", "oe").replace("Œ", "Oe");
+    }
+
+    private static String plain(String s) {
+        return fold(s.strip().replaceAll("\\s+", " "));
     }
 }

@@ -33,6 +33,8 @@ public class WritingTestController {
 
     public record FixRequest(@NotNull @Size(max = 50) List<WritingFixService.Attempt> rewrites, boolean quiet) {}
 
+    public record RetryRequest(int index, @Size(max = 8000) String text) {}
+
     public record SuggestRequest(@Size(max = 16) String part, boolean all) {}
 
     private final WritingTestService service;
@@ -69,6 +71,22 @@ public class WritingTestController {
     public PieceDto fix(@AuthenticationPrincipal AuthUser principal, @PathVariable Long id,
                         @Valid @RequestBody FixRequest req) {
         return fixes.fix(currentUser.load(principal), id, req.rewrites(), req.quiet());
+    }
+
+    @PostMapping("/{id}/fixes/{index}/answer")
+    public PieceDto answer(@AuthenticationPrincipal AuthUser principal, @PathVariable Long id, @PathVariable int index) {
+        return fixes.answer(currentUser.load(principal), id, index);
+    }
+
+    @PostMapping("/{id}/retries")
+    public PieceDto retry(@AuthenticationPrincipal AuthUser principal, @PathVariable Long id,
+                          @Valid @RequestBody RetryRequest req) {
+        return fixes.retry(currentUser.load(principal), id, req.index(), req.text());
+    }
+
+    @PostMapping("/{id}/retries/skip")
+    public PieceDto skipRetries(@AuthenticationPrincipal AuthUser principal, @PathVariable Long id) {
+        return fixes.skipRetries(currentUser.load(principal), id);
     }
 
     @PostMapping("/{id}/suggestions")
