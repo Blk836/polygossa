@@ -39,8 +39,11 @@ class WritingMarksTest {
     }
 
     @Test
-    void aMissingLetterMarksItsGap() {
-        assertThat(marked("des norritures", "des nourritures")).isEqualTo("des no[]rritures");
+    void aMissingLetterMarksTheWholeWordAndSaysSo() {
+        assertThat(marked("des norritures", "des nourritures")).isEqualTo("des [norritures]");
+        assertThat(WritingMarks.between("plusiers", "plusieurs"))
+                .containsExactly(new WritingMarks.Mark(0, 8, null, true));
+        assertThat(WritingMarks.between("nourritires", "nourritures").getFirst().missingLetter()).isNull();
     }
 
     @Test
