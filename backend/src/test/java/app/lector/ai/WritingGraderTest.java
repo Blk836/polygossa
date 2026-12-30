@@ -120,6 +120,19 @@ class WritingGraderTest {
     }
 
     @Test
+    void aTipNamesThePartItIsAboutUnlessThatPartIsNotMarked() {
+        String tips = """
+                {"tips": [{"original": "a", "better": "b", "explanation": "x", "part": " Grammar "},
+                 {"original": "c", "better": "d", "explanation": "y", "part": "task"},
+                 {"original": "e", "better": "f", "explanation": "z", "part": "style"}]}
+                """;
+        assertThat(WritingGrader.parse(json(tips), "o").tips()).extracting(WritingGrader.Tip::part)
+                .containsExactly("grammar", "task", null);
+        assertThat(WritingGrader.parse(json(tips), "o", WritingGrader.FREE_CRITERIA).tips())
+                .extracting(WritingGrader.Tip::part).containsExactly("grammar", null, null);
+    }
+
+    @Test
     void keepsAtMostFifteenMistakesAndThreeTips() {
         StringBuilder many = new StringBuilder("{\"corrections\": [");
         for (int i = 0; i < 20; i++) {

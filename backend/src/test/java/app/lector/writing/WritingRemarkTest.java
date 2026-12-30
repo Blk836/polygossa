@@ -33,6 +33,19 @@ class WritingRemarkTest {
     }
 
     @Test
+    void theTipBelongsToThePartItsKindOfMistakeIsAbout() {
+        assertThat(partOf("Word choice")).isEqualTo("vocabulary");
+        assertThat(partOf("Verb form")).isEqualTo("grammar");
+        assertThat(partOf(null)).isNull();
+    }
+
+    private static String partOf(String kind) {
+        Grade g = new Grade(60, "A1", List.of(), List.of(new Correction("très chaud", "autre", "Why", null, kind)),
+                "", "", List.of());
+        return WritingRemark.settle(g, "Il fait très chaud.", new Earlier("x", List.of(HOT))).tips().getFirst().part();
+    }
+
+    @Test
     void changedWordingOrAWiderMistakeStaysAMistake() {
         Earlier earlier = new Earlier("x", List.of(HOT));
         assertThat(settled("Il fait tres chaud.", earlier, "tres chaud").corrections()).hasSize(1);
