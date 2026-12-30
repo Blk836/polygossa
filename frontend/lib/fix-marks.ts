@@ -45,10 +45,6 @@ export function markPieces(text: string, marks: FixMark[]): MarkPiece[] {
   return pieces;
 }
 
-export function accentsToAdd(text: string, marks: FixMark[]): string {
-  return marks.flatMap((m) => (m.accent ? [`${text.slice(m.start, m.end)} → ${m.accent}`] : [])).join(", ");
-}
-
 function inside(m: FixMark, c: Chunk): boolean {
   return m.start === m.end ? m.start > c.start && m.start < c.end : m.start >= c.start && m.end <= c.end;
 }

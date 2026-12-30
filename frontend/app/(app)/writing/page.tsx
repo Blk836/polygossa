@@ -8,6 +8,7 @@ import { Bone, RowsBone, SectionLoading } from "@/components/skeletons/parts";
 import { ErrorNote, PageHeader } from "@/components/ui";
 import { CorrectionStep } from "@/components/writing/corrections";
 import { GradeView } from "@/components/writing/grade-view";
+import { RetryStep } from "@/components/writing/retry-step";
 import { StrengthenStep } from "@/components/writing/strengthen";
 import { StartPanel, WritingHistory } from "@/components/writing/start-panel";
 import { WritingEditor } from "@/components/writing/writing-editor";
@@ -30,6 +31,7 @@ type View =
   | { kind: "start" }
   | { kind: "write"; piece: WritingPiece }
   | { kind: "correct"; piece: WritingPiece }
+  | { kind: "retry"; piece: WritingPiece }
   | { kind: "strengthen"; piece: WritingPiece }
   | { kind: "result"; piece: WritingPiece };
 
@@ -44,6 +46,7 @@ function OpenPiece({ view, onChanged, onBack }: {
       <button type="button" onClick={onBack} className="mb-4 inline-block text-sm text-muted hover:text-ink">← Writing</button>
       {kind === "write" && <WritingEditor key={piece.id} piece={piece} onDone={onChanged} />}
       {kind === "correct" && <CorrectionStep key={piece.id} piece={piece} onChanged={onChanged} />}
+      {kind === "retry" && <RetryStep key={piece.id} piece={piece} onChanged={onChanged} />}
       {kind === "strengthen" && <StrengthenStep key={piece.id} piece={piece} onChanged={onChanged} />}
       {kind === "result" && <GradeView key={piece.id} piece={piece} onChanged={onChanged} onNew={onBack} />}
     </>
@@ -52,7 +55,7 @@ function OpenPiece({ view, onChanged, onBack }: {
 
 function viewFor(piece: WritingPiece): View {
   if (piece.status === "draft") return { kind: "write", piece };
-  if (piece.status === "correcting") return { kind: "correct", piece };
+  if (piece.status === "correcting") return { kind: piece.retry?.length ? "retry" : "correct", piece };
   if (piece.status === "strengthening") return { kind: "strengthen", piece };
   return { kind: "result", piece };
 }

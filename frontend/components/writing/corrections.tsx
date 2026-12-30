@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { useHoldPage } from "@/components/page-restart";
-import { Button, FailureNote } from "@/components/ui";
 import { FixBox } from "@/components/writing/fix-box";
 import { ScoreCard, Situation } from "@/components/writing/grade-view";
 import { ImprovePart, useAllSuggestions } from "@/components/writing/improve";
@@ -10,7 +9,7 @@ import { MarkedEssay } from "@/components/writing/marked-essay";
 import { useCorrections } from "@/components/writing/use-corrections";
 import { afterCorrections } from "@/lib/writing";
 import type { RubricScore } from "@/lib/types";
-import type { WritingCorrection, WritingPiece } from "@/lib/writing-types";
+import type { WritingCorrection, WritingFix, WritingPiece } from "@/lib/writing-types";
 
 const SEE_GREEN_MS = 1000;
 
@@ -37,31 +36,30 @@ export function CorrectionStep({ piece: first, onChanged }: { piece: WritingPiec
           <p className="mt-1 text-sm text-muted">Click a red part to fix it. A right fix turns green by itself.</p>
           <WhatsNext piece={piece} />
         </div>
-        <div className="relative" style={shown ? { minHeight: shown.top + boxHeight } : undefined}>
-          <MarkedEssay content={piece.content ?? ""} language={piece.language} corrections={grade.corrections} fixes={fixes}
-            openIndex={shown?.index ?? null} onOpen={c.openAt} markRef={c.markRef} />
-          {shown && (
-            <FixBox key={shown.index} mistake={grade.corrections[shown.index]} fix={fixes[shown.index]}
-              language={piece.language} value={c.rewrites[shown.index] ?? ""} top={shown.top} onHeight={setBoxHeight}
-              onChange={(v) => c.change(shown.index, v)} onNow={() => void c.quiet(shown.index, c.rewrites[shown.index] ?? "")}
-              onNext={() => c.next(shown.index)} onClose={c.close} />
-          )}
+        <div className="relative">
+          <MarkedEssay content={piece.content ?? ""} language={piece.language} corrections={c.corrections} fixes={fixes}
+            openIndex={shown} onOpen={c.openAt} boxHeight={boxHeight} box={shown !== null && (
+              <FixBox key={shown} mistake={c.corrections[shown]} fix={fixes[shown]} language={piece.language}
+                value={c.rewrites[shown] ?? ""} busy={c.busy} error={c.error} onHeight={setBoxHeight}
+                onChange={(v) => c.change(shown, v)} onCheck={() => void c.check(shown)} onGiveUp={() => void c.giveUp(shown)}
+                onNext={() => c.next(shown)} onClose={c.close} />
+            )} />
         </div>
-        <Solved corrections={grade.corrections} index={c.solved} language={piece.language} />
-        {done
-          ? <p role="status" className="text-sm font-medium text-good">All corrected.</p>
-          : <Button onClick={() => void c.check()} disabled={c.busy}>{c.busy ? "Checking…" : "Check"}</Button>}
-        <FailureNote error={c.error} />
+        <Solved corrections={c.corrections} fixes={fixes} index={c.solved} language={piece.language} />
+        {done && <p role="status" className="text-sm font-medium text-good">All corrected.</p>}
       </section>
     </div>
   );
 }
 
-function Solved({ corrections, index, language }: { corrections: WritingCorrection[]; index: number | null; language: string }) {
+function Solved({ corrections, fixes, index, language }: { corrections: WritingCorrection[]; fixes: WritingFix[]; index: number | null; language: string }) {
   if (index === null) return null;
   const mistake = corrections[index];
   return (
-    <p role="status" className="text-sm"><span className="font-medium text-good" lang={language}>{mistake.corrected}</span> {mistake.explanation}</p>
+    <p role="status" className="text-sm">
+      {fixes[index].accents && "Right. Watch the accents: "}
+      <span className="font-medium text-good" lang={language}>{mistake.corrected}</span> {mistake.explanation}
+    </p>
   );
 }
 
