@@ -73,7 +73,7 @@ test.describe("strengthening a piece that didn't pass", () => {
     await page.goto("/writing");
     await expect(strengthen(page)).toBeVisible();
     await expect(part(page, "Grammar").getByText("Check each verb.")).toBeVisible();
-    await expect(part(page, "Vocabulary")).toHaveCount(0);
+    await expect(part(page, "Vocabulary").getByText("No suggestions for this part.")).toBeVisible();
     await expect(results(page)).toHaveCount(0);
 
     await revisionBox(page).fill(`${answerFor(t)} casa`);

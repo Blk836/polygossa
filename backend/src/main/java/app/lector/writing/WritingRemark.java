@@ -30,7 +30,7 @@ final class WritingRemark {
         for (Correction c : grade.corrections()) {
             List<Span> places = spans(text, plain(c.original()).replaceAll("[.,;:!?…]+$", ""));
             if (!places.isEmpty() && places.stream().allMatch(p -> given.stream().anyMatch(g -> g.covers(p)))) {
-                tips.add(new Tip(c.original(), c.corrected(), c.explanation()));
+                tips.add(Tip.from(c));
             } else {
                 corrections.add(missed(text, places, plain(c.original()), earlier) ? c.asMissed() : c);
             }

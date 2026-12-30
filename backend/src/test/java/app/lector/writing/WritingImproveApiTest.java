@@ -421,12 +421,44 @@ class WritingImproveApiTest extends WritingApiBase {
     }
 
     @Test
-    void onlyGrammarSuggestionsQuoteAMistakeIHaveNotFixed() throws Exception {
+    void everyPartCanQuoteMyWordsWithAMistakeIHaveNotFixed() throws Exception {
         long id = submitted("topic", scores(5, 2, 3, 5, MISTAKE).replace("je suis allé\"", "mot mot mot mot\""));
-        AI.replyWhen(COACH, "{\"suggestions\": {\"vocabulary\": [{\"quote\": \"mot mot mot mot\", \"advice\": \"Vary\"}]}}");
-        JsonNode vocabulary = suggest(id, "vocabulary", 200).get("improve").get("suggestions").get("vocabulary");
-        assertThat(vocabulary.get(0).has("quote")).isFalse();
-        assertThat(AI.requests().getLast()).doesNotContain("copied exactly from the listed mistakes");
+        AI.replyWhen(COACH, """
+                {"suggestions": {"vocabulary": [{"quote": "mot mot mot mot mot", "advice": "Vary"},
+                 {"quote": "je suis allée", "advice": "Try another verb"}, {"advice": "Write je suis allée"}]}}
+                """);
+        JsonNode piece = suggest(id, "vocabulary", 200);
+        JsonNode vocabulary = piece.get("improve").get("suggestions").get("vocabulary");
+        assertThat(vocabulary).hasSize(2);
+        assertThat(vocabulary.get(0).get("quote").asString()).isEqualTo("mot mot mot mot mot");
+        assertThat(vocabulary.get(1).has("quote")).isFalse();
+        assertThat(piece.toString()).doesNotContain("allée");
+        assertThat(AI.requests().getLast()).doesNotContain("copied exactly from the listed mistakes")
+                .contains("as the learner wrote it");
+    }
+
+    @Test
+    void theRequiredStepCanAskForAnyOnePart() throws Exception {
+        long id = submitted("topic", scores(5, 2, 4, 4, ""));
+        AI.replyWhen(COACH, "{\"suggestions\": {\"grammar\": [{\"advice\": \"Check each verb\"}]}}");
+        JsonNode first = suggestAll(id, 200);
+        assertThat(first.get("status").asString()).isEqualTo("strengthening");
+        assertThat(first.get("improve").get("suggestions").get("vocabulary")).isEmpty();
+        coach();
+        JsonNode found = suggest(id, "vocabulary", 200).get("improve").get("suggestions");
+        assertThat(found.get("vocabulary")).hasSize(3);
+        assertThat(found.get("coherence")).isEmpty();
+        suggest(id, "task", 400);
+    }
+
+    @Test
+    void theCoachIsToldTheTipsSoItDoesNotRepeatThem() throws Exception {
+        String tip = "\"tips\": [{\"original\": \"ri beaucoup\", \"better\": \"beaucoup ri\", \"explanation\": \"Order\", \"part\": \"grammar\"}], \"summary\"";
+        long id = submitted("topic", scores(5, 4, 4, 4, "").replace("\"summary\"", tip));
+        assertThat(piece(id).get("grade").get("tips").get(0).get("part").asString()).isEqualTo("grammar");
+        coach();
+        suggestAll(id, 200);
+        assertThat(AI.requests().getLast()).contains("ri beaucoup -> beaucoup ri").contains("don't repeat");
     }
 
     @Test

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Polly } from "@/components/polly";
-import { Bone, ButtonBone, CardFrame, SectionLoading } from "@/components/skeletons/parts";
+import { Bone, CardFrame, SectionLoading } from "@/components/skeletons/parts";
 import { Button, FailureNote } from "@/components/ui";
 import { LevelNote } from "@/components/writing/level-note";
 import { PartCards, type PartAction } from "@/components/writing/part-cards";
@@ -12,7 +12,7 @@ import { ApiError, api } from "@/lib/api";
 import type { WritingGrade, WritingPiece } from "@/lib/writing-types";
 import { fullPassLine, scoreBand, scoreBreakdown } from "@/lib/writing";
 
-const CRITERIA = ["task", "grammar", "vocabulary", "coherence"];
+const PARTS = { free: 3, topic: 4, test: 4 };
 
 export function GradeView({ piece, onChanged, onNew }: {
   piece: WritingPiece;
@@ -59,7 +59,7 @@ export function ScoreCard({ grade, test, partAction }: {
           <p data-testid="writing-score" className="font-display text-5xl font-semibold tabular-nums">{points} / {outOf}</p>
         </div>
         <div className="flex-1">
-          <p className="font-display text-2xl font-semibold">{scoreBand(points, outOf)}</p>
+          {test.passed !== false && <p className="font-display text-2xl font-semibold">{scoreBand(points, outOf)}</p>}
           <p className="text-sm text-muted">{scoreBreakdown(grade.rubric)}</p>
           <LevelNote grade={grade} />
           {test.passed !== undefined && (
@@ -71,19 +71,6 @@ export function ScoreCard({ grade, test, partAction }: {
         </div>
       </div>
       <PartCards rubric={grade.rubric} partAction={partAction} />
-      {(grade.tips?.length ?? 0) > 0 && (
-        <section className="rounded-xl border border-line bg-card p-5">
-          <h2 className="font-display text-lg font-semibold">Tips <span className="text-sm font-normal text-muted">(optional)</span></h2>
-          <ul className="mt-3 space-y-3" lang={test.language}>
-            {grade.tips!.map((t, i) => (
-              <li key={i} className="text-sm">
-                {t.original} → <span className="font-medium">{t.better}</span>
-                <p className="text-muted" lang="en">{t.explanation}</p>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
     </>
   );
 }
@@ -100,11 +87,17 @@ export function GradingOutline({ piece }: { piece: WritingPiece }) {
         <div className="space-y-5">
           <CardFrame part="score" className="flex flex-wrap items-center gap-6">
             <Bone className="h-12 w-32" />
-            <div className="flex-1 space-y-2"><Bone className="h-4 w-56" /><Bone className="h-4 w-3/4" /><ButtonBone className="w-40" /></div>
+            <div className="flex-1 space-y-2"><Bone className="h-4 w-56" /><Bone className="h-4 w-3/4" /><Bone className="h-4 w-2/3" /></div>
           </CardFrame>
-          <div data-skeleton="rubric" className="divide-y divide-line rounded-xl border border-line bg-card px-5">
-            {CRITERIA.map((c) => (
-              <div key={c} className="flex items-center gap-4 py-3.5"><Bone className="h-4 w-24" /><Bone className="h-1.5 w-24 rounded-full" /><Bone className="h-3.5 flex-1" /></div>
+          <div data-skeleton="rubric" className="grid gap-3 sm:grid-cols-2">
+            {Array.from({ length: PARTS[piece.kind] }, (_, i) => (
+              <div key={i} className="space-y-3 rounded-xl border border-line bg-card p-4">
+                <div className="flex justify-between"><Bone className="h-4 w-24" /><Bone className="h-4 w-10" /></div>
+                <Bone className="h-1.5 w-full rounded-full" />
+                <Bone className="h-3.5 w-5/6" />
+                <Bone className="h-12 w-full rounded-lg" />
+                <Bone className="h-12 w-full rounded-lg" />
+              </div>
             ))}
           </div>
           <div data-skeleton="texts">

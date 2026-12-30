@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { afterCorrections, countWriting, gapSentence, highlightParts, historyLabel, historyScore, ladderText, revisionStart, scoreBand, scoreBreakdown, scoreChanges, unchanged } from "./writing";
+import { advisedParts, afterCorrections, countWriting, gapSentence, highlightParts, historyLabel, historyScore, ladderText, quoteNow, revisionStart, scoreBand, scoreBreakdown, scoreChanges, tipsFor, unchanged } from "./writing";
 import type { RubricScore } from "./types";
 
 describe("countWriting (mirrors the server's WritingRules.count)", () => {
@@ -113,6 +113,58 @@ describe("afterCorrections", () => {
     expect(afterCorrections({ grade: grade(4), improve: { suggestions: {} } })).toBe("Fix these first, then you can revise to improve any part below 5.");
     expect(afterCorrections({ grade: grade(5), improve: { suggestions: {} } })).toBeNull();
     expect(afterCorrections({ grade: grade(2) })).toBeNull();
+  });
+  it("says answers I was shown come back first", () => {
+    const fixes = [{ fixed: true, attempts: 0 }, { fixed: false, attempts: 1 }];
+    expect(afterCorrections({ fixes, grade: grade(2), improve: { required: ["grammar"], suggestions: {} } })).toBe("Next: try the answers you were shown again, then strengthen grammar.");
+    expect(afterCorrections({ fixes, grade: grade(4), improve: { suggestions: {} } })).toBe("Fix these first, then try the answers you were shown again. After that, you can revise to improve any part below 5.");
+    expect(afterCorrections({ fixes, grade: grade(5), improve: { suggestions: {} } })).toBe("Next: try the answers you were shown again.");
+  });
+});
+
+describe("quoteNow", () => {
+  const content = "Une grand ville. Nous allons a la plage. Ma maison est petit et vieux.";
+  const corrections = [{ original: "grand", corrected: "grande" }, { original: "a la plage", corrected: "à la plage" }, { original: "petit et vieux", corrected: "petite et vieille" }];
+  const none = corrections.map(() => ({ fixed: false, attempts: 0 }));
+  const all = corrections.map(() => ({ fixed: true, attempts: 0 }));
+  it("leaves the quote alone until its mistake is fixed", () => {
+    expect(quoteNow("Nous allons a la plage", { content, corrections, fixes: none })).toBeNull();
+    expect(quoteNow("Nous allons", { content, corrections, fixes: all })).toBeNull();
+    expect(quoteNow("not there", { content, corrections, fixes: all })).toBeNull();
+    expect(quoteNow("", { content, corrections, fixes: all })).toBeNull();
+  });
+  it("shows the fix around, inside or across the quote", () => {
+    expect(quoteNow("Nous allons a la plage", { content, corrections, fixes: all })).toEqual({ before: "Nous allons a la plage", after: "Nous allons à la plage" });
+    expect(quoteNow("petit", { content, corrections, fixes: all })).toEqual({ before: "petit et vieux", after: "petite et vieille" });
+    expect(quoteNow("grand ville. Nous allons a", { content, corrections, fixes: all })).toEqual({ before: "grand ville. Nous allons a la plage", after: "grande ville. Nous allons à la plage" });
+  });
+  it("uses my own accepted wording, and keeps a mistake still to fix as I wrote it", () => {
+    const fixes = [{ fixed: true, attempts: 0, own: true, rewrite: "immense" }, ...none.slice(1)];
+    expect(quoteNow("grand ville. Nous allons a la plage", { content, corrections, fixes })).toEqual({ before: "grand ville. Nous allons a la plage", after: "immense ville. Nous allons a la plage" });
+  });
+  it("finds the place that was wrong when the same words also stand elsewhere", () => {
+    const twice = { content: "un grand parc et une grand ville", corrections: [{ original: "une grand", corrected: "une grande" }], fixes: [{ fixed: true, attempts: 0 }] };
+    expect(quoteNow("grand", twice)).toEqual({ before: "une grand", after: "une grande" });
+  });
+});
+
+describe("tipsFor", () => {
+  const tip = (part?: string) => ({ original: "a", better: "b", explanation: "", part });
+  const grade = (...tips: ReturnType<typeof tip>[]) => ({ score: 60, level: null, corrections: [], summary: "", tips, rubric: ["grammar", "vocabulary", "coherence"].map((criterion) => ({ criterion, score: 5, comment: "" })) as RubricScore[] });
+  it("puts a tip under its part, or vocabulary when the part isn't known or marked", () => {
+    const g = grade(tip("grammar"), tip(), tip("task"));
+    expect(tipsFor(g, "grammar")).toHaveLength(1);
+    expect(tipsFor(g, "vocabulary")).toHaveLength(2);
+    expect(tipsFor(g, "coherence")).toHaveLength(0);
+    expect(tipsFor({ ...g, tips: null }, "vocabulary")).toEqual([]);
+  });
+});
+
+describe("advisedParts", () => {
+  it("lists the needed parts first, then the others below 5 or with a tip", () => {
+    const rubric = [["task", 5], ["grammar", 4], ["vocabulary", 3], ["coherence", 5]].map(([criterion, score]) => ({ criterion, score, comment: "" })) as RubricScore[];
+    const grade = { score: 60, level: null, corrections: [], summary: "", rubric, tips: [{ original: "a", better: "b", explanation: "", part: "coherence" }] };
+    expect(advisedParts(grade, ["vocabulary"]).map((r) => r.criterion)).toEqual(["vocabulary", "grammar", "coherence"]);
   });
 });
 

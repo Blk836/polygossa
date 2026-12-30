@@ -4,7 +4,6 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useMe } from "@/components/me-context";
 import { WritingSkeleton } from "@/components/skeletons/pages";
-import { Bone, RowsBone, SectionLoading } from "@/components/skeletons/parts";
 import { ErrorNote, PageHeader } from "@/components/ui";
 import { CorrectionStep } from "@/components/writing/corrections";
 import { GradeView } from "@/components/writing/grade-view";
@@ -69,6 +68,7 @@ function Writing({ language }: { language: string }) {
   const [ladder, setLadder] = useState<WritingLadder | null>(null);
   const [view, setView] = useState<View>({ kind: "start" });
   const [error, setError] = useState<string | null>(null);
+  const [settled, setSettled] = useState(false);
   const [round, setRound] = useState(0);
   const sinceAsked = useRef<WritingPiece[]>([]);
   const requested = useSearchParams().get("piece");
@@ -84,9 +84,9 @@ function Writing({ language }: { language: string }) {
         const pending = list.find(unfinishedTopic);
         if (round > 0) return;
         if (pending) setView(viewFor(pending));
-        else if (requested) {
-          void api<WritingPiece>(`writing/tests/${requested}`).then((t) => !cancelled && setView(viewFor(t))).catch(() => {});
-        }
+        if (pending || !requested) return setSettled(true);
+        void api<WritingPiece>(`writing/tests/${requested}`).then((t) => !cancelled && setView(viewFor(t))).catch(() => {})
+          .finally(() => !cancelled && setSettled(true));
       })
       .catch((e) => !cancelled && setError(errorMessage(e)));
     api<WritingLadder>(`writing/ladder?language=${language}`)
@@ -114,6 +114,7 @@ function Writing({ language }: { language: string }) {
     setRound((r) => r + 1);
   };
 
+  if (!settled && !error) return <WritingSkeleton />;
   return (
     <div className="mx-auto max-w-3xl">
       <PageHeader title="Writing" subtitle={`Write in ${languageName(language)}. AI marks it, and you fix every mistake.`} />
@@ -122,7 +123,7 @@ function Writing({ language }: { language: string }) {
       {view.kind === "start" && (
         <>
           <StartPanel language={language} history={history ?? []} ladder={ladder} onStarted={show} />
-          {history ? <WritingHistory pieces={history} onOpen={show} /> : !error && <SectionLoading label="past writing" className="mt-8"><Bone className="mb-3 h-6 w-28" /><RowsBone count={3} lead /></SectionLoading>}
+          {history && <WritingHistory pieces={history} onOpen={show} />}
         </>
       )}
     </div>

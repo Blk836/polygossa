@@ -81,13 +81,8 @@ public class WritingCoach {
         if (quote.isEmpty()) {
             return false;
         }
-        boolean inText = piece.text().contains(quote);
-        if ("grammar".equals(part)) {
-            return inText || !piece.revised()
-                    && piece.grade().corrections().stream().anyMatch(c -> c.original().contains(quote));
-        }
-        return inText && piece.unsolved().stream()
-                .noneMatch(c -> quote.contains(c.original()) || c.original().contains(quote));
+        return piece.text().contains(quote) || "grammar".equals(part) && !piece.revised()
+                && piece.grade().corrections().stream().anyMatch(c -> c.original().contains(quote));
     }
 
     private static String system(Piece piece, List<String> parts) {
@@ -98,7 +93,8 @@ public class WritingCoach {
                 + "help this version, not what it already does, as they work on"
                 : piece.unsolved().isEmpty() ? "Their mistakes are already corrected; they will now revise"
                 : "They are still correcting the mistakes listed below by themselves, so never reveal or hint at a "
-                        + "corrected form. Only grammar suggestions may quote a mistake. Afterwards they will revise";
+                        + "corrected form. A quote that contains a mistake keeps it as the learner wrote it. "
+                        + "Afterwards they will revise";
         String shape = parts.stream().map(p -> "\"" + p + "\": [{\"quote\": string, \"advice\": string}]")
                 .collect(Collectors.joining(", "));
         return "You are a writing coach for a " + lang + " learner" + (level == null ? "" : " at CEFR " + level)
@@ -106,7 +102,7 @@ public class WritingCoach {
                 + "score of these parts: " + String.join(", ", parts) + ". For each part give 2 or 3 suggestions, the "
                 + "most useful first, within the learner's reach at their level. Each points to one place in the "
                 + "text or names something to add. \"quote\" is copied exactly from the text (a few words), or empty "
-                + "when it is about adding something. \"advice\" is one or two short sentences in English saying what "
+                + "when it is about adding something new. Advice about something in the text always has a quote. \"advice\" is one or two short sentences in English saying what "
                 + "to try. You may name a word, a linking word or a structure in " + lang + " to try, but never write the new "
                 + "sentence for them. Only suggest changes that would make the text better: never call correct "
                 + "wording wrong. " + about(parts, piece) + "Reply with JSON: {\"suggestions\": {" + shape + "}}.";
@@ -138,8 +134,11 @@ public class WritingCoach {
                 || !parts.contains("grammar") && piece.unsolved().isEmpty() && !piece.revised() ? ""
                 : "\n\nThe learner's mistakes:\n" + grade.corrections().stream()
                         .map(c -> line(c, piece.unsolved().contains(c))).collect(Collectors.joining("\n"));
+        String tips = grade.tips() == null || grade.tips().isEmpty() ? ""
+                : "\n\nTips the learner already has (don't repeat them):\n" + grade.tips().stream()
+                        .map(t -> t.original() + " -> " + t.better()).collect(Collectors.joining("\n"));
         return (situation == null ? "Free writing (no topic)." : "Topic: " + situation) + "\n\nTeacher's scores:\n"
-                + scores + mistakes + "\n\nText:\n" + piece.text();
+                + scores + mistakes + tips + "\n\nText:\n" + piece.text();
     }
 
     private static String line(Correction c, boolean unsolved) {

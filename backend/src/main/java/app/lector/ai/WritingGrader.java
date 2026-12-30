@@ -17,15 +17,16 @@ public class WritingGrader {
     public static final List<String> CRITERIA = List.of("task", "grammar", "vocabulary", "coherence");
     public static final List<String> FREE_CRITERIA = List.of("grammar", "vocabulary", "coherence");
 
-    public static final String PROMPT_VERSION = "2026-12-29.6";
+    public static final String PROMPT_VERSION = "2026-12-30.1";
 
     static final int MAX_CORRECTIONS = 15;
     static final int MAX_TIPS = 3;
     private static final int CHECK_TEXT_CHARS = 3000;
     private static final int LEVEL_MINIMUM_WORDS = 40;
     private static final String TOO_SHORT = "Too short to judge a level";
+    private static final String WORD_CHOICE = "Word choice";
     static final List<String> KINDS = List.of("Spelling", "Accent", "Capital letter", "Punctuation", "Agreement",
-            "Verb form", "Verb tense", "Word choice", "Preposition", "Article", "Word order", "Missing word",
+            "Verb form", "Verb tense", WORD_CHOICE, "Preposition", "Article", "Word order", "Missing word",
             "Extra word");
 
     public record RubricScore(String criterion, int score, String comment) {}
@@ -45,7 +46,18 @@ public class WritingGrader {
 
     public record Earlier(String text, List<Correction> corrections) {}
 
-    public record Tip(String original, String better, String explanation) {}
+    public record Tip(String original, String better, String explanation,
+                      @JsonInclude(JsonInclude.Include.NON_NULL) String part) {
+
+        public Tip(String original, String better, String explanation) {
+            this(original, better, explanation, null);
+        }
+
+        public static Tip from(Correction c) {
+            String part = c.kind() == null ? null : WORD_CHOICE.equals(c.kind()) ? "vocabulary" : "grammar";
+            return new Tip(c.original(), c.corrected(), c.explanation(), part);
+        }
+    }
 
     public record Grade(int score, String level, List<RubricScore> rubric, List<Correction> corrections,
                         String correctedText, String summary, List<Tip> tips,
@@ -121,7 +133,7 @@ public class WritingGrader {
         String level = level(r.path("level"));
         String reason = r.path("levelReason").asString("").strip();
         return new Grade(score, level, rubric, corrections(r.path("corrections")),
-                r.path("correctedText").asString(original), r.path("summary").asString(""), tips(r.path("tips")),
+                r.path("correctedText").asString(original), r.path("summary").asString(""), tips(r.path("tips"), criteria),
                 level == null || reason.isEmpty() ? null : reason);
     }
 
@@ -147,15 +159,19 @@ public class WritingGrader {
         return KINDS.stream().filter(k -> k.equalsIgnoreCase(said.strip())).findFirst().orElse(null);
     }
 
-    private static List<Tip> tips(JsonNode nodes) {
+    private static List<Tip> tips(JsonNode nodes, List<String> criteria) {
         List<Tip> out = new ArrayList<>();
         for (JsonNode t : nodes) {
             if (out.size() < MAX_TIPS) {
                 out.add(new Tip(t.path("original").asString(""), t.path("better").asString(""),
-                        t.path("explanation").asString("")));
+                        t.path("explanation").asString(""), part(t.path("part").asString(""), criteria)));
             }
         }
         return out;
+    }
+
+    private static String part(String said, List<String> criteria) {
+        return criteria.stream().filter(c -> c.equalsIgnoreCase(said.strip())).findFirst().orElse(null);
     }
 
     public static Map<Integer, Boolean> parseCheck(JsonNode r, List<Integer> asked) {

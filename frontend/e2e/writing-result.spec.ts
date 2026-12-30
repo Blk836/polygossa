@@ -109,9 +109,9 @@ test("the result shows one version: the latest text once, its mistakes in place,
   await yourText(page).getByRole("button", { name: /no aparece/ }).click();
   await expect(fix).toHaveCount(0);
 
-  await expect(page.getByText("buenísimo")).toHaveCount(0);
-  await page.getByText("Tips (1)").click();
-  await expect(page.getByText("buenísimo")).toBeVisible();
+  await expect(part(page, "Vocabulary").getByText("buenísimo")).toBeVisible();
+  await expect(page.getByText("buenísimo")).toHaveCount(1);
+  await expect(page.getByText(/^Tips/)).toHaveCount(0);
   await page.setViewportSize({ width: 375, height: 800 });
   const grammar = scores(page).nth(1);
   const name = (await grammar.getByText("Grammar", { exact: true }).boundingBox())!;

@@ -1,16 +1,22 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Button, FailureNote } from "@/components/ui";
-import { SuggestionList, SuggestionsFailed, SuggestionsOutline, useSuggestions } from "@/components/writing/suggestions";
+import { SuggestionList, SuggestionsFailed, SuggestionsOutline, TipList, useSuggestions } from "@/components/writing/suggestions";
 import { TextBlock } from "@/components/writing/text-block";
 import { ApiError, api } from "@/lib/api";
 import type { RubricScore } from "@/lib/types";
 import type { WritingPiece, WritingRevision } from "@/lib/writing-types";
-import { criterionName } from "@/lib/writing";
+import { criterionName, tipsFor } from "@/lib/writing";
 
 type Changed = (t: WritingPiece) => void;
-type PartProps = { piece: WritingPiece; part: string; onChanged: Changed };
+type PartProps = { piece: WritingPiece; part: RubricScore; failed: boolean; onChanged: Changed };
+
+const gradeOf = (piece: WritingPiece) => piece.improve?.revision?.grade ?? piece.grade!;
+
+export function hasAdvice({ piece, part, failed }: Omit<PartProps, "onChanged">): boolean {
+  return (!!piece.improve && !failed && part.score < 5) || tipsFor(gradeOf(piece), part.criterion).length > 0;
+}
 
 export function useAllSuggestions(piece: WritingPiece, rubric: RubricScore[], onChanged: Changed) {
   const { improve } = piece;
@@ -19,12 +25,12 @@ export function useAllSuggestions(piece: WritingPiece, rubric: RubricScore[], on
   return { failed: !ready && !!error, note: !ready && error ? <SuggestionsFailed error={error} onRetry={retry} /> : null };
 }
 
-export function ImprovePart({ failed, ...props }: PartProps & { failed: boolean }) {
+export function ImprovePart(props: PartProps) {
   const [open, setOpen] = useState(true);
-  if (failed) return null;
+  if (!hasAdvice(props)) return null;
   return (
     <div className="mt-3">
-      <button type="button" aria-expanded={open} aria-label={`Improve this: ${criterionName(props.part)}`} onClick={() => setOpen((o) => !o)}
+      <button type="button" aria-expanded={open} aria-label={`Improve this: ${criterionName(props.part.criterion)}`} onClick={() => setOpen((o) => !o)}
         className="text-sm font-medium text-accent hover:underline">
         {open ? "Hide suggestions" : "Improve this"}
       </button>
@@ -33,15 +39,22 @@ export function ImprovePart({ failed, ...props }: PartProps & { failed: boolean 
   );
 }
 
-export function PartSuggestions({ piece, part, onChanged }: PartProps) {
-  const found = piece.improve?.suggestions[part];
+export function PartSuggestions({ heading, ...props }: PartProps & { heading?: ReactNode }) {
+  const { piece, part } = props;
   return (
-    <div role="group" aria-label={`Suggestions for ${criterionName(part)}`} className="mt-2 space-y-3">
-      {!found ? <SuggestionsOutline />
-        : found.length > 0 ? <SuggestionList suggestions={found} language={piece.language} />
-          : <NothingFound piece={piece} part={part} onChanged={onChanged} />}
+    <div role="group" aria-label={`Suggestions for ${criterionName(part.criterion)}`} className="mt-2 space-y-3">
+      {heading}
+      {piece.improve && part.score < 5 && <Suggested {...props} />}
+      <TipList tips={tipsFor(gradeOf(piece), part.criterion)} language={piece.language} />
     </div>
   );
+}
+
+function Suggested({ piece, part, failed, onChanged }: PartProps) {
+  const found = piece.improve?.suggestions[part.criterion];
+  if (found?.length) return <SuggestionList piece={piece} part={part.criterion} suggestions={found} />;
+  if (found) return <NothingFound piece={piece} part={part.criterion} onChanged={onChanged} />;
+  return failed ? null : <SuggestionsOutline />;
 }
 
 function NothingFound({ piece, part, onChanged }: { piece: WritingPiece; part: string; onChanged: Changed }) {
