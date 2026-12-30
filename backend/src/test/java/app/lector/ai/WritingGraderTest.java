@@ -147,12 +147,12 @@ class WritingGraderTest {
     @Test
     void readsTheCheckOfRewritesByIndex() {
         var verdicts = WritingGrader.parseCheck(json("""
-                {"results": [{"index": 2, "ok": true}, {"index": 0, "ok": false, "hint": "Think about gender"},
+                {"results": [{"index": 2, "ok": true}, {"index": 0, "ok": false},
                              {"index": 9, "ok": true}]}
                 """), java.util.List.of(0, 2, 3));
-        assertThat(verdicts).containsEntry(0, new WritingGrader.Verdict(false, "Think about gender"))
-                .containsEntry(2, new WritingGrader.Verdict(true, ""))
-                .containsEntry(3, new WritingGrader.Verdict(false, ""))
+        assertThat(verdicts).containsEntry(0, false)
+                .containsEntry(2, true)
+                .containsEntry(3, false)
                 .doesNotContainKey(9);
     }
 }

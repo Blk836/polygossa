@@ -29,21 +29,15 @@ class WritingMarksTest {
     }
 
     @Test
-    void onlyAnAccentSaysWhichLetterToUse() {
-        assertThat(WritingMarks.between("la probleme", "le problème")).containsExactly(
-                new WritingMarks.Mark(0, 2, null), new WritingMarks.Mark(8, 9, "è"));
-        assertThat(WritingMarks.between("le francais", "le Français")).containsExactly(
-                new WritingMarks.Mark(3, 4, null), new WritingMarks.Mark(7, 8, "ç"));
-        assertThat(WritingMarks.between("Ecole", "École")).containsExactly(new WritingMarks.Mark(0, 1, "É"));
-        assertThat(WritingMarks.between("nourritires", "nourritures")).containsExactly(new WritingMarks.Mark(7, 8, null));
+    void aWordWithSeveralSlipsMarksEachLetter() {
+        assertThat(marked("la probleme", "le problème")).isEqualTo("[la] probl[e]me");
+        assertThat(marked("Ecole", "École")).isEqualTo("[E]cole");
     }
 
     @Test
-    void aMissingLetterMarksTheWholeWordAndSaysSo() {
+    void aMissingLetterMarksTheWholeWord() {
         assertThat(marked("des norritures", "des nourritures")).isEqualTo("des [norritures]");
-        assertThat(WritingMarks.between("plusiers", "plusieurs"))
-                .containsExactly(new WritingMarks.Mark(0, 8, null, true));
-        assertThat(WritingMarks.between("nourritires", "nourritures").getFirst().missingLetter()).isNull();
+        assertThat(marked("plusiers", "plusieurs")).isEqualTo("[plusiers]");
     }
 
     @Test

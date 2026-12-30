@@ -4,7 +4,6 @@ import app.lector.ai.AiClient;
 import app.lector.ai.WritingGrader;
 import app.lector.ai.WritingGrader.Correction;
 import app.lector.ai.WritingGrader.Rewrite;
-import app.lector.ai.WritingGrader.Verdict;
 import app.lector.common.ApiException;
 import app.lector.dictionary.SentenceMeaningRepository;
 import app.lector.dictionary.SentenceMeanings;
@@ -58,9 +57,9 @@ record QuickJobs(String model, String checks, double checkSeconds, double meanin
 
     private static String checks(AiClient ai) {
         try {
-            Map<Integer, Verdict> verdicts = new WritingGrader(ai).check(Language.FR, TEXT,
+            Map<Integer, Boolean> verdicts = new WritingGrader(ai).check(Language.FR, TEXT,
                     TRIES.stream().map(Try::rewrite).toList());
-            long right = TRIES.stream().filter(t -> verdicts.get(t.rewrite().index()).ok() == t.right()).count();
+            long right = TRIES.stream().filter(t -> verdicts.get(t.rewrite().index()) == t.right()).count();
             return right + " of " + TRIES.size();
         } catch (ApiException e) {
             return "failed";

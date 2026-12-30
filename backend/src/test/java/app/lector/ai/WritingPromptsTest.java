@@ -44,6 +44,19 @@ class WritingPromptsTest {
     }
 
     @Test
+    void aCorrectionsExplanationIsForSomeoneWhoDoesntKnowTheRule() {
+        assertThat(WritingPrompts.grade(topic(null), WritingGrader.CRITERIA))
+                .contains("for someone who doesn't know the rule")
+                .contains("what the learner's words mean or why they don't work, then why the correction does")
+                .contains("Avoid grammar terms such as \"indirect object\"");
+    }
+
+    @Test
+    void aCheckAsksForNoHint() {
+        assertThat(WritingPrompts.check(Language.FR)).doesNotContain("hint");
+    }
+
+    @Test
     void eachCorrectionIsGivenAKind() {
         assertThat(WritingPrompts.grade(topic(null), WritingGrader.CRITERIA))
                 .contains("\"kind\": one of").contains("Spelling").contains("Missing word")

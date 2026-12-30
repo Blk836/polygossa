@@ -64,7 +64,7 @@ class WritingCorrectionsApiTest extends WritingApiBase {
     void otherRewritesAreCheckedByTheAiInOneCall() throws Exception {
         long id = graded(user, "free", TWO_MISTAKES);
         AI.replyWhen(CHECK, """
-                {"results": [{"index": 0, "ok": true}, {"index": 1, "ok": false, "hint": "Problème is masculine"}]}
+                {"results": [{"index": 0, "ok": true}, {"index": 1, "ok": false}]}
                 """);
         int calls = AI.requests().size();
         JsonNode piece = fixes(user, id, Map.of(0, "j'y suis allée", 1, "la problèmes"), 200);
@@ -80,9 +80,8 @@ class WritingCorrectionsApiTest extends WritingApiBase {
         JsonNode wrong = piece.get("fixes").get(1);
         assertThat(wrong.get("fixed").asBoolean()).isFalse();
         assertThat(wrong.get("attempts").asInt()).isEqualTo(1);
-        assertThat(wrong.get("hint").asString()).isEqualTo("Problème is masculine");
         assertThat(wrong.get("rewrite").asString()).isEqualTo("la problèmes");
-        assertThat(piece.toString()).doesNotContain("le problème");
+        assertThat(piece.get("grade").get("corrections").get(1).get("corrected").asString()).isEqualTo("le problème");
     }
 
     @Test
@@ -107,13 +106,12 @@ class WritingCorrectionsApiTest extends WritingApiBase {
     }
 
     @Test
-    void theMistakeIsLocatedWithoutGivingTheAnswerAway() throws Exception {
+    void aWrongCheckLocatesTheMistake() throws Exception {
         long id = graded(user, "free", TWO_MISTAKES);
         AI.replyWhen(CHECK, "{\"results\": [{\"index\": 1, \"ok\": false, \"hint\": \"Gender\"}]}");
-        JsonNode piece = fixes(user, id, Map.of(1, "la problème"), 200);
+        JsonNode piece = fixes(user, id, Map.of(1, "ma problème"), 200);
         JsonNode fix = piece.get("fixes").get(1);
         assertThat(fix.get("marks").toString()).isEqualTo("[{\"start\":0,\"end\":2}]");
-        assertThat(piece.toString()).doesNotContain("le problème");
         assertThat(fixes(user, id, Map.of(0, "je suis allée"), 200).get("fixes").get(0).has("marks")).isFalse();
     }
 
@@ -121,9 +119,9 @@ class WritingCorrectionsApiTest extends WritingApiBase {
     void checkLocatesWhatIsStillWrongInTheNewText() throws Exception {
         long id = graded(user, "free", TWO_MISTAKES);
         AI.replyWhen(CHECK, "{\"results\": [{\"index\": 1, \"ok\": false, \"hint\": \"Accent\"}]}");
-        JsonNode fix = fixes(user, id, Map.of(1, "le  probleme"), 200).get("fixes").get(1);
-        assertThat(fix.get("checked").asString()).isEqualTo("le probleme");
-        assertThat(fix.get("marks").toString()).isEqualTo("[{\"start\":8,\"end\":9,\"accent\":\"è\"}]");
+        JsonNode fix = fixes(user, id, Map.of(1, "les  problème"), 200).get("fixes").get(1);
+        assertThat(fix.get("checked").asString()).isEqualTo("les problème");
+        assertThat(fix.get("marks").toString()).isEqualTo("[{\"start\":0,\"end\":3}]");
         JsonNode reworded = fixes(user, id, Map.of(1, "ce que je ne sais pas faire"), 200).get("fixes").get(1);
         assertThat(reworded.get("marks").toString()).isEqualTo("[]");
     }
@@ -132,7 +130,7 @@ class WritingCorrectionsApiTest extends WritingApiBase {
     void aFailedCheckLeavesTheMarksAsTheyWere() throws Exception {
         long id = graded(user, "free", TWO_MISTAKES);
         AI.setFailing(true);
-        JsonNode fix = fixes(user, id, Map.of(1, "le probleme"), 200).get("fixes").get(1);
+        JsonNode fix = fixes(user, id, Map.of(1, "les problème"), 200).get("fixes").get(1);
         assertThat(fix.has("checked")).isFalse();
         assertThat(fix.has("marks")).isFalse();
     }
@@ -141,34 +139,27 @@ class WritingCorrectionsApiTest extends WritingApiBase {
     void aMisspelledFixTheAiAcceptsIsNotFixed() throws Exception {
         long id = graded(user, "free", TWO_MISTAKES);
         AI.replyWhen(CHECK, "{\"results\": [{\"index\": 1, \"ok\": true}]}");
-        JsonNode fix = fixes(user, id, Map.of(1, "le probleme"), 200).get("fixes").get(1);
+        JsonNode fix = fixes(user, id, Map.of(1, "le problèmme"), 200).get("fixes").get(1);
         assertThat(fix.get("fixed").asBoolean()).isFalse();
         assertThat(fix.get("attempts").asInt()).isEqualTo(1);
-        assertThat(fix.get("hint").asString()).isEqualTo("Nearly: check the accents on “probleme”.");
     }
 
     @Test
-    void afterThreeWrongTriesTheAnswerIsShownAndOnlyTypingItCounts() throws Exception {
+    void afterOneWrongTryTheAnswerIsShownAndOnlyTypingItCounts() throws Exception {
         long id = graded(user, "free", GRADE);
-        AI.replyWhen(CHECK, "{\"results\": [{\"index\": 0, \"ok\": false, \"hint\": \"Agreement\"}]}");
-        fixes(user, id, Map.of(0, "je suis allez"), 200);
-        JsonNode second = fixes(user, id, Map.of(0, "je suis allés"), 200);
-        assertThat(second.get("fixes").get(0).has("answer")).isFalse();
-        JsonNode third = fixes(user, id, Map.of(0, "je suis alle"), 200);
-        assertThat(third.get("fixes").get(0).get("attempts").asInt()).isEqualTo(3);
-        assertThat(third.get("fixes").get(0).get("answer").asString()).isEqualTo("je suis allée");
+        AI.replyWhen(CHECK, "{\"results\": [{\"index\": 0, \"ok\": false}]}");
+        JsonNode first = fixes(user, id, Map.of(0, "je suis allez"), 200);
+        assertThat(first.get("fixes").get(0).get("attempts").asInt()).isEqualTo(1);
+        assertThat(first.get("grade").get("corrections").get(0).get("corrected").asString()).isEqualTo("je suis allée");
 
         int calls = AI.requests().size();
         AI.replyWhen(CHECK, "{\"results\": [{\"index\": 0, \"ok\": true}]}");
         JsonNode stillWrong = fixes(user, id, Map.of(0, "j'y suis allée"), 200);
         assertThat(AI.requests()).hasSize(calls);
         assertThat(stillWrong.get("fixes").get(0).get("fixed").asBoolean()).isFalse();
-        assertThat(stillWrong.get("fixes").get(0).get("hint").asString()).isEqualTo("“j'y” should be “je”.");
         assertThat(stillWrong.get("fixes").get(0).get("checked").asString()).isEqualTo("j'y suis allée");
-        JsonNode typo = fixes(user, id, Map.of(0, "je suis allé"), 200);
-        assertThat(typo.get("fixes").get(0).get("hint").asString()).isEqualTo("“allé” should be “allée”.");
-        assertThat(typo.get("correctionsLeft").asInt()).isEqualTo(1);
-        assertThat(fixes(user, id, Map.of(0, "je suis allée"), 200).get("status").asString()).isEqualTo("finished");
+        assertThat(stillWrong.get("correctionsLeft").asInt()).isEqualTo(1);
+        assertThat(fixes(user, id, Map.of(0, "je suis allée"), 200).get("correctionsLeft").asInt()).isZero();
     }
 
     @Test
