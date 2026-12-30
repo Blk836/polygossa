@@ -36,6 +36,14 @@ class WritingPromptsTest {
     }
 
     @Test
+    void aCorrectionsExplanationSaysWhatWasWrong() {
+        String prompt = WritingPrompts.grade(topic(null), WritingGrader.CRITERIA);
+        assertThat(prompt).contains("names what was wrong in the learner's own word, such as the missing letter")
+                .contains("gives the spelling or grammar rule when there is one")
+                .contains("Never explain only that the correction is right or is the correct spelling");
+    }
+
+    @Test
     void aRewriteIsCheckedInsideItsWholeSentence() {
         assertThat(WritingPrompts.check(Language.FR))
                 .contains("put the rewrite back into its whole sentence")
