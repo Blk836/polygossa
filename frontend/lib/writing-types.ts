@@ -3,7 +3,8 @@ import type { CefrLevel, LanguageCode, RubricScore } from "./types";
 export interface WritingCorrection {
   original: string;
   corrected?: string | null;
-  explanation: string;
+  explanation?: string | null;
+  kind?: string | null;
   missed?: boolean;
 }
 
@@ -28,6 +29,7 @@ export interface FixMark {
   start: number;
   end: number;
   accent?: string;
+  missingLetter?: boolean;
 }
 
 export interface WritingFix {

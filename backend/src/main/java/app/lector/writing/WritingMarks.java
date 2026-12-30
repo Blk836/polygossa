@@ -10,7 +10,12 @@ import java.util.regex.Pattern;
 public final class WritingMarks {
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
-    public record Mark(int start, int end, String accent) {}
+    public record Mark(int start, int end, String accent, Boolean missingLetter) {
+
+        public Mark(int start, int end, String accent) {
+            this(start, end, accent, null);
+        }
+    }
 
     private record Token(String text, int start, int end) {
 
@@ -46,7 +51,8 @@ public final class WritingMarks {
             switch (s.step()) {
                 case SAME -> { }
                 case NEAR -> marks.addAll(letters(s.typed(), s.answer().text()));
-                case WRONG, EXTRA -> marks.add(new Mark(s.typed().start(), s.typed().end(), null));
+                case WRONG, EXTRA -> marks.add(new Mark(s.typed().start(), s.typed().end(), null,
+                        s.answer() != null && lacksOneLetter(s.typed().text(), s.answer().text()) ? true : null));
                 case MISSING -> {
                     if (opensGap(steps, i)) {
                         marks.add(new Mark(at, at, null));
@@ -149,13 +155,26 @@ public final class WritingMarks {
         if (Math.abs(t.length() - answer.length()) > 1) {
             return List.of(new Mark(typed.start(), typed.end(), null));
         }
+        if (t.length() < answer.length()) {
+            return List.of(new Mark(typed.start(), typed.end(), null, lacksOneLetter(t, answer) ? true : null));
+        }
         int same = 0;
-        while (same < Math.min(t.length(), answer.length()) && bare(t.substring(same, same + 1))
+        while (same < answer.length() && bare(t.substring(same, same + 1))
                 .equals(bare(answer.substring(same, same + 1)))) {
             same++;
         }
         int start = typed.start() + same;
-        return List.of(new Mark(start, t.length() > answer.length() ? start + 1 : start, null));
+        return List.of(new Mark(start, start + 1, null));
+    }
+
+    private static boolean lacksOneLetter(String typed, String answer) {
+        String t = bare(fold(typed));
+        String a = bare(fold(answer));
+        int same = 0;
+        while (same < Math.min(t.length(), a.length()) && t.charAt(same) == a.charAt(same)) {
+            same++;
+        }
+        return a.length() == t.length() + 1 && a.substring(same + 1).equals(t.substring(same));
     }
 
     private static List<Token> tokens(String text) {

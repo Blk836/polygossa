@@ -5,6 +5,7 @@ import { inputClass } from "@/components/ui";
 import { AccentBar } from "@/components/writing/accent-bar";
 import { typeInto } from "@/lib/accents";
 import { accentsToAdd, carryMarks, markPieces } from "@/lib/fix-marks";
+import { mistakeSummary } from "@/lib/writing";
 import type { WritingCorrection, WritingFix } from "@/lib/writing-types";
 
 const FIELD_TEXT = "font-reading [font-kerning:none] [font-variant-ligatures:none]";
@@ -56,11 +57,12 @@ export function FixBox({ mistake, fix, language, value, top, onHeight, onChange,
   return (
     <div ref={box} role="group" aria-label={`Fix “${mistake.original}”`} style={{ top }}
       className="absolute inset-x-0 z-10 rounded-lg border border-line bg-card p-3 text-sm shadow-lg">
-      <p className="text-muted">{mistake.explanation}</p>
+      <p className="text-muted">{mistakeSummary(mistake)}</p>
       {fix.answer && (
         <p className="mt-2 font-medium">The correction is “<span lang={language}>{fix.answer}</span>”. Type it to finish.</p>
       )}
       {fix.attempts > 0 && <p className="mt-2 text-bad">Not quite.{fix.hint ? ` ${fix.hint}` : ""}</p>}
+      {marks.some((m) => m.missingLetter) && <p className="mt-2 font-medium">A letter is missing</p>}
       {accents && <p className="mt-2 font-medium">Accents: <span lang={language}>{accents}</span></p>}
       <div data-field className="relative mt-2 rounded-lg bg-card">
         <div aria-hidden className={`${FIELD_TEXT} pointer-events-none absolute inset-0 border border-transparent px-3 py-2 text-sm text-transparent`}>

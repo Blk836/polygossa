@@ -144,3 +144,7 @@ export function ladderText(ladder: WritingLadder): string {
   const done = ladder.skills.filter((s) => s.passed >= s.needed).length;
   return `${ladder.level} · ${done} of ${ladder.skills.length} skills`;
 }
+
+export function mistakeSummary(mistake: { explanation?: string | null; kind?: string | null }): string {
+  return mistake.explanation || mistake.kind || "Something's wrong here";
+}
