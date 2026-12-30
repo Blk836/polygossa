@@ -1,27 +1,21 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useHoldPage } from "@/components/page-restart";
+import { Button } from "@/components/ui";
 import { FixBox } from "@/components/writing/fix-box";
 import { ScoreCard, Situation } from "@/components/writing/grade-view";
 import { ImprovePart, useAllSuggestions } from "@/components/writing/improve";
 import { MarkedEssay } from "@/components/writing/marked-essay";
 import { useCorrections } from "@/components/writing/use-corrections";
-import { afterCorrections } from "@/lib/writing";
+import { afterCorrections, fixedWords } from "@/lib/writing";
 import type { RubricScore } from "@/lib/types";
 import type { WritingCorrection, WritingFix, WritingPiece } from "@/lib/writing-types";
-
-const SEE_GREEN_MS = 1000;
 
 export function CorrectionStep({ piece: first, onChanged }: { piece: WritingPiece; onChanged: (t: WritingPiece) => void }) {
   const c = useCorrections(first);
   useHoldPage();
   const { piece, fixes, shown, done } = c;
-  useEffect(() => {
-    if (!done) return;
-    const moveOn = setTimeout(() => onChanged(piece), SEE_GREEN_MS);
-    return () => clearTimeout(moveOn);
-  }, [done, piece, onChanged]);
   const grade = piece.grade!;
   const all = useAllSuggestions(piece, grade.rubric, c.suggested);
   const [boxHeight, setBoxHeight] = useState(0);
@@ -40,13 +34,18 @@ export function CorrectionStep({ piece: first, onChanged }: { piece: WritingPiec
           <MarkedEssay content={piece.content ?? ""} language={piece.language} corrections={c.corrections} fixes={fixes}
             openIndex={shown} onOpen={c.openAt} boxHeight={boxHeight} box={shown !== null && (
               <FixBox key={shown} mistake={c.corrections[shown]} fix={fixes[shown]} language={piece.language}
-                value={c.rewrites[shown] ?? ""} busy={c.busy} error={c.error} onHeight={setBoxHeight}
+                value={c.rewrites[shown] ?? ""} busy={c.busy} error={c.error} room={boxHeight} onHeight={setBoxHeight}
                 onChange={(v) => c.change(shown, v)} onCheck={() => void c.check(shown)} onGiveUp={() => void c.giveUp(shown)}
                 onNext={() => c.next(shown)} onClose={c.close} />
             )} />
         </div>
         <Solved corrections={c.corrections} fixes={fixes} index={c.solved} language={piece.language} />
-        {done && <p role="status" className="text-sm font-medium text-good">All corrected.</p>}
+        {done && (
+          <div className="flex flex-wrap items-center gap-3">
+            <Button autoFocus onClick={() => onChanged(piece)}>Continue</Button>
+            <p role="status" className="text-sm font-medium text-good">All corrected.</p>
+          </div>
+        )}
       </section>
     </div>
   );
@@ -58,7 +57,9 @@ function Solved({ corrections, fixes, index, language }: { corrections: WritingC
   return (
     <p role="status" className="text-sm">
       {fixes[index].accents && "Right. Watch the accents: "}
-      <span className="font-medium text-good" lang={language}>{mistake.corrected}</span> {mistake.explanation}
+      <span className="font-medium text-good" lang={language}>{fixedWords(mistake, fixes[index])}</span>
+      {fixes[index].own && <>. Also: <span className="font-medium" lang={language}>{mistake.corrected}</span>.</>}{" "}
+      {mistake.explanation}
     </p>
   );
 }

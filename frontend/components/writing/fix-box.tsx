@@ -10,6 +10,12 @@ import type { WritingCorrection, WritingFix } from "@/lib/writing-types";
 
 export const keepCursor = (e: MouseEvent) => e.preventDefault();
 
+function useInView(box: RefObject<HTMLDivElement | null>, room: number) {
+  useEffect(() => {
+    box.current?.scrollIntoView({ block: "nearest" });
+  }, [box, room]);
+}
+
 function useHeight(box: RefObject<HTMLDivElement | null>, onHeight: (height: number) => void) {
   useEffect(() => {
     const el = box.current;
@@ -32,13 +38,14 @@ function shownMarks(mistake: WritingCorrection, fix: WritingFix, value: string) 
   return fix.attempts > 0 ? carryMarks(fix.checked ?? mistake.original, fix.marks ?? [], value) : [];
 }
 
-export function FixBox({ mistake, fix, language, value, busy, error, onHeight, onChange, onCheck, onGiveUp, onNext, onClose }: {
+export function FixBox({ mistake, fix, language, value, busy, error, room, onHeight, onChange, onCheck, onGiveUp, onNext, onClose }: {
   mistake: WritingCorrection;
   fix: WritingFix;
   language: string;
   value: string;
   busy: boolean;
   error: ApiError | string | null;
+  room: number;
   onHeight: (height: number) => void;
   onChange: (v: string) => void;
   onCheck: () => void;
@@ -53,6 +60,7 @@ export function FixBox({ mistake, fix, language, value, busy, error, onHeight, o
   const marks = shownMarks(mistake, fix, value);
 
   useHeight(box, onHeight);
+  useInView(box, room);
   useEscape(onClose);
 
   function check() {
@@ -70,7 +78,7 @@ export function FixBox({ mistake, fix, language, value, busy, error, onHeight, o
 
   return (
     <div ref={box} role="group" aria-label={`Fix “${mistake.original}”`}
-      className="absolute inset-x-0 z-10 rounded-lg border border-line bg-card p-3 font-sans text-sm leading-normal whitespace-normal shadow-lg" lang="en">
+      className="absolute inset-x-0 z-10 scroll-mt-36 scroll-mb-24 rounded-lg border border-line bg-card p-3 font-sans text-sm leading-normal whitespace-normal shadow-lg" lang="en">
       <div aria-live="polite">
         {shown ? <Answer {...mistake} language={language} /> : <p className="text-muted">{mistakeSummary(mistake)}</p>}
       </div>

@@ -9,7 +9,7 @@ import { MarkedEssay } from "@/components/writing/marked-essay";
 import { ReviseBox } from "@/components/writing/revise-box";
 import type { RubricScore } from "@/lib/types";
 import type { WritingFix, WritingGrade, WritingPiece } from "@/lib/writing-types";
-import { criterionName, fixedCount, latestVersion, mistakeCount, passLine, reviseLabel, type LatestVersion } from "@/lib/writing";
+import { criterionName, fixedCount, fixedWords, latestVersion, mistakeCount, passLine, reviseLabel, type LatestVersion } from "@/lib/writing";
 
 type Changed = (t: WritingPiece) => void;
 
@@ -138,6 +138,7 @@ function CorrectedText({ piece, grade, fixes }: { piece: WritingPiece; grade: Wr
 function TextWithFixes({ text, grade, language, fixes = [] }: { text: string; grade: WritingGrade; language: string; fixes?: WritingFix[] }) {
   const [open, setOpen] = useState<number | null>(null);
   const fix = open === null ? undefined : grade.corrections[open];
+  const mine = open === null ? undefined : fixes[open];
   return (
     <>
       <MarkedEssay content={text} language={language} corrections={grade.corrections} fixes={fixes} openIndex={open} fixesOpen
@@ -145,7 +146,8 @@ function TextWithFixes({ text, grade, language, fixes = [] }: { text: string; gr
       <div aria-live="polite">
         {fix && (
           <div data-testid="fix" className="mt-3 rounded-lg bg-paper px-3 py-2 text-sm">
-            <p lang={language}><span className="text-bad line-through">{fix.original}</span> → <span className="font-medium text-good">{fix.corrected}</span></p>
+            <p lang={language}><span className="text-bad line-through">{fix.original}</span> → <span className="font-medium text-good">{fixedWords(fix, mine)}</span></p>
+            {mine?.own && <p>Also: <span lang={language}>{fix.corrected}</span></p>}
             <p className="text-muted">{fix.explanation}</p>
             {fix.missed && <p className="mt-1"><span className="font-medium">Missed last time.</span> <span className="text-muted">You haven&apos;t changed this part; it should have been marked before.</span></p>}
           </div>

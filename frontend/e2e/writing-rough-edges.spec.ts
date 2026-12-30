@@ -42,7 +42,7 @@ test("my own accepted wording stays in my text, with the correction beside it", 
   await (await openMistake(page, "la perro")).fill("un perro");
   await button(page, "Check").click();
   await expect(page.locator("mark.bg-good-soft")).toHaveText(["un perro", "yo he ido"]);
-  await expect(page.getByRole("status").filter({ hasText: "Also: el perro" })).toContainText("Perro is masculine.");
+  await expect(page.getByRole("status").filter({ hasText: "Also: el perro" })).toHaveText("un perro. Also: el perro. Perro is masculine.");
   await button(page, "Continue").click();
   const text = page.getByRole("region", { name: "Your text" });
   await expect(text).toContainText("Tengo un perro en casa.");

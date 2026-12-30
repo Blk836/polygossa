@@ -2,7 +2,7 @@
 
 import { Fragment, type ReactNode } from "react";
 import type { WritingCorrection, WritingFix } from "@/lib/writing-types";
-import { highlightParts, mistakeSummary } from "@/lib/writing";
+import { fixedWords, highlightParts, mistakeSummary } from "@/lib/writing";
 
 const RED = "rounded bg-bad-soft text-ink";
 const GREEN = "rounded bg-good-soft text-ink";
@@ -26,7 +26,7 @@ export function MarkedEssay({ content, language, corrections, fixes, openIndex, 
 
   function marked(m: number, text: string) {
     const fixed = !!fixes[m]?.fixed;
-    const shown = fixed ? corrections[m].corrected ?? fixes[m].rewrite ?? text : text;
+    const shown = fixed ? fixedWords(corrections[m], fixes[m]) ?? text : text;
     if (fixed && !fixesOpen) return <mark className={`${GREEN} px-0.5`}>{shown}</mark>;
     return (
       <mark className={fixed ? GREEN : RED}>
@@ -55,7 +55,7 @@ export function MarkedEssay({ content, language, corrections, fixes, openIndex, 
           {unplaced.map((i) => (
             <li key={i}>
               <button type="button" className={`${fixes[i]?.fixed ? GREEN : RED} px-2 py-0.5`} aria-expanded={openIndex === i} onClick={() => onOpen(i)}>
-                {fixes[i]?.fixed ? "Also fixed" : "Also fix"}: “{fixes[i]?.fixed ? corrections[i].corrected : originals[i]}”
+                {fixes[i]?.fixed ? "Also fixed" : "Also fix"}: “{fixes[i]?.fixed ? fixedWords(corrections[i], fixes[i]) : originals[i]}”
               </button>
             </li>
           ))}

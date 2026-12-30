@@ -17,6 +17,7 @@ export function RetryStep({ piece: first, onChanged }: { piece: WritingPiece; on
   const [at, setAt] = useState(0);
   const [piece, setPiece] = useState(first);
   const [text, setText] = useState("");
+  const [tried, setTried] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ApiError | string | null>(null);
   useHoldPage();
@@ -47,7 +48,16 @@ export function RetryStep({ piece: first, onChanged }: { piece: WritingPiece; on
     setPiece(now);
     if (now.fixes?.[index]?.retry === "right") setTimeout(() => next(now), SEE_GREEN_MS);
   };
-  const check = () => text.trim() && void send("retries", { index, text }, answered);
+  function check() {
+    if (!text.trim()) return;
+    setTried(text.trim());
+    void send("retries", { index, text }, answered);
+  }
+
+  function giveUp() {
+    setTried("");
+    void send("retries", { index }, answered);
+  }
 
   return (
     <div className="space-y-5">
@@ -60,7 +70,8 @@ export function RetryStep({ piece: first, onChanged }: { piece: WritingPiece; on
           </div>
           {!result && <Button variant="secondary" disabled={busy} onClick={() => void send("retries/skip", {}, onChanged)}>Skip</Button>}
         </div>
-        <Gap piece={piece} index={index} answer={result ? mistake.corrected : null} right={result === "right"} />
+        {result === "missed" && <Attempt text={tried} language={piece.language} />}
+        <Gap piece={piece} index={index} answer={result ? mistake.corrected : null} />
         {!result && <p className="text-sm">You first wrote: <span className="font-reading text-bad" lang={piece.language}>{mistake.original}</span></p>}
         {result === "right" && <p role="status" className="text-sm font-medium text-good">Right.</p>}
         {result === "missed" && (
@@ -74,7 +85,7 @@ export function RetryStep({ piece: first, onChanged }: { piece: WritingPiece; on
             <AnswerField label="Your answer" language={piece.language} value={text} onChange={setText} onEnter={check} />
             <div className="mt-3 flex flex-wrap gap-2">
               <Button onMouseDown={keepCursor} onClick={check} disabled={busy}>Check</Button>
-              <Button variant="secondary" onMouseDown={keepCursor} disabled={busy} onClick={() => void send("retries", { index }, answered)}>I don&apos;t know</Button>
+              <Button variant="secondary" onMouseDown={keepCursor} disabled={busy} onClick={giveUp}>I don&apos;t know</Button>
             </div>
           </div>
         )}
@@ -84,14 +95,18 @@ export function RetryStep({ piece: first, onChanged }: { piece: WritingPiece; on
   );
 }
 
-function Gap({ piece, index, answer, right }: { piece: WritingPiece; index: number; answer?: string | null; right: boolean }) {
-  const sentence = gapSentence(piece.content ?? "", piece.grade!.corrections, index);
+function Attempt({ text, language }: { text: string; language: string }) {
+  return text && <p className="text-sm">You typed: <span className="font-reading text-bad" lang={language}>{text}</span></p>;
+}
+
+function Gap({ piece, index, answer }: { piece: WritingPiece; index: number; answer?: string | null }) {
+  const sentence = gapSentence(piece.content ?? "", piece.grade!.corrections, index, piece.fixes);
   if (!sentence) return null;
   return (
     <p data-testid="gap" className="font-reading text-lg leading-relaxed whitespace-pre-wrap" lang={piece.language}>
       {sentence.before}
       {answer
-        ? <mark className={`rounded px-0.5 text-ink ${right ? "bg-good-soft" : "bg-bad-soft"}`}>{answer}</mark>
+        ? <mark className="rounded bg-good-soft px-0.5 text-ink">{answer}</mark>
         : <span role="img" aria-label="missing words" className="inline-block w-24 border-b-2 border-accent">&nbsp;</span>}
       {sentence.after}
     </p>
