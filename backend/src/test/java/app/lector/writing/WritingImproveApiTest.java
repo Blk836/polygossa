@@ -401,14 +401,15 @@ class WritingImproveApiTest extends WritingApiBase {
         long id = submitted("topic", scores(5, 2, 4, 5, MISTAKE).replace("je suis allé\"", "mot mot mot mot\""));
         AI.replyWhen(COACH, """
                 {"suggestions": {"grammar": [{"quote": "mot mot mot mot mot", "advice": "Check the agreement"},
-                 {"quote": "", "advice": "Write Je suis allée instead"}, {"quote": "", "advice": "Watch your verbs"}]}}
+                 {"quote": "", "advice": "Write Je suis allée instead"}, {"quote": "", "advice": "Watch your verbs"}],
+                 "vocabulary": [{"quote": "mot mot mot mot mot", "advice": "Vary your words"}]}}
                 """);
         JsonNode piece = suggest(id, "grammar", 200);
         assertThat(piece.get("status").asString()).isEqualTo("correcting");
         assertThat(piece.get("improve").get("required")).hasSize(1);
         JsonNode grammar = piece.get("improve").get("suggestions").get("grammar");
         assertThat(grammar).hasSize(2);
-        assertThat(grammar.get(0).has("quote")).isFalse();
+        assertThat(grammar.get(0).get("quote").asString()).isEqualTo("mot mot mot mot mot");
         assertThat(grammar.get(1).get("advice").asString()).isEqualTo("Watch your verbs");
         assertThat(piece.toString()).doesNotContain("allée").doesNotContain("Je mange du pain.");
         assertThat(AI.requests().getLast()).contains(words(60)).contains("never reveal")
@@ -417,6 +418,60 @@ class WritingImproveApiTest extends WritingApiBase {
         assertThat(fixes(user, id, Map.of(0, "je suis allée"), 200).get("status").asString()).isEqualTo("strengthening");
         assertThat(suggest(id, null, 200).get("improve").get("suggestions").get("grammar")).hasSize(2);
         assertThat(AI.requests()).hasSize(calls);
+    }
+
+    @Test
+    void onlyGrammarSuggestionsQuoteAMistakeIHaveNotFixed() throws Exception {
+        long id = submitted("topic", scores(5, 2, 3, 5, MISTAKE).replace("je suis allé\"", "mot mot mot mot\""));
+        AI.replyWhen(COACH, "{\"suggestions\": {\"vocabulary\": [{\"quote\": \"mot mot mot mot\", \"advice\": \"Vary\"}]}}");
+        JsonNode vocabulary = suggest(id, "vocabulary", 200).get("improve").get("suggestions").get("vocabulary");
+        assertThat(vocabulary.get(0).has("quote")).isFalse();
+        assertThat(AI.requests().getLast()).doesNotContain("copied exactly from the listed mistakes");
+    }
+
+    @Test
+    void grammarSuggestionsQuoteTheMistakeAsIWroteItOnceCorrected() throws Exception {
+        long id = submitted("topic", scores(5, 4, 4, 4, MISTAKE));
+        fixes(user, id, Map.of(0, "je suis allée"), 200);
+        AI.replyWhen(COACH, "{\"suggestions\": {\"grammar\": [{\"quote\": \"je suis allé\", \"advice\": \"Agreement\"}]}}");
+        JsonNode grammar = suggest(id, "grammar", 200).get("improve").get("suggestions").get("grammar");
+        assertThat(grammar.get(0).get("quote").asString()).isEqualTo("je suis allé");
+        assertThat(AI.requests().getLast()).contains("copied exactly from the listed mistakes");
+    }
+
+    private long withMyOwnWording(String mistakes) throws Exception {
+        AI.reply(scores(5, 4, 4, 4, mistakes));
+        long id = start(user, "fr", "topic", 201).get("id").asLong();
+        submit(user, id, words(60) + " j'ai allé au marché avec ma frère.", 200);
+        AI.replyWhen("Rewrites to check", "{\"results\": [{\"index\": 0, \"ok\": true}]}");
+        fixes(user, id, Map.of(0, "j'ai été", 1, "mon frère"), 200);
+        return id;
+    }
+
+    @Test
+    void aRevisionStartsFromMyOwnAcceptedWording() throws Exception {
+        long id = withMyOwnWording(corrected("j'ai allé", "je suis allé") + "," + corrected("ma frère", "mon frère"));
+        String mine = words(60) + " j'ai été au marché avec mon frère.";
+        assertThat(piece(id).get("improve").get("start").asString()).isEqualTo(mine);
+        coach();
+        suggest(id, "vocabulary", 200);
+        assertThat(AI.requests().getLast()).contains(mine);
+
+        AI.reply(scores(5, 4, 4, 4, corrected("j'ai été", "je suis allé")));
+        JsonNode grade = revise(id, mine + " Il mange.", 200).get("improve").get("revision").get("grade");
+        assertThat(AI.requests().getLast()).contains("The learner's last version:\\n" + mine).contains("j'ai allé -> j'ai été");
+        assertThat(grade.get("corrections")).isEmpty();
+        assertThat(grade.get("tips").get(0).get("original").asString()).isEqualTo("j'ai été");
+    }
+
+    @Test
+    void aRevisionStartsFromTheCorrectedTextWithoutMyOwnWordingOrWhenAMistakeIsNotInMyText() throws Exception {
+        long same = submitted("topic", scores(5, 4, 4, 4, MISTAKE));
+        fixes(user, same, Map.of(0, "je suis allée"), 200);
+        assertThat(piece(same).get("improve").has("start")).isFalse();
+        user = api.signup();
+        long lost = withMyOwnWording(corrected("j'ai allé", "je suis allé") + "," + corrected("ma soeur", "mon frère"));
+        assertThat(piece(lost).get("improve").has("start")).isFalse();
     }
 
     @Test

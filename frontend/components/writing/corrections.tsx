@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState, type Ref } from "react";
 import { useHoldPage } from "@/components/page-restart";
 import { Button } from "@/components/ui";
 import { FixBox } from "@/components/writing/fix-box";
@@ -19,6 +19,7 @@ export function CorrectionStep({ piece: first, onChanged }: { piece: WritingPiec
   const grade = piece.grade!;
   const all = useAllSuggestions(piece, grade.rubric, c.suggested);
   const [boxHeight, setBoxHeight] = useState(0);
+  const explanation = useRef<HTMLParagraphElement>(null);
   return (
     <div className="space-y-5">
       <Situation piece={piece} />
@@ -34,12 +35,12 @@ export function CorrectionStep({ piece: first, onChanged }: { piece: WritingPiec
           <MarkedEssay content={piece.content ?? ""} language={piece.language} corrections={c.corrections} fixes={fixes}
             openIndex={shown} onOpen={c.openAt} boxHeight={boxHeight} box={shown !== null && (
               <FixBox key={shown} mistake={c.corrections[shown]} fix={fixes[shown]} language={piece.language}
-                value={c.rewrites[shown] ?? ""} busy={c.busy} error={c.error} room={boxHeight} onHeight={setBoxHeight}
+                value={c.rewrites[shown] ?? ""} busy={c.busy} error={c.error} room={boxHeight} below={explanation} onHeight={setBoxHeight}
                 onChange={(v) => c.change(shown, v)} onCheck={() => void c.check(shown)} onGiveUp={() => void c.giveUp(shown)}
                 onNext={() => c.next(shown)} onClose={c.close} />
             )} />
         </div>
-        <Solved corrections={c.corrections} fixes={fixes} index={c.solved} language={piece.language} />
+        <Solved ref={explanation} corrections={c.corrections} fixes={fixes} index={c.solved} language={piece.language} />
         {done && (
           <div className="flex flex-wrap items-center gap-3">
             <Button autoFocus onClick={() => onChanged(piece)}>Continue</Button>
@@ -51,11 +52,11 @@ export function CorrectionStep({ piece: first, onChanged }: { piece: WritingPiec
   );
 }
 
-function Solved({ corrections, fixes, index, language }: { corrections: WritingCorrection[]; fixes: WritingFix[]; index: number | null; language: string }) {
+function Solved({ ref, corrections, fixes, index, language }: { ref: Ref<HTMLParagraphElement>; corrections: WritingCorrection[]; fixes: WritingFix[]; index: number | null; language: string }) {
   if (index === null) return null;
   const mistake = corrections[index];
   return (
-    <p role="status" className="text-sm">
+    <p ref={ref} role="status" className="scroll-mb-24 text-sm">
       {fixes[index].accents && "Right. Watch the accents: "}
       <span className="font-medium text-good" lang={language}>{fixedWords(mistake, fixes[index])}</span>
       {fixes[index].own && <>. Also: <span className="font-medium" lang={language}>{mistake.corrected}</span>.</>}{" "}

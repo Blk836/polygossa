@@ -47,7 +47,7 @@ public class WritingCoach {
                 .json();
         Map<String, List<Suggestion>> out = new LinkedHashMap<>();
         for (String part : parts) {
-            out.put(part, read(r.path("suggestions").path(part), piece));
+            out.put(part, read(r.path("suggestions").path(part), piece, part));
         }
         if (out.values().stream().allMatch(List::isEmpty)) {
             throw nothingFound();
@@ -59,13 +59,13 @@ public class WritingCoach {
         return new ApiException(HttpStatus.BAD_GATEWAY, "ai_error", "The AI service returned no suggestions");
     }
 
-    private static List<Suggestion> read(JsonNode nodes, Piece piece) {
+    private static List<Suggestion> read(JsonNode nodes, Piece piece, String part) {
         List<Suggestion> out = new ArrayList<>();
         for (JsonNode node : nodes) {
             String advice = node.path("advice").asString("").strip();
             String quote = node.path("quote").asString("").strip();
             if (!advice.isEmpty() && !givesAnAnswerAway(advice, piece) && out.size() < MAX_SUGGESTIONS) {
-                out.add(new Suggestion(quotable(quote, piece) ? quote : null, advice));
+                out.add(new Suggestion(quotable(quote, piece, part) ? quote : null, advice));
             }
         }
         return out;
@@ -77,8 +77,16 @@ public class WritingCoach {
                 .anyMatch(answer -> answer.length() >= TELLING_LENGTH && said.contains(answer));
     }
 
-    private static boolean quotable(String quote, Piece piece) {
-        return !quote.isEmpty() && piece.text().contains(quote) && piece.unsolved().stream()
+    private static boolean quotable(String quote, Piece piece, String part) {
+        if (quote.isEmpty()) {
+            return false;
+        }
+        boolean inText = piece.text().contains(quote);
+        if ("grammar".equals(part)) {
+            return inText || !piece.revised()
+                    && piece.grade().corrections().stream().anyMatch(c -> c.original().contains(quote));
+        }
+        return inText && piece.unsolved().stream()
                 .noneMatch(c -> quote.contains(c.original()) || c.original().contains(quote));
     }
 
@@ -90,7 +98,7 @@ public class WritingCoach {
                 + "help this version, not what it already does, as they work on"
                 : piece.unsolved().isEmpty() ? "Their mistakes are already corrected; they will now revise"
                 : "They are still correcting the mistakes listed below by themselves, so never reveal or hint at a "
-                        + "corrected form, and never quote a mistake. Afterwards they will revise";
+                        + "corrected form. Only grammar suggestions may quote a mistake. Afterwards they will revise";
         String shape = parts.stream().map(p -> "\"" + p + "\": [{\"quote\": string, \"advice\": string}]")
                 .collect(Collectors.joining(", "));
         return "You are a writing coach for a " + lang + " learner" + (level == null ? "" : " at CEFR " + level)
@@ -101,18 +109,24 @@ public class WritingCoach {
                 + "when it is about adding something. \"advice\" is one or two short sentences in English saying what "
                 + "to try. You may name a word, a linking word or a structure in " + lang + " to try, but never write the new "
                 + "sentence for them. Only suggest changes that would make the text better: never call correct "
-                + "wording wrong. " + about(parts) + "Reply with JSON: {\"suggestions\": {" + shape + "}}.";
+                + "wording wrong. " + about(parts, piece) + "Reply with JSON: {\"suggestions\": {" + shape + "}}.";
     }
 
-    private static String about(List<String> parts) {
+    private static String about(List<String> parts, Piece piece) {
         return parts.stream().map(p -> switch (p) {
             case "task" -> "For task: points of the topic that are missing or thin, and what detail to add. ";
             case "grammar" -> "For grammar: group the mistakes listed below by kind and name the pattern to watch for "
                     + "(for example \"4 of your mistakes were missing accents\"), counting only mistakes listed, "
-                    + "without repeating each correction. ";
+                    + "without repeating each correction. " + quoting(piece);
             case "vocabulary" -> "For vocabulary: words that are vague or repeated, and kinds of word to add. ";
             default -> "For coherence: which sentences to link or reorder, and linking words to try. ";
         }).collect(Collectors.joining());
+    }
+
+    private static String quoting(Piece piece) {
+        return piece.revised() || piece.grade().corrections().isEmpty() ? ""
+                : "When a grammar suggestion is about mistakes, its \"quote\" is one of those mistakes, copied exactly "
+                        + "from the listed mistakes, never a correct part of the text. ";
     }
 
     private static String user(Piece piece, List<String> parts) {

@@ -86,8 +86,8 @@ export function afterCorrections(piece: Pick<WritingPiece, "grade" | "improve">)
 }
 
 export function revisionStart(piece: Pick<WritingPiece, "content" | "grade" | "improve">): string {
-  const { draft, revision } = piece.improve ?? {};
-  return draft ?? revision?.content ?? piece.grade?.correctedText ?? piece.content ?? "";
+  const { draft, revision, start } = piece.improve ?? {};
+  return draft ?? revision?.content ?? start ?? piece.grade?.correctedText ?? piece.content ?? "";
 }
 
 export function scoreBreakdown(rubric: RubricScore[]): string {

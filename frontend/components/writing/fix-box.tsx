@@ -10,10 +10,16 @@ import type { WritingCorrection, WritingFix } from "@/lib/writing-types";
 
 export const keepCursor = (e: MouseEvent) => e.preventDefault();
 
-function useInView(box: RefObject<HTMLDivElement | null>, room: number) {
+const BARS_HEIGHT = 240;
+
+function useInView(box: RefObject<HTMLDivElement | null>, below: RefObject<HTMLElement | null>, room: number) {
   useEffect(() => {
-    box.current?.scrollIntoView({ block: "nearest" });
-  }, [box, room]);
+    const el = box.current;
+    if (!el) return;
+    const both = below.current ? below.current.getBoundingClientRect().bottom - el.getBoundingClientRect().top : Infinity;
+    if (both <= window.innerHeight - BARS_HEIGHT) below.current?.scrollIntoView({ block: "nearest" });
+    el.scrollIntoView({ block: "nearest" });
+  }, [box, below, room]);
 }
 
 function useHeight(box: RefObject<HTMLDivElement | null>, onHeight: (height: number) => void) {
@@ -38,7 +44,7 @@ function shownMarks(mistake: WritingCorrection, fix: WritingFix, value: string) 
   return fix.attempts > 0 ? carryMarks(fix.checked ?? mistake.original, fix.marks ?? [], value) : [];
 }
 
-export function FixBox({ mistake, fix, language, value, busy, error, room, onHeight, onChange, onCheck, onGiveUp, onNext, onClose }: {
+export function FixBox({ mistake, fix, language, value, busy, error, room, below, onHeight, onChange, onCheck, onGiveUp, onNext, onClose }: {
   mistake: WritingCorrection;
   fix: WritingFix;
   language: string;
@@ -46,6 +52,7 @@ export function FixBox({ mistake, fix, language, value, busy, error, room, onHei
   busy: boolean;
   error: ApiError | string | null;
   room: number;
+  below: RefObject<HTMLElement | null>;
   onHeight: (height: number) => void;
   onChange: (v: string) => void;
   onCheck: () => void;
@@ -60,7 +67,7 @@ export function FixBox({ mistake, fix, language, value, busy, error, room, onHei
   const marks = shownMarks(mistake, fix, value);
 
   useHeight(box, onHeight);
-  useInView(box, room);
+  useInView(box, below, room);
   useEscape(onClose);
 
   function check() {
