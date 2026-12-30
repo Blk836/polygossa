@@ -31,6 +31,9 @@ Feature: Advice stays useful from the first marking to the revision
       Then the suggestion shows "grand → grande" as fixed
       And grammar says "You've fixed these. Watch for them in anything new you write."
 
+    Scenario: Grammar also suggests something that was never a mistake
+      Then that suggestion comes first, and "You've fixed these" is said only of the ones below it
+
     Scenario: I fixed it with my own accepted wording
       Then the suggestion shows my wording
 
