@@ -41,20 +41,34 @@ export function SuggestionList({ piece, part, suggestions }: { piece: WritingPie
   const { language } = piece;
   const aboutMistakes = part === "grammar";
   const showsFixes = !aboutMistakes || piece.status !== "correcting";
-  const quotes = suggestions.map((s) => (showsFixes ? fixesIn(piece, s.quote) : null));
+  const all = suggestions.map(({ quote, advice }) => ({ quote, advice, now: showsFixes ? fixesIn(piece, quote) : null }));
+  const fixed = aboutMistakes ? all.filter((s) => s.now) : [];
+  const open = all.filter((s) => !fixed.includes(s));
   return (
     <>
-      {aboutMistakes && quotes.some(Boolean) && <p className="text-sm">You&apos;ve fixed these. Watch for them in anything new you write.</p>}
-      <ul className="space-y-2 text-sm">
-        {suggestions.map((s, i) => (
-          <li key={i} className="rounded-lg bg-paper px-3 py-2">
-            {quotes[i] && aboutMistakes
-              ? <p className="font-reading" lang={language}><span className="text-muted line-through">{quotes[i].before}</span> → <span className="text-good">{quotes[i].after}</span></p>
-              : s.quote && <p className="font-reading text-muted" lang={language}>“{quotes[i]?.after ?? s.quote}”</p>}
-            <p>{s.advice}</p>
-          </li>
-        ))}
-      </ul>
+      {open.length > 0 && (
+        <ul className="space-y-2 text-sm">
+          {open.map(({ quote, advice, now }, i) => (
+            <li key={i} className="rounded-lg bg-paper px-3 py-2">
+              {quote && <p className="font-reading text-muted" lang={language}>“{now?.after ?? quote}”</p>}
+              <p>{advice}</p>
+            </li>
+          ))}
+        </ul>
+      )}
+      {fixed.length > 0 && (
+        <>
+          <p className="text-sm">You&apos;ve fixed these. Watch for them in anything new you write.</p>
+          <ul className="space-y-2 text-sm">
+            {fixed.map(({ advice, now }, i) => (
+              <li key={i} className="rounded-lg bg-paper px-3 py-2">
+                <p className="font-reading" lang={language}><span className="text-muted line-through">{now?.before}</span> → <span className="text-good">{now?.after}</span></p>
+                <p>{advice}</p>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
     </>
   );
 }
