@@ -141,7 +141,7 @@ test.describe("fixing mistakes inside the essay", () => {
     await context.close();
   });
 
-  test("when the last mistake turns green the page moves on to the finished piece by itself", async ({ browser }) => {
+  test("when the last mistake turns green Continue shows the finished piece", async ({ browser }) => {
     const { context, page } = await writingLearner(browser);
     const piece = await open(page, fixedAt([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]));
     const done = finished(piece, CONTENT);
@@ -151,8 +151,10 @@ test.describe("fixing mistakes inside the essay", () => {
     await expect(page.locator("mark.bg-good-soft")).toHaveCount(11);
     await expect(page.getByText("Corrections to do: 0")).toBeVisible();
     const all = page.getByRole("region", { name: "Your text" });
-    await expect(all).toHaveCount(0);
     await expect(page.getByRole("button", { name: /^(Finish|Check)$/ })).toHaveCount(0);
+    await page.waitForTimeout(2000);
+    await expect(all).toHaveCount(0);
+    await page.getByRole("button", { name: "Continue" }).click();
     await expect(all).toContainText("11 mistakes fixed. Click one to see what you first wrote.");
     await expect(all.locator("mark").getByRole("button")).toHaveCount(11);
     await context.close();

@@ -162,6 +162,18 @@ class WritingOneTryApiTest extends WritingApiBase {
     }
 
     @Test
+    void anAcceptedWordingOfMyOwnIsToldApartFromTheCorrection() throws Exception {
+        long id = graded(user, "free", mistakes("va visiter moi", "va me rendre visite", "mon soeur", "ma sœur", "un", "une"));
+        AI.replyWhen(CHECK, "{\"results\": [{\"index\": 0, \"ok\": true}]}");
+        JsonNode piece = fixes(user, id, Map.of(0, "va venir me voir", 1, "ma soeur"), 200);
+        assertThat(fix(piece, 0).get("own").asBoolean()).isTrue();
+        assertThat(fix(piece, 0).get("rewrite").asString()).isEqualTo("va venir me voir");
+        assertThat(correction(piece, 0).get("corrected").asString()).isEqualTo("va me rendre visite");
+        assertThat(fix(piece, 1).has("own")).isFalse();
+        assertThat(fix(piece, 2).has("own")).isFalse();
+    }
+
+    @Test
     void accentsAreNeededWhenTheyAreTheMistake() throws Exception {
         long id = graded(user, "free", mistakes("visite Montreal", "visité Montréal"));
         int calls = AI.requests().size();
