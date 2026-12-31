@@ -93,6 +93,16 @@ test("the top bar shows four letter tiles just before the brand name, silent to 
   });
   expect(gap).toBeGreaterThanOrEqual(0);
   expect(gap).toBeLessThan(16);
+  const offset = await mark.evaluate((el) => {
+    const text = [...el.parentElement!.childNodes].find((n) => n.nodeType === Node.TEXT_NODE && n.textContent!.trim())!;
+    const range = document.createRange();
+    range.selectNodeContents(text);
+    const [t, m] = [range.getBoundingClientRect(), el.getBoundingClientRect()];
+    return Math.abs((t.top + t.bottom) / 2 - (m.top + m.bottom) / 2);
+  });
+  expect(offset).toBeLessThan(3);
+  const letterSize = await tile.first().evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+  expect(letterSize).toBeGreaterThanOrEqual(10);
 });
 
 test.describe("in the dark theme", () => {
