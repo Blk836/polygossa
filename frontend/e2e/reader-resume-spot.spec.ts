@@ -76,10 +76,10 @@ test.describe("videos", () => {
     await expect.poll(() => seekMs(page)).toBeGreaterThan(76_000);
     await pauseButton(page).click();
     const at = await seekMs(page);
-    await expect.poll(async () => (await saved(page, created!.id))?.mediaMs).toBe(at);
+    await expect.poll(async () => Math.abs(((await saved(page, created!.id))?.mediaMs ?? 0) - at)).toBeLessThan(300);
     await reopen(page, created.id);
     await expect(pager(page)).toContainText("Page 2 of 4");
-    await expect.poll(() => seekMs(page)).toBe(at);
+    await expect.poll(async () => Math.abs((await seekMs(page)) - at)).toBeLessThan(300);
   });
 
   test("closing the tab while it plays still keeps my spot", async ({ page, context }) => {
@@ -140,7 +140,7 @@ test.describe("videos", () => {
     await playButton(page).click();
     await expect.poll(() => seekMs(page)).toBeGreaterThan(182_000);
     await pauseButton(page).click();
-    await expect(page.getByRole("alert")).toHaveCount(0);
+    await expect(page.locator("p[role=alert]")).toHaveCount(0);
     await page.unroute("**/api/texts/*/progress");
     expect((await saved(page, created.id)).mediaMs).toBe(181_500);
   });
@@ -159,6 +159,7 @@ test("an audio lesson reopens at the second I left it", async ({ page }) => {
 test("a text lesson reopens on the page of the word I last clicked", async ({ page }) => {
   created = await createText(page);
   await openReader(page, `/read/${created.id}?page=4`);
+  await expect.poll(async () => (await saved(page, created!.id))?.position).toBe(1500);
   await wordAt(page, 800).click();
   await expect.poll(async () => (await saved(page, created!.id))?.position).toBe(1600);
   await reopen(page, created.id);

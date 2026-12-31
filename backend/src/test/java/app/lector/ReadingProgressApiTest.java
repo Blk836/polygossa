@@ -109,8 +109,9 @@ class ReadingProgressApiTest {
     void aPositionSavedWithoutASecondForgetsTheOldSecond() throws Exception {
         save(token, text, "{\"position\":8,\"mediaMs\":277000}", 200);
         JsonNode turned = at(12);
-        assertThat(turned.has("mediaMs")).isFalse();
-        assertThat(detail(token).get("progress").has("mediaMs")).isFalse();
+        assertThat(turned.path("mediaMs").isNull() || turned.path("mediaMs").isMissingNode()).isTrue();
+        JsonNode reopened = detail(token).get("progress").path("mediaMs");
+        assertThat(reopened.isNull() || reopened.isMissingNode()).isTrue();
     }
 
     @Test

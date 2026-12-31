@@ -51,7 +51,7 @@ public final class TextDtos {
         }
     }
 
-    public record ProgressDto(int position, int percent, boolean completed) {}
+    public record ProgressDto(int position, int percent, boolean completed, Integer mediaMs) {}
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record VideoInfo(String videoId, String thumbnailUrl, Integer durationSeconds) {}

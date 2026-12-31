@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 public class ProgressController {
 
-    public record ProgressRequest(@NotNull @PositiveOrZero Integer position) {}
+    public record ProgressRequest(@NotNull @PositiveOrZero Integer position, @PositiveOrZero Integer mediaMs) {}
 
     private final ProgressService progress;
     private final CurrentUser currentUser;
@@ -28,6 +28,6 @@ public class ProgressController {
     @PostMapping("/api/texts/{id}/progress")
     public ProgressDto save(@AuthenticationPrincipal AuthUser principal, @PathVariable Long id,
                             @Valid @RequestBody ProgressRequest req) {
-        return progress.record(currentUser.load(principal), id, req.position());
+        return progress.record(currentUser.load(principal), id, req.position(), req.mediaMs());
     }
 }

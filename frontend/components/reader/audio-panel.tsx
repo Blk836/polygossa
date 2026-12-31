@@ -17,6 +17,8 @@ interface Props {
   onJumpToToken: (tokenIndex: number) => void;
   onAudioChanged: (audio: TextDetail["audio"]) => void;
   cueToken: number | null;
+  cueAt: number | null;
+  onSpot: (token: number, ms: number) => void;
   pauseEach?: boolean;
   onClose: () => void;
 }
@@ -36,7 +38,7 @@ function AddAudio({ children, onClose }: { children: React.ReactNode; onClose: (
 }
 
 export const AudioPanel = forwardRef<MediaHandle, Props>(function AudioPanel(props, ref) {
-  const { audio, tokens, onSpoken, onJumpToToken, cueToken, pauseEach } = props;
+  const { audio, tokens, onSpoken, onJumpToToken, cueToken, cueAt, onSpot, pauseEach } = props;
   const el = useRef<HTMLAudioElement>(null);
   const media = useMemo<MediaElement>(
     () => ({
@@ -56,7 +58,7 @@ export const AudioPanel = forwardRef<MediaHandle, Props>(function AudioPanel(pro
   const [duration, setDuration] = useState(0);
   const [showTools, setShowTools] = useState(!audio);
   const timings = useMemo(() => [...(audio?.timings ?? [])].sort((a, b) => a.s - b.s), [audio]);
-  const player = useMediaPlayer({ media, timings, tokens, duration, playing, onSpoken, onJumpToToken, cueToken, pauseEach });
+  const player = useMediaPlayer({ media, timings, tokens, duration, playing, onSpoken, onJumpToToken, cueToken, cueAt, onSpot, pauseEach });
 
   useEffect(() => {
     const a = el.current;

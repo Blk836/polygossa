@@ -67,16 +67,31 @@ export function useReaderPages(
   }, [resumeTo, fromUrl, savedToken, fitted, pages, textId, count]);
 
   const reached = useRef(false);
-  const from = pageRange(pages[page - 1] ?? [])?.from ?? null;
+  const spot = useRef(savedToken);
+  const [fromSaved] = useState(() => fromUrl === null);
+  const range = pageRange(pages[page - 1] ?? []);
+  const from = range?.from ?? null;
+  const to = range?.to ?? null;
   useEffect(() => {
     if (resumeTo === null || (!reached.current && page !== resumeTo)) return;
     reached.current = true;
     writeSaved(textId, page);
   }, [resumeTo, textId, page]);
   useEffect(() => {
-    if (!reached.current || !fitted || from === null) return;
+    if (!reached.current || !fitted || from === null || to === null) return;
+    const at = spot.current;
+    if (at !== null && at >= from && at <= to) return;
+    spot.current = from;
     beacon(`texts/${textId}/progress`, { position: from });
-  }, [resumeTo, page, fitted, textId, from]);
+  }, [resumeTo, page, fitted, textId, from, to]);
+
+  const saveSpot = useCallback(
+    (token: number, mediaMs?: number) => {
+      spot.current = token;
+      beacon(`texts/${textId}/progress`, mediaMs === undefined ? { position: token } : { position: token, mediaMs });
+    },
+    [textId],
+  );
 
   const goTo = useCallback(
     (n: number, mode: "push" | "replace" = "push") => {
@@ -93,5 +108,5 @@ export function useReaderPages(
     [goTo, pages],
   );
 
-  return { pages, page, count, paragraphs: pages[page - 1] ?? [], goTo, goToToken };
+  return { pages, page, count, paragraphs: pages[page - 1] ?? [], goTo, goToToken, saveSpot, fromSaved, resumeTo };
 }

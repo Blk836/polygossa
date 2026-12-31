@@ -32,12 +32,16 @@ interface Options {
   onSpoken: (spoken: Spoken) => void;
   onJumpToToken: (tokenIndex: number) => void;
   cueToken: number | null;
+  cueAt?: number | null;
+  onSpot?: (token: number, ms: number) => void;
   pauseEach?: boolean;
 }
 
+const SPOT_EVERY_MS = 5000;
+
 export const NOTHING_SPOKEN: Spoken = { token: null, sentence: null };
 
-export function useMediaPlayer({ media, timings, tokens, duration, playing, onSpoken, onJumpToToken, cueToken, pauseEach = false }: Options) {
+export function useMediaPlayer({ media, timings, tokens, duration, playing, onSpoken, onJumpToToken, cueToken, cueAt = null, onSpot, pauseEach = false }: Options) {
   const [time, setTime] = useState(0);
   const [touched, setTouchedState] = useState(false);
   const moved = useRef(false);
@@ -45,7 +49,7 @@ export function useMediaPlayer({ media, timings, tokens, duration, playing, onSp
     moved.current = value;
     setTouchedState(value);
   }, []);
-  const cue = useMemo(() => cueMs(timings, cueToken), [timings, cueToken]);
+  const cue = useMemo(() => cueAt ?? cueMs(timings, cueToken), [cueAt, timings, cueToken]);
   const [rate, setRateState] = useState(1);
   const [looped, setLooped] = useState<Segment | null>(null);
   const lastSpoken = useRef<Spoken>(NOTHING_SPOKEN);
@@ -98,6 +102,31 @@ export function useMediaPlayer({ media, timings, tokens, duration, playing, onSp
   useEffect(() => {
     if (!touched && !moved.current && duration > 0) media.seek(cue);
   }, [media, cue, touched, duration]);
+
+  const saveSpot = useCallback(() => {
+    if (!moved.current || !onSpot) return;
+    const ms = Math.round(media.currentMs());
+    onSpot(spokenAt(timings, segments, ms).token ?? lastSpoken.current.token ?? 0, ms);
+  }, [media, onSpot, timings, segments]);
+
+  useEffect(() => {
+    if (!playing) return;
+    const timer = window.setInterval(saveSpot, SPOT_EVERY_MS);
+    return () => {
+      window.clearInterval(timer);
+      saveSpot();
+    };
+  }, [playing, saveSpot]);
+
+  useEffect(() => {
+    const hidden = () => document.visibilityState === "hidden" && saveSpot();
+    window.addEventListener("pagehide", saveSpot);
+    document.addEventListener("visibilitychange", hidden);
+    return () => {
+      window.removeEventListener("pagehide", saveSpot);
+      document.removeEventListener("visibilitychange", hidden);
+    };
+  }, [saveSpot]);
 
   useEffect(() => {
     if (!playing) return;
