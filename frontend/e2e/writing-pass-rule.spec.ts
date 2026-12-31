@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import type { WritingPiece } from "../lib/writing-types";
-import { answerFor, finished, writingLearner, startFree, startPiece, startTopic, submitButton, writingBox } from "./writing-helpers";
+import { answerFor, finished, showSkills, writingLearner, startFree, startPiece, startTopic, submitButton, writingBox } from "./writing-helpers";
 
 const passLine = (page: Page) => page.getByTestId("writing-pass");
 
@@ -65,6 +65,7 @@ test.describe("writing pass rule", () => {
   test("the start page states the rule", async ({ browser }) => {
     const { context, page } = await writingLearner(browser);
     await page.goto("/writing");
+    await showSkills(page);
     await expect(page.getByText(
       "Score 16/20, with at least 4 in every part, twice in every skill to move up. A piece that misses can still pass with a revision.",
     )).toBeVisible();

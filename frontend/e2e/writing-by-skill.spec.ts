@@ -25,7 +25,7 @@ let made = 0;
 const card = (over: Partial<WritingCard> = {}): WritingCard => {
   made += 1;
   return {
-    id: 9_000_000 + made, kind: "topic", language: "es", level: "A1", skill: A1[1], topic: `Topic number ${made}`, review: false,
+    id: 9_000_000 + made, kind: "topic", language: "es", level: "A1", skill: A1[1], topic: `Subject ${made}`, review: false,
     startedAt: new Date(Date.UTC(2026, 0, 1) - made * 86_400_000).toISOString(), status: "finished", begins: "Hola.", points: 17, latestPoints: 17, outOf: 20, passed: true, ...over,
   };
 };
@@ -168,7 +168,8 @@ test.describe("opening an old piece and coming back", () => {
     const old = card({ id: t.id, topic: "The one I open", startedAt: "2020-01-01T00:00:00Z" });
     await routeLadder(page, ladder([]));
     await routeHistory(page, [card({ level: "A2", skill: A2[0] }), ...Array.from({ length: 30 }, () => card()), old]);
-    await page.route(`**/api/writing/tests/${t.id}`, (route) => route.fulfill({ json: finished(t, "Hola.") }));
+    await page.route("**/api/writing/tests?language=es", (route) => route.fulfill({ json: [] }));
+    await page.route(`**/api/writing/tests/${t.id}`, (route) => route.fulfill({ json: { ...finished(t, "Hola."), topic: old.topic, skill: old.skill, startedAt: old.startedAt } }));
     await page.goto("/writing");
     await expect(tab(page, "A2 · 1 piece")).toHaveAttribute("aria-selected", "true");
     await tab(page, "A1 · 31 pieces").click();
@@ -180,7 +181,7 @@ test.describe("opening an old piece and coming back", () => {
     expect(await page.evaluate(() => window.scrollY)).toBe(0);
     await page.getByRole("button", { name: "← Writing", exact: true }).click();
     await expect(tab(page, "A1 · 31 pieces")).toHaveAttribute("aria-selected", "true");
-    await expect(past(page).getByRole("button", { name: /Meeting a new classmate|The one I open/ })).toBeInViewport();
+    await expect(past(page).getByRole("button", { name: /The one I open/ })).toBeInViewport();
     await context.close();
   });
 
@@ -255,6 +256,11 @@ test.describe("the finished piece", () => {
     await expect(part(page, "Grammar")).toBeVisible();
     await page.getByRole("region", { name: "Result" }).getByRole("button", { name: "3 suggestions" }).click();
     await expect(page.getByText("Check your genders.")).toBeInViewport();
+    await expect.poll(async () => {
+      const row = (await scores(page).nth(1).boundingBox())!;
+      const header = (await page.getByRole("banner").boundingBox())!;
+      return row.y - (header.y + header.height);
+    }).toBeGreaterThanOrEqual(0);
     await page.getByRole("button", { name: "Revise my writing" }).click();
     await expect(revisionBox(page)).toBeInViewport();
     await expect(page.getByText("Check your genders.")).toBeVisible();

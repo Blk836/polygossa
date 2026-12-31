@@ -56,7 +56,7 @@ describe("skillGroups", () => {
   });
 });
 
-const rubric = (...scores: number[]) => scores.map((score, i) => ({ criterion: `c${i}`, score, comment: "" }));
+const rubric = (...scores: number[]) => scores.map((score, i) => ({ criterion: (["task", "grammar", "vocabulary", "coherence"] as const)[i], score, comment: "" }));
 const grade = (level: WritingGrade["level"], ...scores: number[]) => ({ score: 1, level, summary: "", corrections: [], rubric: rubric(...scores) }) satisfies WritingGrade;
 const piece = (over: Partial<WritingPiece>): WritingPiece => ({
   id: 1, kind: "topic", language: "fr", minWords: 50, unit: "words", startedAt: "2026-12-30T00:00:00Z", status: "finished", ...over,

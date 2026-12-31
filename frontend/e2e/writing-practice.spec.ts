@@ -28,7 +28,7 @@ test.describe("writing practice", () => {
     const { context, page } = await writingLearner(browser);
     await page.goto("/writing");
     await expect(page.getByRole("heading", { name: "Free writing" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Today's topic" })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Today's topic" }).getByRole("heading", { name: "Introduce yourself" })).toBeVisible();
     await expect(page.getByText("A1 · 0 of 8 skills", { exact: true })).toBeVisible();
     await expect(page.getByRole("radiogroup", { name: "Level" })).toHaveCount(0);
     await expect(page.getByText(/5-minute|minutes/)).toHaveCount(0);
@@ -211,10 +211,12 @@ test.describe("writing practice", () => {
     await routeHistory(page, [finished(free, "Hola."), { ...finished(topic, "Hola."), status: "finished" }, old]);
     await page.goto("/writing");
     const history = page.getByRole("region", { name: "Past writing" });
-    await expect(history.getByText(/^Free ·/)).toBeVisible();
-    await expect(history.getByText("12/15")).toHaveCount(2);
-    await expect(history.getByText(/^Topic · A1 ·/)).toBeVisible();
-    await expect(history.getByText(/^Test · B1 · .* · Not handed in$/)).toBeVisible();
+    await expect(history.getByRole("tab")).toHaveText(["A1 · 1 piece", "B1 · 1 piece", "Free writing · 1 piece"]);
+    await expect(history.getByRole("region", { name: "Introduce yourself" }).getByText("12/15")).toBeVisible();
+    await history.getByRole("tab", { name: /^Free/ }).click();
+    await expect(history.getByRole("listitem")).toContainText(/Hola\..*12\/15/);
+    await history.getByRole("tab", { name: /^B1/ }).click();
+    await expect(history.getByRole("region", { name: "Timed test" }).getByText(/· Not handed in$/)).toBeVisible();
     await context.close();
   });
 

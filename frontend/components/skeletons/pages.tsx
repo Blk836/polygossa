@@ -74,19 +74,26 @@ export function WritingSkeleton() {
     <PageLoading label="Write" className="mx-auto max-w-3xl">
       <SkeletonHeader title="Writing" />
       <div data-skeleton="start" className="space-y-3">
-        <div className="rounded-xl border border-line bg-card p-5">
-          <Bone className="h-3.5 w-28" />
-          <div className="mt-3 flex items-center gap-3"><Bone className="h-7 w-40" /><Bone className="h-2 flex-1 rounded-full" /></div>
-          <div className="mt-3 flex flex-wrap gap-2">{Array.from({ length: 8 }, (_, i) => <Bone key={i} className="h-7 w-36 rounded-full" />)}</div>
-          <div className="mt-4 flex gap-3"><ButtonBone className="w-40" /><ButtonBone className="w-32" /></div>
+        <div className="rounded-xl border border-line bg-card">
+          <div className="flex items-center gap-6 p-5 sm:p-6">
+            <div className="min-w-0 flex-1">
+              <Bone className="h-3.5 w-28" />
+              <Bone className="mt-2 h-9 w-72 max-w-full" />
+              <Bone className="mt-3 h-4 w-4/5" />
+              <div className="mt-6 flex items-center gap-5"><ButtonBone className="w-40" /><Bone className="h-4 w-24" /></div>
+            </div>
+            <Bone className="hidden size-28 shrink-0 rounded-full sm:block" />
+          </div>
+          <div className="flex items-center gap-4 border-t border-line px-5 py-4 sm:px-6"><Bone className="h-4 w-36" /><Bone className="h-2 flex-1 rounded-full" /><Bone className="h-4 w-20" /></div>
         </div>
-        <div className="flex items-center gap-4 rounded-xl border border-line bg-card px-5 py-3">
-          <Bone className="h-3.5 w-24" /><Bone className="h-4 flex-1" /><ButtonBone className="w-40" />
+        <div className="flex items-center gap-4 rounded-xl border border-line bg-card px-5 py-4 sm:px-6">
+          <div className="min-w-0 flex-1 space-y-2"><Bone className="h-4 w-24" /><Bone className="h-3.5 w-3/5" /></div><ButtonBone className="w-40" />
         </div>
       </div>
-      <div className="mt-8">
-        <Bone className="mb-3 h-6 w-28" />
-        <RowsBone count={3} lead />
+      <div className="mt-10">
+        <Bone className="mb-3 h-6 w-32" />
+        <div className="mb-3 flex gap-2"><Bone className="h-12 w-36 rounded-xl" /><Bone className="h-12 w-36 rounded-xl" /></div>
+        <RowsBone count={4} />
       </div>
     </PageLoading>
   );

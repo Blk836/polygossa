@@ -78,17 +78,17 @@ describe("historyLabel", () => {
 });
 
 describe("suggestionCount", () => {
-  const grade = { score: 1, level: null, summary: "", corrections: [], rubric: [5, 4, 3].map((score, i) => ({ criterion: `c${i}`, score, comment: "" })) };
+  const grade = { score: 1, level: null, summary: "", corrections: [], rubric: [5, 4, 3].map((score, i) => ({ criterion: (["task", "grammar", "vocabulary"] as const)[i], score, comment: "" })) };
   const advice = (n: number) => Array.from({ length: n }, () => ({ advice: "Do this." }));
 
   it("counts the suggestions for parts below 5", () => {
-    expect(suggestionCount({ grade, improve: { suggestions: { c0: advice(4), c1: advice(2), c2: advice(1) } } })).toBe(3);
+    expect(suggestionCount({ grade, improve: { suggestions: { task: advice(4), grammar: advice(2), vocabulary: advice(1) } } })).toBe(3);
   });
 
   it("is zero while some are still loading, and when nothing can be improved", () => {
-    expect(suggestionCount({ grade, improve: { suggestions: { c1: advice(2) } } })).toBe(0);
+    expect(suggestionCount({ grade, improve: { suggestions: { grammar: advice(2) } } })).toBe(0);
     expect(suggestionCount({ grade })).toBe(0);
-    expect(suggestionCount({ grade, improve: { suggestions: { c1: [], c2: [] } } })).toBe(0);
+    expect(suggestionCount({ grade, improve: { suggestions: { grammar: [], vocabulary: [] } } })).toBe(0);
   });
 });
 
