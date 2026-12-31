@@ -4,7 +4,6 @@ import { map, openInFrench } from "./vocab-map-helpers";
 
 const HOUR = 3600;
 const known = (page: Page) => page.getByRole("banner").getByTestId("known-words");
-const jar = (page: Page) => page.getByRole("banner").getByTestId("honey-jar");
 
 function rgb(colour: string): [number, number, number] {
   const [r, g, b] = colour.match(/\d+(\.\d+)?/g)!.map(Number);
@@ -24,6 +23,11 @@ function luminance(colour: string): number {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
+function contrast(a: string, b: string): number {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
 async function expectHoney(element: Locator, property: "backgroundColor" | "fill" = "backgroundColor") {
   const colour = await element.evaluate((el, p) => getComputedStyle(el)[p], property);
   expect(hue(colour), colour).toBeGreaterThanOrEqual(30);
@@ -35,29 +39,75 @@ async function stubHeader(page: Page, knownWords: { value: number }) {
     route.fulfill({ json: { current: 1, best: 1, activeToday: true, secondsLeftToday: HOUR, knownWords: knownWords.value } }));
 }
 
-test("the tab shows the hive mark", async ({ page }) => {
+const tiles = (page: Page) => page.getByRole("banner").getByRole("link", { name: "Polygossa home" }).getByTestId("letter-tiles");
+
+test("the tab icon is the letter tiles", async ({ page }) => {
   await page.goto("/library");
   const href = await page.locator('link[rel="icon"]').first().getAttribute("href");
-  expect(href).toMatch(/^\/icon\.svg/);
+  expect(href).toMatch(/^\/mark\.svg/);
   const res = await page.request.get(href!);
   expect(res.headers()["content-type"]).toContain("image/svg+xml");
-  expect(await res.text()).toContain("<polygon");
+  const svg = await res.text();
+  expect(svg.match(/<rect /g)).toHaveLength(4);
+  expect([...svg.matchAll(/<text [^>]*>([^<]*)<\/text>/g)].map((m) => m[1])).toEqual(["P", "O", "L", "Y"]);
   await expect(page.locator('link[href^="/favicon.ico"]')).toHaveCount(0);
 });
 
-test("the top bar shows Polly just before the brand name", async ({ page }) => {
+test("the top bar shows four letter tiles just before the brand name, silent to screen readers", async ({ page }) => {
   await page.goto("/library");
   const home = page.getByRole("banner").getByRole("link", { name: "Polygossa home" });
-  const polly = home.getByRole("img", { name: "Polly the bee" });
-  await expect(polly).toBeVisible();
-  const gap = await polly.evaluate((svg) => {
-    const text = [...svg.parentElement!.childNodes].find((n) => n.nodeType === Node.TEXT_NODE && n.textContent!.trim())!;
+  await expect(home).toHaveText("Polygossa.");
+  const mark = tiles(page);
+  await expect(mark).toBeVisible();
+  await expect(mark).toHaveAttribute("aria-hidden", "true");
+  await expect(home.getByRole("img")).toHaveCount(0);
+  const tile = mark.locator("[data-letter]");
+  await expect(tile).toHaveCount(4);
+  expect(await tile.evaluateAll((els) => els.map((e) => e.getAttribute("data-letter")))).toEqual(["P", "O", "L", "Y"]);
+  const shown = await tile.evaluateAll((els) => els.map((e) => getComputedStyle(e, "::before").content));
+  expect(shown).toEqual(['"P"', '"O"', '"L"', '"Y"']);
+  const boxes = await Promise.all((await tile.all()).map(async (t) => (await t.boundingBox())!));
+  expect(Math.abs(boxes[0].y - boxes[1].y)).toBeLessThan(1);
+  expect(boxes[1].x).toBeGreaterThan(boxes[0].x);
+  expect(Math.abs(boxes[0].x - boxes[2].x)).toBeLessThan(1);
+  expect(boxes[2].y).toBeGreaterThan(boxes[0].y);
+  await expectHoney(tile.first());
+  const card = await page.evaluate(() => {
+    const probe = document.body.appendChild(document.createElement("div"));
+    probe.style.background = "var(--card)";
+    const colour = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    return colour;
+  });
+  for (const t of (await tile.all()).slice(1)) {
+    expect(await t.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(card);
+  }
+  for (const t of await tile.all()) {
+    expect(await t.evaluate((el) => parseFloat(getComputedStyle(el).borderTopWidth))).toBeGreaterThan(0);
+  }
+  const gap = await mark.evaluate((el) => {
+    const text = [...el.parentElement!.childNodes].find((n) => n.nodeType === Node.TEXT_NODE && n.textContent!.trim())!;
     const range = document.createRange();
     range.selectNodeContents(text);
-    return range.getBoundingClientRect().left - svg.getBoundingClientRect().right;
+    return range.getBoundingClientRect().left - el.getBoundingClientRect().right;
   });
   expect(gap).toBeGreaterThanOrEqual(0);
   expect(gap).toBeLessThan(16);
+});
+
+test.describe("in the dark theme", () => {
+  test.use({ colorScheme: "dark" });
+
+  test("the tiles' outline and letters stand out from the page and the honey tile", async ({ page }) => {
+    await page.goto("/library");
+    const tile = tiles(page).locator("[data-letter]");
+    await expect(tile).toHaveCount(4);
+    const page_ = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    const [honey, plain] = [tile.first(), tile.nth(1)];
+    expect(contrast(await honey.evaluate((el) => getComputedStyle(el, "::before").color), await honey.evaluate((el) => getComputedStyle(el).backgroundColor))).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(await plain.evaluate((el) => getComputedStyle(el, "::before").color), await plain.evaluate((el) => getComputedStyle(el).backgroundColor))).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(await plain.evaluate((el) => getComputedStyle(el).borderTopColor), page_)).toBeGreaterThanOrEqual(3);
+  });
 });
 
 test("the Known badge on the Words list is honey", async ({ page }) => {
@@ -99,29 +149,19 @@ test("the vocabulary map's key shows known as deep honey and learning paler", as
   expect(luminance(await colour("Known"))).toBeLessThan(luminance(await colour("Learning")));
 });
 
-test("a honey jar sits just before the count, inside its link, which reads as before", async ({ page }) => {
+test("the known count is plain text that still links to the Words list and reads as before", async ({ page }) => {
   await stubHeader(page, { value: 1234 });
   await page.goto("/library");
   await expect(known(page)).toHaveText("1,234 known");
   await expect(known(page)).toHaveAccessibleName("1,234 known words");
   await expect(known(page)).toHaveAttribute("href", "/vocabulary");
-  await expect(known(page).getByTestId("honey-jar")).toBeVisible();
-  await expect(jar(page)).toHaveAttribute("aria-hidden", "true");
-  const [jarBox, countBox] = [(await jar(page).boundingBox())!, (await known(page).getByText("1,234", { exact: true }).boundingBox())!];
-  expect(jarBox.x + jarBox.width).toBeLessThanOrEqual(countBox.x + 1);
-  expect(countBox.x - (jarBox.x + jarBox.width)).toBeLessThan(10);
-  expect(Math.abs(jarBox.y + jarBox.height / 2 - (countBox.y + countBox.height / 2))).toBeLessThan(4);
-  await expect(jar(page)).toHaveAttribute("data-wobbles", "0");
-});
-
-test("clicking the honey jar opens the Words list", async ({ page }) => {
-  await stubHeader(page, { value: 5 });
-  await page.goto("/library");
-  await jar(page).click();
+  await expect(known(page).locator("svg, img")).toHaveCount(0);
+  await expect(page.getByTestId("honey-jar")).toHaveCount(0);
+  await known(page).click();
   await page.waitForURL("**/vocabulary");
 });
 
-test("the jar wobbles once when the known count goes up", async ({ page }) => {
+test("the known count goes up with nothing wobbling", async ({ page }) => {
   const count = { value: 10 };
   await stubHeader(page, count);
   await page.goto("/library");
@@ -129,21 +169,8 @@ test("the jar wobbles once when the known count goes up", async ({ page }) => {
   count.value = 11;
   await page.getByRole("navigation", { name: "Section" }).getByRole("link", { name: "Explore" }).click();
   await expect(known(page)).toHaveText("11 known");
-  await expect(jar(page)).toHaveAttribute("data-wobbles", "1");
-  expect(await jar(page).evaluate((el) => getComputedStyle(el).animationName)).toBe("jar-wobble");
-  expect(await jar(page).evaluate((el) => getComputedStyle(el).animationIterationCount)).toBe("1");
-});
-
-test("with reduce motion on, the count changes and the jar stays still", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  const count = { value: 10 };
-  await stubHeader(page, count);
-  await page.goto("/library");
-  await expect(known(page)).toHaveText("10 known");
-  count.value = 11;
-  await page.getByRole("navigation", { name: "Section" }).getByRole("link", { name: "Explore" }).click();
-  await expect(known(page)).toHaveText("11 known");
-  expect(await jar(page).evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
+  const moving = await known(page).evaluate((el) => [el, ...el.querySelectorAll("*")].filter((e) => getComputedStyle(e).animationName !== "none").length);
+  expect(moving).toBe(0);
 });
 
 async function emptyWords(page: Page) {
@@ -151,17 +178,12 @@ async function emptyWords(page: Page) {
     route.request().method() === "GET" ? route.fulfill({ json: { items: [], total: 0, page: 0, size: 50 } }) : route.continue());
 }
 
-test("an empty list shows Polly above the unchanged message, hidden from screen readers", async ({ page }) => {
+test("an empty list shows its unchanged message with no picture", async ({ page }) => {
   await emptyWords(page);
   await page.goto("/vocabulary");
   const empty = page.getByTestId("empty").filter({ hasText: "No words here yet" });
   await expect(empty).toContainText("Words you click while reading appear here.");
-  const polly = empty.locator('svg[data-polly="curious"]');
-  await expect(polly).toBeVisible();
-  await expect(polly).toHaveAttribute("aria-hidden", "true");
-  await expect(empty.getByRole("img")).toHaveCount(0);
-  const [pollyBox, titleBox] = [(await polly.boundingBox())!, (await empty.getByText("No words here yet").boundingBox())!];
-  expect(pollyBox.y + pollyBox.height).toBeLessThanOrEqual(titleBox.y);
+  await expect(empty.locator("svg, img")).toHaveCount(0);
 });
 
 async function nothingDue(page: Page) {
@@ -171,24 +193,21 @@ async function nothingDue(page: Page) {
   }));
 }
 
-test("finishing review shows Polly cheering", async ({ page }) => {
+test("finishing review says all caught up, with no picture", async ({ page }) => {
   await nothingDue(page);
   await page.goto("/review");
   const empty = page.getByTestId("empty").filter({ hasText: "All caught up!" });
-  await expect(empty.locator('svg[data-polly="cheering"]')).toBeVisible();
-  await expect(empty.locator('svg[data-polly="sleepy"]')).toHaveCount(0);
+  await expect(empty).toBeVisible();
+  await expect(empty.locator("svg, img")).toHaveCount(0);
 });
 
 test.describe("on a phone", () => {
   test.use({ viewport: { width: 360, height: 640 } });
 
-  test("Polly stays small and the buttons stay on screen", async ({ page }) => {
+  test("the all-caught-up buttons stay on screen", async ({ page }) => {
     await nothingDue(page);
     await page.goto("/review");
     const empty = page.getByTestId("empty").filter({ hasText: "All caught up!" });
-    const polly = empty.locator('svg[data-polly="cheering"]');
-    await expect(polly).toBeVisible();
-    expect((await polly.boundingBox())!.height).toBeLessThanOrEqual(96);
     for (const button of [empty.getByRole("button", { name: "Practise ahead" }), empty.getByRole("link", { name: "Read something new" })]) {
       await button.scrollIntoViewIfNeeded();
       const box = (await button.boundingBox())!;

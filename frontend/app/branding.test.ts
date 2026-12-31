@@ -31,15 +31,22 @@ describe("branding", () => {
     expect(read("layout.tsx")).toContain("title: { default: `${BRAND} — learn languages by reading`, template: `%s · ${BRAND}` }");
   });
 
-  it("uses the hive mark, not the default favicon, as the tab icon", () => {
+  it("uses the letter tiles, not a static icon or the default favicon, as the tab icon", () => {
     expect(existsSync(join(__dirname, "favicon.ico"))).toBe(false);
-    const icon = read("icon.svg");
-    expect(icon).toContain("<polygon");
-    expect(icon).not.toContain(DEFAULT_BRAND);
+    expect(existsSync(join(__dirname, "icon.svg"))).toBe(false);
+    expect(read("layout.tsx")).toContain('icons: { icon: { url: "/mark.svg", type: "image/svg+xml" } }');
   });
 
-  it("puts Polly before the brand name in the logo, whatever the brand is called", () => {
-    expect(readFileSync(join(root, "components", "ui.tsx"), "utf8")).toMatch(/<Polly [^>]*\/>\s*\{BRAND\}/);
+  it("puts the letter tiles before the brand name in the logo, whatever the brand is called", () => {
+    expect(readFileSync(join(root, "components", "ui.tsx"), "utf8")).toMatch(/<LetterTiles [^>]*\/>\s*\{BRAND\}/);
+  });
+
+  it("draws no bee anywhere", () => {
+    const bee = sources().filter((f) => /\bPolly\b|polly-(face|props|flight|moments)|HoneyJar|honey-jar/.test(readFileSync(f, "utf8"))).map(relative);
+    expect(bee).toEqual([]);
+    for (const file of ["polly.tsx", "polly-face.tsx", "polly-props.tsx", "polly-flight.tsx", "polly-moments.tsx"]) {
+      expect(existsSync(join(root, "components", file)), file).toBe(false);
+    }
   });
 
   it("names the brand on the login and signup pages", () => {

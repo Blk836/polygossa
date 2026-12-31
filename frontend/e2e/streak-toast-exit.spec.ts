@@ -19,26 +19,25 @@ async function recordLeaving(page: Page) {
     w.seen = [];
     new MutationObserver(() => {
       const el = document.querySelector("[data-leaving]");
-      const polly = el?.querySelector("[data-testid=streak-polly]");
-      if (el && polly) w.seen.push(`${getComputedStyle(el).animationName}|${getComputedStyle(polly).animationName}|${getComputedStyle(el).pointerEvents}`);
+      if (el) w.seen.push(`${getComputedStyle(el).animationName}|${getComputedStyle(el).pointerEvents}`);
     }).observe(document.body, { attributes: true, subtree: true, childList: true });
   });
   return () => page.evaluate(() => (window as unknown as { seen: string[] }).seen);
 }
 
-test("closing the streak message plays Polly's exit before it goes", async ({ page }) => {
+test("closing the streak message slides it away before it goes", async ({ page }) => {
   const toast = await keepStreak(page);
   const seen = await recordLeaving(page);
   await toast.getByRole("button", { name: "Close" }).click();
   await expect(toast).toHaveCount(0);
-  expect(await seen()).toContain("streak-leave|polly-buzz-off|none");
+  expect(await seen()).toContain("streak-leave|none");
 });
 
 test("the streak message times out with the same exit", async ({ page }) => {
   const toast = await keepStreak(page);
   const seen = await recordLeaving(page);
   await expect(toast).toHaveCount(0, { timeout: 12_000 });
-  expect(await seen()).toContain("streak-leave|polly-buzz-off|none");
+  expect(await seen()).toContain("streak-leave|none");
 });
 
 test("pointing at the streak message keeps it until the pointer leaves", async ({ page }) => {
@@ -57,5 +56,5 @@ test("with reduced motion the streak message only fades", async ({ page }) => {
   const seen = await recordLeaving(page);
   await toast.getByRole("button", { name: "Close" }).click();
   await expect(toast).toHaveCount(0);
-  expect(await seen()).toContain("streak-leave-fade|none|none");
+  expect(await seen()).toContain("streak-leave-fade|none");
 });

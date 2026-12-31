@@ -112,19 +112,8 @@ test.describe("base words from the word popup", () => {
   });
 });
 
-async function recordFlights(page: Page) {
-  await page.evaluate(() => {
-    const w = window as unknown as { flights: number };
-    w.flights = 0;
-    new MutationObserver((records) => {
-      for (const r of records) for (const n of r.addedNodes) if (n instanceof Element && n.matches("[data-testid=polly-flight]")) w.flights++;
-    }).observe(document.body, { childList: true, subtree: true });
-  });
-  return () => page.evaluate(() => (window as unknown as { flights: number }).flights);
-}
-
-test.describe("Polly and the jar with base words", () => {
-  test("a new form of a known base word leaves the jar and sends no Polly; a form of a new base word raises it with Polly", async ({ browser }) => {
+test.describe("the known count with base words", () => {
+  test("a new form of a known base word leaves the count; a form of a new base word raises it", async ({ browser }) => {
     const person = await learner(browser);
     const { page } = person;
     const created = await frenchText(person);
@@ -134,7 +123,6 @@ test.describe("Polly and the jar with base words", () => {
       ({ partOfSpeech: "verb", form: "present", lemma: term === created.word(1) ? family : null }));
     await openReader(page, `/read/${created.id}`);
     await expect(known(page)).toHaveText("1 known");
-    const flights = await recordFlights(page);
 
     const marked = async (n: number) => {
       await article(page).getByText(created.word(n), { exact: true }).click();
@@ -147,11 +135,9 @@ test.describe("Polly and the jar with base words", () => {
     await marked(1);
     await page.waitForTimeout(1000);
     await expect(known(page)).toHaveText("1 known");
-    expect(await flights()).toBe(0);
 
     await marked(3);
     await expect(known(page)).toHaveText("2 known");
-    expect(await flights()).toBe(1);
   });
 });
 

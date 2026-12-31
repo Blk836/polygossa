@@ -32,6 +32,7 @@ const TEXT_ON: [fg: string, bg: string][] = [
   ["rubric", "paper"], ["rubric", "card"], ["danger", "paper"], ["danger", "card"],
   ["good", "card"], ["good", "good-soft"], ["warn", "card"], ["warn", "warn-soft"], ["bad", "card"], ["bad", "bad-soft"],
   ["ink", "w-new"], ["ink", "w-learning"], ["ink", "w-known"], ["ink", "w-ignored"], ["ink", "w-active"], ["ink", "w-sentence"],
+  ["mark-line", "card"], ["mark-on-honey", "honey"],
   ["ink", "tile-known"], ["ink", "tile-learning"], ["ink", "tile-new"], ["muted", "tile-next"], ["muted", "tile-later"],
   ...["learners", "daily-life", "stories", "news", "culture", "travel", "food", "science", "history", "entertainment", "other"]
     .flatMap((c): [string, string][] => [["ink", `cover-${c}`], ["muted", `cover-${c}`]]),
@@ -39,7 +40,7 @@ const TEXT_ON: [fg: string, bg: string][] = [
 
 const MARK_ON: [mark: string, bg: string][] = [
   ["w-marker", "paper"], ["w-marker", "w-sentence"], ["accent", "tile-known"],
-  ["polly-line", "paper"], ["polly-line", "card"], ["w-known-line", "line"],
+  ["mark-line", "paper"], ["mark-line", "card"], ["w-known-line", "line"],
 ];
 
 const KNOWN_AND_LEARNING: [known: string, learning: string][] = [

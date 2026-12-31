@@ -14,13 +14,13 @@ test("a level with no matches says nothing matches", async ({ page }) => {
   await expect(page.getByText("Nothing shared in this language yet")).toHaveCount(0);
 });
 
-test("videos with no matches says nothing matches, with Polly in headphones", async ({ page }) => {
+test("videos with no matches says nothing matches, with no picture", async ({ page }) => {
   await noShelves(page);
   await page.goto("/community");
   await page.getByRole("group", { name: "Show" }).getByRole("button", { name: "Videos" }).click();
   const box = empty(page).filter({ hasText: "Nothing matches" });
   await expect(box).toBeVisible();
-  await expect(box.locator("[data-polly-prop]")).toHaveAttribute("data-polly-prop", "headphones");
+  await expect(box.locator("svg, img")).toHaveCount(0);
   await expect(page.getByText("Nothing shared in this language yet")).toHaveCount(0);
 });
 
