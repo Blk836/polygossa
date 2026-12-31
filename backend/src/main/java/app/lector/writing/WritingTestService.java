@@ -53,6 +53,30 @@ public class WritingTestService {
                 WritingRules.minimum(topic.level(), language), now, next.review())));
     }
 
+    @Transactional
+    public PieceDto pick(User user, Language language, String promptId) {
+        PromptBank.Prompt topic = bank.prompt(promptId).orElseThrow(() -> ApiException.notFound("Topic"));
+        String reached = WritingLadder.position(bank, ladderPieces(user, language)).level();
+        if (PromptBank.LEVELS.indexOf(topic.level()) > PromptBank.LEVELS.indexOf(reached)) {
+            throw ApiException.conflict("You haven't reached " + topic.level() + " yet");
+        }
+        requireTopicsFinished(user, language);
+        var draft = draft(user, language, WritingKind.TOPIC);
+        if (draft.isPresent()) {
+            WritingTest open = draft.get();
+            if (topic.id().equals(open.getPromptId())) {
+                return views.dto(open);
+            }
+            if (open.getContent() != null && !open.getContent().isBlank()) {
+                throw ApiException.conflict("Hand in or clear your current topic first");
+            }
+            tests.delete(open);
+            tests.flush();
+        }
+        return views.dto(tests.save(WritingTest.topic(user, language, topic,
+                WritingRules.minimum(topic.level(), language), clock.instant())));
+    }
+
     private void requireTopicsFinished(User user, Language language) {
         List<WritingTest> unfinished = tests.unfinishedTopics(user, language);
         if (!unfinished.isEmpty()) {

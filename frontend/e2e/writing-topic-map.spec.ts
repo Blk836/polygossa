@@ -99,7 +99,7 @@ test.describe("the topic map", () => {
     await context.close();
   });
 
-  test("clicking an untried topic opens it to write, and A1 practice works once A1 is done", async ({ browser }) => {
+  test("clicking an untried topic at my level opens it to write", async ({ browser }) => {
     const { context, page } = await writingLearner(browser);
     await page.goto("/writing/topics");
     const place = panel(page).getByRole("region", { name: /^Describe a place/ });
