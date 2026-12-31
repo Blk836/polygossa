@@ -62,6 +62,10 @@ Feature: Past writing by level and skill, a start page that leads with the next 
     Scenario: Passed and not passed
       Then a passed piece's score is green with a tick, and one that didn't pass has neither
 
+    Scenario: A high score that isn't a pass
+      Given a finished piece scored 18 / 20 but one part scored below 4
+      Then it says "not a pass yet" beside its date, and a piece below 16 doesn't need to
+
     Scenario: A piece that isn't finished
       Then it says "Corrections to do", "Revision to do" or "Not graded yet"
 

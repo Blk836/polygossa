@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import type { WritingCard, WritingLadder, WritingPiece } from "../lib/writing-types";
 import { answerFor, correcting, finished, results, startFree, startPiece, startTopic, writingBox, writingLearner } from "./writing-helpers";
 import { improveButton, marked, open, part, revisionBox, routeSuggestions, scores, TIPS, yourText } from "./writing-improve-helpers";
@@ -140,6 +140,28 @@ test.describe("past writing by level and skill", () => {
     await context.close();
   });
 
+  test("a high score that isn't a pass says so, and a long skill name keeps its space", async ({ browser }) => {
+    const { context, page } = await writingLearner(browser);
+    await routeLadder(page, ladder([]));
+    await routeHistory(page, [
+      card({ level: "A2", skill: A2[5], points: 18, latestPoints: 18, passed: false }),
+      card({ level: "A2", skill: A2[6] }),
+    ]);
+    await page.goto("/writing");
+    await expect(group(page, A2[5]).getByRole("listitem")).toContainText(/not a pass yet.*18\/20/);
+    await expect(group(page, A2[6])).not.toContainText("not a pass yet");
+    const name = (await group(page, A2[5]).getByRole("heading").boundingBox())!;
+    const text = await group(page, A2[5]).getByRole("heading").evaluate((el) => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      return range.getBoundingClientRect().bottom;
+    });
+    const section = (await group(page, A2[5]).boundingBox())!;
+    expect(name.height).toBeGreaterThan(50);
+    expect(section.y + section.height - text).toBeGreaterThanOrEqual(10);
+    await context.close();
+  });
+
   test("with only a draft there is no past writing", async ({ browser }) => {
     const { context, page } = await writingLearner(browser);
     await startPiece(page, "free");
@@ -218,10 +240,11 @@ test.describe("opening an old piece and coming back", () => {
 });
 
 test.describe("the finished piece", () => {
-  const show = async (page: Page, given: [number, number, number, number], found: Record<string, { advice: string }[]> = {}) => {
+  const show = async (page: Page, given: [number, number, number, number], found: Record<string, { advice: string }[]> = {}, comment?: string) => {
     const t = await startPiece(page, "topic");
     const piece = marked(t, given, { improve: { suggestions: {} } });
     piece.grade!.tips = [{ original: "muy bueno", better: "buenísimo", explanation: "More natural here.", part: "vocabulary" }];
+    if (comment) piece.grade!.rubric[0].comment = comment;
     const state = await open(page, piece);
     await routeSuggestions(page, state, found);
     await page.goto(`/writing?piece=${t.id}`);
@@ -269,6 +292,16 @@ test.describe("the finished piece", () => {
     const box = (await page.getByRole("region", { name: "Revise your writing" }).boundingBox())!;
     expect(box.y - (list.y + list.height)).toBeLessThan(30);
     expect(await sideways(page)).toBeLessThanOrEqual(0);
+    await context.close();
+  });
+
+  test("a long comment leaves the bars beside the part's name", async ({ browser }) => {
+    const { context, page } = await writingLearner(browser);
+    await show(page, [5, 5, 5, 5], {}, "You said where you are and what there is to see. ".repeat(6));
+    const row = scores(page).first();
+    expect((await row.boundingBox())!.height).toBeGreaterThan(70);
+    const middle = async (l: Locator) => { const b = (await l.boundingBox())!; return b.y + b.height / 2; };
+    expect(Math.abs((await middle(row.locator("[aria-hidden]").first())) - (await middle(row.getByText("Task", { exact: true }))))).toBeLessThanOrEqual(3);
     await context.close();
   });
 

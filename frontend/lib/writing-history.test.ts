@@ -102,6 +102,15 @@ describe("pieceMeta", () => {
     expect(meta({})).toEqual([]);
   });
 
+  it("says why a high score has no tick", () => {
+    const high = { points: 16, latestPoints: 16, outOf: 20, passed: false };
+    expect(meta(high)).toEqual(["not a pass yet"]);
+    expect(meta({ ...high, points: 14, latestPoints: 18, revised: true })).toEqual(["first try 14", "not a pass yet"]);
+    expect(meta({ ...high, passed: true })).toEqual([]);
+    expect(meta({ ...high, latestPoints: 15 })).toEqual([]);
+    expect(meta({ ...high, status: "correcting" })).toEqual(["Corrections to do"]);
+  });
+
   it("says what is left to do", () => {
     expect(meta({ status: "correcting" })).toEqual(["Corrections to do"]);
     expect(meta({ status: "strengthening" })).toEqual(["Revision to do"]);
