@@ -87,7 +87,7 @@ function Groups({ groups, row }: { groups: ReturnType<typeof skillGroups>; row: 
     <div className="divide-y divide-line">
       {groups.map((g, i) => (
         <section key={g.name} aria-labelledby={`past-skill-${i}`} className="sm:grid sm:grid-cols-[13rem_minmax(0,1fr)]">
-          <h3 id={`past-skill-${i}`} className="px-5 pt-4 font-display text-lg leading-snug font-semibold">{g.name}</h3>
+          <h3 id={`past-skill-${i}`} className="px-5 pt-4 font-display text-lg leading-snug sm:pb-4 font-semibold">{g.name}</h3>
           <ul className="divide-y divide-line">{g.pieces.map(row)}</ul>
         </section>
       ))}

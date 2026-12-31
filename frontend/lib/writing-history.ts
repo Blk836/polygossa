@@ -56,12 +56,16 @@ export function mergeCards(cards: WritingCard[], known: WritingPiece[]): Writing
     .sort((a, b) => Date.parse(b.startedAt) - Date.parse(a.startedAt) || b.id - a.id);
 }
 
+const highButMissed = ({ status, passed, latestPoints = 0, outOf = 0 }: WritingCard) =>
+  status === "finished" && passed === false && latestPoints >= outOf * 0.8;
+
 export function pieceMeta(card: WritingCard): string[] {
   const date = new Date(card.startedAt).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
   return [
     date,
     card.revised && `first try ${card.points}`,
     card.kind === "free" && card.readsLike && `reads like ${card.readsLike}`,
+    highButMissed(card) && "not a pass yet",
     STATUS[card.status],
   ].filter((part): part is string => !!part);
 }

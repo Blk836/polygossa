@@ -95,7 +95,7 @@ function PartRow({ part, before, tips, suggestions }: { part: RubricScore; befor
     <li data-improve={suggestions && tips === 0 ? "" : undefined} className="scroll-mt-28 py-3">
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 sm:gap-x-4">
         <span className="w-22 font-medium sm:w-24">{name}</span>
-        <span className="flex w-14 gap-1 self-center sm:w-24" aria-hidden>
+        <span className="mt-2.25 flex w-14 gap-1 self-start sm:w-24" aria-hidden>
           {[1, 2, 3, 4, 5].map((n) => <span key={n} className={`h-1.5 flex-1 rounded-full ${n <= part.score ? "bg-accent" : "bg-line"}`} />)}
         </span>
         <span className="w-16 text-sm tabular-nums">{part.score} / 5<Change by={part.score - (before ?? part.score)} /></span>
