@@ -22,6 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: new URL(appUrl(process.env)),
     title: { default: `${BRAND} — learn languages by reading`, template: `%s · ${BRAND}` },
     description: DESCRIPTION,
+    icons: { icon: { url: "/mark.svg", type: "image/svg+xml" } },
     openGraph: { type: "website", siteName: BRAND, title: SHARE_TITLE, description: DESCRIPTION },
     twitter: { card: "summary_large_image", title: SHARE_TITLE, description: DESCRIPTION },
   };

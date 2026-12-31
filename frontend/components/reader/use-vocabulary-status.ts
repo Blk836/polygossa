@@ -15,7 +15,6 @@ interface Options {
   initialPhrases: Phrase[];
   names: string[];
   onSaved: () => void;
-  onKnownWord?: (target: PopupTarget, saved: boolean) => void;
   onError: (message: string) => void;
 }
 
@@ -46,7 +45,7 @@ function baseWord(target: PopupTarget, lookup: WordLookup | null): { lemma?: str
 }
 
 export function useVocabularyStatus(opts: Options) {
-  const { language, textId, onSaved, onKnownWord, onError } = opts;
+  const { language, textId, onSaved, onError } = opts;
   const [statuses, setStatuses] = useState(opts.initialStatuses);
   const [phrases, setPhrases] = useState(opts.initialPhrases);
   const statusesRef = useRef(statuses);
@@ -164,19 +163,16 @@ export function useVocabularyStatus(opts: Options) {
   const setStatus = useCallback(
     async (target: PopupTarget, status: WordStatus | null) => {
       const before = statusOf(target) ?? null;
-      const newlyKnown = target.kind === "word" && status === "known" && before !== "known";
-      if (newlyKnown) onKnownWord?.(target, false);
       apply(target, status);
       try {
         await write(target, status, before === null);
-        if (newlyKnown) onKnownWord?.(target, true);
         onSaved();
       } catch (e) {
         apply(target, before);
         reportFailure(e);
       }
     },
-    [statusOf, apply, write, onKnownWord, onSaved, reportFailure],
+    [statusOf, apply, write, onSaved, reportFailure],
   );
 
   const markRemainingKnown = useCallback((tokens: Token[]) => {

@@ -1,11 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useRef, useState } from "react";
 import { FlameIcon } from "./icons";
-import { HoneyJar } from "./polly";
-import { PollyFlight, usePollyFlights } from "./polly-flight";
-import { MilestoneCard, StreakToast, useMilestone, useStreakNews } from "./polly-moments";
+import { MilestoneCard, StreakToast, useMilestone, useStreakNews } from "./progress-messages";
 import { flame, knownWords, type HeaderStats as Stats } from "@/lib/header-stats";
 
 const MIN_SCALE = 0.45;
@@ -16,38 +13,21 @@ function flameClass(state: "lit" | "fading" | "out", fuel: number): string {
   return state === "fading" ? "text-rubric streak-flicker" : "text-rubric";
 }
 
-function useWobbles(count: number): number {
-  const [seen, setSeen] = useState(count);
-  const [wobbles, setWobbles] = useState(0);
-  if (count !== seen) {
-    setSeen(count);
-    if (count > seen) setWobbles((w) => w + 1);
-  }
-  return wobbles;
-}
-
 function KnownWords({ stats, language }: { stats: Stats; language: string }) {
-  const jar = useRef<HTMLAnchorElement>(null);
-  const findJar = useCallback(() => jar.current?.querySelector("[data-testid=honey-jar]") ?? null, []);
-  const { flight, shown, land } = usePollyFlights(stats.knownWords, findJar);
-  const wobbles = useWobbles(shown);
-  const [milestone, closeMilestone] = useMilestone(language, shown);
-  const known = knownWords(shown);
+  const [milestone, closeMilestone] = useMilestone(language, stats.knownWords);
+  const known = knownWords(stats.knownWords);
   return (
     <>
       <Link
-        ref={jar}
         href="/vocabulary"
         data-testid="known-words"
         aria-label={known.label}
         title={known.label}
         className="flex items-center gap-1 rounded-lg px-1.5 py-1 text-sm font-semibold tabular-nums hover:bg-card"
       >
-        <HoneyJar key={wobbles} wobbles={wobbles} />
         <span>{known.text}</span>{" "}
         <span className="font-normal text-muted">known</span>
       </Link>
-      {flight && <PollyFlight key={flight.id} flight={flight} target={findJar} onLand={land} />}
       {milestone !== null && <MilestoneCard words={milestone} onClose={closeMilestone} />}
     </>
   );

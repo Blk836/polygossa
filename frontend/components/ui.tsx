@@ -3,7 +3,7 @@ import type { ComponentProps, ReactNode } from "react";
 import { ApiError } from "@/lib/api";
 import { BRAND } from "@/lib/brand";
 import type { CefrLevel } from "@/lib/types";
-import { Polly, type PollyMood, type PollyProp } from "./polly";
+import { LetterTiles } from "./letter-tiles";
 
 type Variant = "primary" | "secondary" | "ghost" | "danger";
 
@@ -37,7 +37,7 @@ export function LinkButton({
 export function Logo({ className = "" }: { className?: string }) {
   return (
     <span className={`font-display font-semibold tracking-tight ${className}`}>
-      <Polly size="small" label="Polly the bee" className="mr-[0.2em] inline-block size-[1.2em] align-[-0.22em]" />{BRAND}<span className="text-rubric">.</span>
+      <LetterTiles className="mr-[0.25em] size-[1.2em] align-[-0.22em]" />{BRAND}<span className="text-rubric">.</span>
     </span>
   );
 }
@@ -98,10 +98,9 @@ export function ErrorNote({ message }: { message: string | null | undefined }) {
   );
 }
 
-export function Empty({ title, children, polly = "curious", prop }: { title: string; children?: ReactNode; polly?: PollyMood; prop?: PollyProp }) {
+export function Empty({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <div data-testid="empty" className="rounded-xl border border-dashed border-line px-6 py-10 text-center">
-      <Polly mood={polly} prop={prop} className="mx-auto mb-3 size-16 sm:size-20" />
       <p className="font-medium">{title}</p>
       {children && <div className="mt-2 text-sm text-muted">{children}</div>}
     </div>

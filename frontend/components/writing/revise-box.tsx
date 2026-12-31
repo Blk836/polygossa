@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { useHoldPage } from "@/components/page-restart";
-import { Polly } from "@/components/polly";
 import { Bone, SectionLoading } from "@/components/skeletons/parts";
 import { Button, FailureNote } from "@/components/ui";
 import { useSavedText } from "@/components/writing/use-saved-text";
@@ -55,10 +54,7 @@ export function ReviseBox({ piece, autoFocus, onDone }: { piece: WritingPiece; a
 function MarkingOutline() {
   return (
     <div className="space-y-4 rounded-xl border border-line bg-card p-5">
-      <div className="flex items-center gap-3">
-        <Polly mood="thinking" prop="pencil" className="size-16 shrink-0" />
-        <p className="font-medium">Marking your revision…</p>
-      </div>
+      <p className="font-medium">Marking your revision…</p>
       <SectionLoading label="revision results">
         <div className="space-y-4">
           <div className="flex flex-wrap gap-2">{[0, 1, 2, 3].map((i) => <Bone key={i} className="h-7 w-32 rounded-full" />)}</div>

@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Polly } from "@/components/polly";
 import { Button, FailureNote } from "@/components/ui";
 import { LadderProgress } from "@/components/writing/ladder-progress";
 import { ApiError, api } from "@/lib/api";
@@ -57,7 +56,6 @@ export function StartPanel({ language, history, ladder, onStarted }: {
               <Link href="/writing/topics" className="text-sm font-medium text-accent hover:underline">See all topics</Link>
             </div>
           </div>
-          <Polly mood="happy" prop="pencil" className="hidden size-28 shrink-0 sm:block" />
         </div>
         {ladder && <LadderProgress ladder={ladder} />}
       </section>
