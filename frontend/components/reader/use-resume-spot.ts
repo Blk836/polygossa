@@ -15,6 +15,8 @@ export interface ResumeSpot {
 
 type Media = { timings: WordTiming[] } | null | undefined;
 
+const END_SLACK_MS = 1000;
+
 const lastWordEnd = (timings: WordTiming[]) => timings.reduce((last, t) => Math.max(last, t.e), 0);
 
 export function resumeSpot(progress: ReadingProgress | undefined, audio: Media, video: Media): ResumeSpot {
@@ -23,7 +25,7 @@ export function resumeSpot(progress: ReadingProgress | undefined, audio: Media, 
   if (!progress) return { token: null, ms: null, media };
   const ms = progress.mediaMs ?? null;
   const end = lastWordEnd(playing?.timings ?? []);
-  if (ms !== null && end > 0 && ms >= end) return { token: 0, ms: 0, media };
+  if (ms !== null && end > 0 && ms >= end - END_SLACK_MS) return { token: 0, ms: 0, media };
   return { token: progress.position, ms, media };
 }
 
