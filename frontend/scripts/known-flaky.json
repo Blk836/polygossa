@@ -50,5 +50,9 @@
   {
     "test": "explore-recommendations.spec.ts › Not interested removes the card from every shelf at once",
     "note": "The Stretch shelf's Not interested button wasn't found within the 30 s test timeout, then passed on retry. Seen 2026-12-31, PR #140 (writing reviews removed); passed 3 of 3 alone."
+  },
+  {
+    "test": "card-layout.spec.ts › Explore shelves, desktop › in list, a shelf stacks its rows three high in columns that scroll sideways",
+    "note": "Timed out at 30 s in a full run. Seen 2026-12-31, PR #142 (letter tiles, doesn't touch Explore); passed 3 of 3 in a local full run."
   }
 ]

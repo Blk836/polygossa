@@ -4,7 +4,6 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { reachedMilestone, saveSeenMilestones, seenMilestones, streakNews } from "@/lib/milestones";
 import { CloseIcon } from "./icons";
-import { Polly } from "./polly";
 import { Button } from "./ui";
 
 const TOAST_MS = 6000;
@@ -44,14 +43,13 @@ export function MilestoneCard({ words, onClose }: { words: number; onClose: () =
       role="status"
       aria-labelledby={title}
       data-testid="milestone"
-      className="polly-pop fixed inset-x-4 bottom-24 z-50 mx-auto max-w-sm rounded-2xl md:inset-x-auto md:bottom-6 md:right-6 md:w-96 border border-line bg-card p-6 text-center text-ink shadow-xl"
+      className="message-pop fixed inset-x-4 bottom-24 z-50 mx-auto max-w-sm rounded-2xl md:inset-x-auto md:bottom-6 md:right-6 md:w-96 border border-line bg-card p-6 text-center text-ink shadow-xl"
     >
       <button type="button" aria-label="Close" onClick={onClose} className="absolute right-3 top-3 rounded-lg p-2 text-muted hover:bg-paper">
         <CloseIcon className="size-4" />
       </button>
-      <Polly mood="proud" className="mx-auto size-24" />
-      <h2 id={title} className="mt-2 font-display text-3xl font-semibold tracking-tight">{words.toLocaleString("en-US")} words known</h2>
-      <p className="mt-2 text-muted">That&apos;s a full jar. Keep reading to fill the next one.</p>
+      <h2 id={title} className="font-display text-3xl font-semibold tracking-tight">{words.toLocaleString("en-US")} words known</h2>
+      <p className="mt-2 text-muted">Keep reading to reach the next one.</p>
       <Button className="mt-4" onClick={onClose}>Keep reading</Button>
     </section>,
     document.body,
@@ -93,11 +91,8 @@ export function StreakToast({ news, onClose }: { news: { title: string; body: st
       onMouseEnter={pause}
       onMouseLeave={resume}
       onAnimationEnd={(e) => e.animationName.startsWith("streak-leave") && onClose()}
-      className={`${leaving ? "streak-leave pointer-events-none" : "polly-pop"} fixed inset-x-4 bottom-24 z-50 mx-auto flex max-w-sm items-center gap-3 rounded-2xl border border-line bg-card p-4 shadow-lg md:bottom-6`}
+      className={`${leaving ? "streak-leave pointer-events-none" : "message-pop"} fixed inset-x-4 bottom-24 z-50 mx-auto flex max-w-sm items-center gap-3 rounded-2xl border border-line bg-card p-4 shadow-lg md:bottom-6`}
     >
-      <span data-testid="streak-polly" className={`shrink-0 ${leaving ? "polly-buzz-off" : ""}`}>
-        <Polly mood="cheering" className="size-14" />
-      </span>
       <div className="min-w-0 flex-1">
         <p className="font-display text-lg font-semibold">{news.title}</p>
         <p className="text-sm text-muted">{news.body}</p>

@@ -4,7 +4,6 @@ import { useCallback, useMemo, useRef, useState } from "react";
 import type { ReaderPlaylist } from "@/lib/playlist-types";
 import type { TextDetail, Token } from "@/lib/types";
 import { useMe } from "../me-context";
-import { expectPolly, sendPollyFrom } from "../polly-flight";
 import { ErrorNote } from "../ui";
 import { AudioPanel } from "./audio-panel";
 import { FinishPanel } from "./finish-panel";
@@ -40,9 +39,6 @@ import { useVocabularyStatus } from "./use-vocabulary-status";
 import { useWordFocus } from "./use-word-focus";
 import { VideoPanel } from "./video-panel";
 
-const flyFromWord = ({ startToken }: { startToken: number }, saved: boolean) =>
-  saved ? sendPollyFrom(document.querySelector(`article [data-i="${startToken}"]`)) : expectPolly();
-
 export function Reader({ initial, initialSettings, playlist }: {
   initial: TextDetail;
   initialSettings: ReaderSettings;
@@ -73,7 +69,6 @@ export function Reader({ initial, initialSettings, playlist }: {
     initialPhrases: initial.phrases,
     names: initial.setAside,
     onSaved,
-    onKnownWord: flyFromWord,
     onError: setError,
   });
   const { autoSave, markRemainingKnown } = vocab;

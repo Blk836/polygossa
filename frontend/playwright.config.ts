@@ -44,7 +44,7 @@ export default defineConfig({
         {
           command: "node scripts/e2e-server.mjs",
           env: { ...process.env, E2E_PORT: port, BACKEND_URL: `http://localhost:${backendPort}` },
-          url: `${baseURL}/icon.svg`,
+          url: `${baseURL}/mark.svg`,
           reuseExistingServer: false,
           timeout: 240_000,
         },
