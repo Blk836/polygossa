@@ -156,6 +156,16 @@ test("an audio lesson reopens at the second I left it", async ({ page }) => {
   await expect(pager(page)).toContainText("Page 3 of 4");
 });
 
+test("an audio lesson left at its last second starts again from the beginning", async ({ page }) => {
+  created = await createText(page);
+  await addSyncedAudio(page, created.id);
+  await leaveAt(page, created.id, 999, 59_950);
+  await openReader(page, `/read/${created.id}`);
+  await expect(player(page)).toContainText("1:00");
+  await expect(pager(page)).toContainText("Page 1 of 4");
+  expect(await seekMs(page)).toBe(0);
+});
+
 test("a text lesson reopens on the page of the word I last clicked", async ({ page }) => {
   created = await createText(page);
   await openReader(page, `/read/${created.id}?page=4`);
