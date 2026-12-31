@@ -13,7 +13,7 @@ const group = (page: Page, name: string) => past(page).getByRole("region", { nam
 const sideways = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
 const ladder = (passes: number[], extra: Partial<WritingLadder> = {}): WritingLadder => ({
-  level: "A2", top: false, revisit: [],
+  level: "A2", top: false,
   skills: A2.map((name, i) => ({ key: `s${i}`, name, passed: passes[i] ?? 0, needed: 2 })),
   next: { level: "A2", name: A2[0], about: "Say what you did, in order.", review: false },
   ...extra,

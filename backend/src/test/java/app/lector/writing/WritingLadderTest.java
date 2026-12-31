@@ -107,28 +107,15 @@ class WritingLadderTest {
     }
 
     @Test
-    void everyFifthTopicAtALevelIsAReviewFromALowerLevel() {
+    void topicsStayAtTheLearnersLevelWithNoReviews() {
         completeLevel("A1");
-        for (int i = 0; i < 4; i++) {
+        completeLevel("A2");
+        for (int i = 0; i < 12; i++) {
             WritingLadder.Next next = WritingLadder.next(bank, done);
             assertThat(next.review()).isFalse();
-            done.add(new Piece(next.prompt().id(), "A2", false, false));
+            assertThat(next.prompt().level()).isEqualTo("B1");
+            done.add(new Piece(next.prompt().id(), "B1", false, false));
         }
-        WritingLadder.Next review = WritingLadder.next(bank, done);
-        assertThat(review.review()).isTrue();
-        assertThat(review.prompt().level()).isEqualTo("A1");
-        done.add(new Piece(review.prompt().id(), "A1", false, true));
-        assertThat(WritingLadder.next(bank, done).review()).isFalse();
-    }
-
-    @Test
-    void aReviewPicksTheLowerSkillPractisedLongestAgo() {
-        completeLevel("A1");
-        for (int i = 0; i < 4; i++) {
-            done.add(new Piece(topic("A2", "past", i), "A2", false, false));
-        }
-        WritingLadder.Next review = WritingLadder.next(bank, done);
-        assertThat(bank.prompt(review.prompt().id()).orElseThrow().skill()).isEqualTo("introduce");
     }
 
     @Test
@@ -139,24 +126,12 @@ class WritingLadderTest {
     }
 
     @Test
-    void aFailedReviewMarksTheSkillToRevisitUntilAReviewInItPasses() {
+    void aPastFailedReviewDoesNotHoldTheLearnerBack() {
         completeLevel("A1");
         review("A1", "likes", false);
         Position p = WritingLadder.position(bank, done);
         assertThat(p.level()).isEqualTo("A2");
-        assertThat(p.revisit()).extracting(WritingLadder.Revisit::name).containsExactly("Say what you like");
-        review("A1", "likes", true);
-        assertThat(WritingLadder.position(bank, done).revisit()).isEmpty();
-    }
-
-    @Test
-    void aSkillToRevisitIsReviewedFirst() {
-        completeLevel("A1");
-        review("A1", "likes", false);
-        for (int i = 0; i < 4; i++) {
-            done.add(new Piece(topic("A2", "past", i), "A2", false, false));
-        }
-        assertThat(bank.prompt(WritingLadder.next(bank, done).prompt().id()).orElseThrow().skill()).isEqualTo("likes");
+        assertThat(WritingLadder.next(bank, done).prompt().level()).isEqualTo("A2");
     }
 
     @Test
