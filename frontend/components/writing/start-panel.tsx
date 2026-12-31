@@ -50,7 +50,7 @@ export function StartPanel({ language, history, ladder, onStarted }: {
       <section aria-label="Today's topic" className="rounded-xl border border-line bg-card">
         <div className="flex items-center gap-6 p-5 sm:p-6">
           <div className="min-w-0 flex-1">
-            <NextSkill next={ladder?.next} />
+            <NextSkill next={ladder?.next} level={ladder?.level} />
             <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
               <Button onClick={() => void start("topic")} disabled={busy !== null || !!pending}>{topicLabel}</Button>
               <Link href="/writing/topics" className="text-sm font-medium text-accent hover:underline">See all topics</Link>
@@ -71,8 +71,14 @@ export function StartPanel({ language, history, ladder, onStarted }: {
   );
 }
 
-function NextSkill({ next }: { next: WritingLadder["next"] }) {
-  const label = !next ? "Today's topic" : next.review ? `Review · ${next.level}` : "Your next skill";
+function nextLabel(next: WritingLadder["next"], level: WritingLadder["level"] | undefined): string {
+  if (!next) return "Today's topic";
+  if (next.review) return `Review · ${next.level}`;
+  return level && next.level !== level ? `Practice · ${next.level}` : "Your next skill";
+}
+
+function NextSkill({ next, level }: { next: WritingLadder["next"]; level?: WritingLadder["level"] }) {
+  const label = nextLabel(next, level);
   return (
     <>
       <p className="text-xs font-semibold tracking-wide text-rubric uppercase">{label}</p>

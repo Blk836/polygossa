@@ -41,16 +41,6 @@ function Skills({ ladder }: { ladder: WritingLadder }) {
           </li>
         ))}
       </ul>
-      {ladder.revisit.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2 text-sm">
-          <span className="font-medium">To revisit</span>
-          <ul aria-label="To revisit" className="flex flex-wrap gap-2">
-            {ladder.revisit.map((r) => (
-              <li key={`${r.level}-${r.key}`} className="rounded-full border border-warn/40 bg-warn-soft px-3 py-1">{r.name} · {r.level}</li>
-            ))}
-          </ul>
-        </div>
-      )}
       <p className="text-sm text-muted">{RULE}</p>
     </div>
   );
