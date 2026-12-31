@@ -95,8 +95,8 @@ describe("suggestionCount", () => {
 describe("ladderText", () => {
   it("says the level and how many of its skills are done", () => {
     const skill = (passed: number) => ({ key: "k", name: "n", passed, needed: 2 });
-    expect(ladderText({ level: "A1", top: false, skills: [skill(0), skill(2), skill(1)], revisit: [] })).toBe("A1 · 1 of 3 skills");
-    expect(ladderText({ level: "C1", top: true, skills: [skill(2)], revisit: [] })).toBe("C1 · top level for now");
+    expect(ladderText({ level: "A1", top: false, skills: [skill(0), skill(2), skill(1)] })).toBe("A1 · 1 of 3 skills");
+    expect(ladderText({ level: "C1", top: true, skills: [skill(2)] })).toBe("C1 · top level for now");
   });
 });
 
