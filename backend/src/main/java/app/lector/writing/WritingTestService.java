@@ -10,6 +10,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Stream;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -38,8 +39,7 @@ public class WritingTestService {
         if (kind == WritingKind.TOPIC) {
             requireTopicsFinished(user, language);
         }
-        var draft = tests.findFirstByUserIdAndLanguageAndKindAndSubmittedAtIsNullOrderByStartedAtDesc(user.getId(),
-                language, kind);
+        var draft = draft(user, language, kind);
         if (draft.isPresent()) {
             return views.dto(draft.get());
         }
@@ -62,8 +62,16 @@ public class WritingTestService {
     }
 
     @Transactional(readOnly = true)
-    public WritingLadder.Position ladder(User user, Language language) {
-        return WritingLadder.position(bank, ladderPieces(user, language));
+    public WritingLadder.View ladder(User user, Language language) {
+        List<WritingLadder.Piece> pieces = ladderPieces(user, language);
+        return WritingLadder.view(bank, pieces, draft(user, language, WritingKind.TOPIC)
+                .flatMap(t -> bank.prompt(t.getPromptId()).map(p -> new WritingLadder.Next(p, t.isReview())))
+                .orElseGet(() -> WritingLadder.next(bank, pieces)));
+    }
+
+    private Optional<WritingTest> draft(User user, Language language, WritingKind kind) {
+        return tests.findFirstByUserIdAndLanguageAndKindAndSubmittedAtIsNullOrderByStartedAtDesc(user.getId(),
+                language, kind);
     }
 
     private List<WritingLadder.Piece> ladderPieces(User user, Language language) {
@@ -98,6 +106,12 @@ public class WritingTestService {
         List<WritingTest> recent = tests.findTop20ByUserIdAndLanguageOrderByStartedAtDescIdDesc(user.getId(), language);
         return Stream.concat(recent.stream(), tests.unfinishedTopics(user, language).stream())
                 .distinct().map(views::dto).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public WritingHistory everyPiece(User user, Language language) {
+        return WritingHistory.of(bank, views, tests.findByUserIdAndLanguageOrderByStartedAtDescIdDesc(user.getId(),
+                language));
     }
 
     @Transactional

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { contrast, correcting, writingLearner, startFree, startPiece, startTopic } from "./writing-helpers";
+import { contrast, correcting, showSkills, writingLearner, startFree, startPiece, startTopic } from "./writing-helpers";
 import { fixBox, openMistake } from "./writing-inline-helpers";
 
 test.describe("writing polish", () => {
@@ -31,13 +31,14 @@ test.describe("writing polish", () => {
     const bar = topic.getByRole("progressbar", { name: "Skills done at A1" });
     await expect(bar).toHaveAttribute("aria-valuenow", "0");
     await expect(bar).toHaveAttribute("aria-valuemax", "8");
+    await showSkills(page);
     await expect(topic.getByRole("list", { name: "Skills at this level" }).getByRole("listitem")).toHaveCount(8);
 
     const get = startTopic(page);
     const all = topic.getByRole("link", { name: "See all topics" });
     const g = (await get.boundingBox())!;
     const a = (await all.boundingBox())!;
-    expect(Math.abs(g.y - a.y)).toBeLessThan(4);
+    expect(Math.abs(g.y + g.height / 2 - (a.y + a.height / 2))).toBeLessThan(4);
     expect(a.x).toBeGreaterThan(g.x);
     expect(await contrast(all)).toBeGreaterThanOrEqual(4.5);
     await expect(startFree(page)).toBeVisible();

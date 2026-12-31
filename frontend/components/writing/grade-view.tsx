@@ -40,6 +40,7 @@ export function Situation({ piece }: { piece: WritingPiece }) {
   return (
     <div className="rounded-xl border border-line bg-card p-5">
       <p className="text-xs font-semibold tracking-wide text-rubric uppercase">{title}</p>
+      {piece.topic && piece.topic !== piece.prompt && <h2 className="mt-1 font-display text-xl font-semibold">{piece.topic}</h2>}
       {piece.prompt && <p className="mt-2 font-reading text-lg leading-relaxed">{piece.prompt}</p>}
     </div>
   );

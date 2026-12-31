@@ -25,6 +25,10 @@ public final class WritingLadder {
 
     public record Next(PromptBank.Prompt prompt, boolean review) {}
 
+    public record NextSkill(String level, String name, String about, boolean review) {}
+
+    public record View(String level, boolean top, List<SkillProgress> skills, List<Revisit> revisit, NextSkill next) {}
+
     private record Candidate(PromptBank.Skill skill, int passed, int lastPractised, boolean revisit) {}
 
     private WritingLadder() {}
@@ -52,6 +56,14 @@ public final class WritingLadder {
                 .min(Comparator.comparingInt(Candidate::passed).thenComparingInt(Candidate::lastPractised))
                 .orElseThrow();
         return new Next(topicIn(bank, done, c.skill()), false);
+    }
+
+    public static View view(PromptBank bank, List<Piece> done, Next next) {
+        Position p = position(bank, done);
+        PromptBank.Prompt topic = next.prompt();
+        PromptBank.Skill skill = bank.skill(topic.level(), topic.skill()).orElseThrow();
+        return new View(p.level(), p.top(), p.skills(), p.revisit(),
+                new NextSkill(skill.level(), skill.name(), skill.about(), next.review()));
     }
 
     private static boolean complete(List<SkillProgress> skills) {

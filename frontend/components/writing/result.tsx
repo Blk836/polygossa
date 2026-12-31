@@ -9,7 +9,7 @@ import { MarkedEssay } from "@/components/writing/marked-essay";
 import { ReviseBox } from "@/components/writing/revise-box";
 import type { RubricScore } from "@/lib/types";
 import type { WritingFix, WritingGrade, WritingPiece } from "@/lib/writing-types";
-import { criterionName, fixedCount, fixedWords, latestVersion, mistakeCount, passLine, reviseLabel, type LatestVersion } from "@/lib/writing";
+import { criterionName, fixedCount, fixedWords, latestVersion, mistakeCount, passLine, reviseLabel, suggestionCount, tipsFor, type LatestVersion } from "@/lib/writing";
 
 type Changed = (t: WritingPiece) => void;
 
@@ -22,11 +22,12 @@ export function Result({ piece, first, onChanged, onNew }: { piece: WritingPiece
   return (
     <>
       <WaitingRevision piece={piece} onChanged={onChanged} />
-      <Summary piece={piece} latest={latest} onRevise={revise} onNew={onNew} />
-      <Parts key={`scores ${latest.text}`} piece={piece} latest={latest} onChanged={onChanged} />
-      {revising && <ReviseBox piece={piece} onDone={(t) => { setRevising(false); onChanged(t); }} />}
+      <Summary piece={piece} latest={latest} />
       {!latest.revised && piece.fixes?.length ? <CorrectedText piece={piece} grade={first} fixes={piece.fixes} />
         : <YourText key={latest.text} latest={latest} language={piece.language} />}
+      <Parts key={`scores ${latest.text}`} piece={piece} latest={latest} onChanged={onChanged} />
+      {revising && <ReviseBox piece={piece} onDone={(t) => { setRevising(false); onChanged(t); }} />}
+      <NextSteps label={revise ? reviseLabel(piece, latest.grade) : null} onRevise={revise} quiet={revising} onNew={onNew} />
       {latest.revised ? <FirstTry piece={piece} grade={first} />
         : <Fold title="Corrected text and audio"><Listen piece={piece} text={first.correctedText ?? ""} /></Fold>}
     </>
@@ -38,10 +39,13 @@ function WaitingRevision({ piece, onChanged }: { piece: WritingPiece; onChanged:
   return revision && !revision.grade ? <NotMarked piece={piece} revision={revision} onChanged={onChanged} /> : null;
 }
 
-function Summary({ piece, latest, onRevise, onNew }: { piece: WritingPiece; latest: LatestVersion; onRevise?: () => void; onNew: () => void }) {
+const toSuggestions = () => document.querySelector("[data-improve]")?.scrollIntoView({ block: "start", behavior: "smooth" });
+
+function Summary({ piece, latest }: { piece: WritingPiece; latest: LatestVersion }) {
   const { grade, revised } = latest;
+  const count = suggestionCount(piece);
   return (
-    <section aria-label="Result" className="flex flex-wrap items-start gap-x-6 gap-y-3 rounded-xl border border-line bg-card p-5">
+    <section aria-label="Result" className={`flex flex-wrap items-start gap-x-6 gap-y-3 rounded-xl border p-5 ${piece.passed ? "border-good/40 bg-good-soft" : "border-line bg-card"}`}>
       <p data-testid="writing-score" className="font-display text-5xl font-semibold tabular-nums">{total(grade.rubric)} / {grade.rubric.length * 5}</p>
       <div className="min-w-60 flex-1 space-y-2">
         {piece.passed !== undefined && (
@@ -50,17 +54,21 @@ function Summary({ piece, latest, onRevise, onNew }: { piece: WritingPiece; late
         <p>{grade.summary}</p>
         {revised && <p className="text-sm text-muted">First try: {piece.points}</p>}
         <LevelNote grade={grade} />
-        <NextSteps label={onRevise ? reviseLabel(piece, grade) : null} onRevise={onRevise} onNew={onNew} />
+        {count > 0 && (
+          <button type="button" onClick={toSuggestions} className="text-sm font-medium text-accent hover:underline">
+            {count} {count === 1 ? "suggestion" : "suggestions"} <span aria-hidden>↓</span>
+          </button>
+        )}
       </div>
     </section>
   );
 }
 
-function NextSteps({ label, onRevise, onNew }: { label: string | null; onRevise?: () => void; onNew: () => void }) {
+function NextSteps({ label, onRevise, quiet, onNew }: { label: string | null; onRevise?: () => void; quiet: boolean; onNew: () => void }) {
   return (
-    <div className="flex flex-wrap gap-2 pt-1">
+    <div className="flex flex-wrap gap-2">
       {label && <Button onClick={onRevise}>{label}</Button>}
-      <Button variant={label ? "secondary" : "primary"} onClick={onNew}>Write another</Button>
+      <Button variant={label || quiet ? "secondary" : "primary"} onClick={onNew}>Write another</Button>
     </div>
   );
 }
@@ -73,34 +81,40 @@ function Parts({ piece, latest, onChanged }: { piece: WritingPiece; latest: Late
       <ul aria-label="Scores" className="divide-y divide-line rounded-xl border border-line bg-card px-5">
         {latest.grade.rubric.map((r) => (
           <PartRow key={r.criterion} part={r} before={latest.changes.find((c) => c.name === criterionName(r.criterion))?.before}
-            suggestions={hasAdvice({ piece, part: r, failed }) && <PartSuggestions piece={piece} part={r} failed={failed} onChanged={onChanged} />} />
+            tips={r.score < 5 ? 0 : tipsFor(latest.grade, r.criterion).length} suggestions={hasAdvice({ piece, part: r, failed }) && <PartSuggestions piece={piece} part={r} failed={failed} onChanged={onChanged} />} />
         ))}
       </ul>
     </>
   );
 }
 
-function PartRow({ part, before, suggestions }: { part: RubricScore; before?: number; suggestions?: ReactNode }) {
-  const [open, setOpen] = useState(true);
+function PartRow({ part, before, tips, suggestions }: { part: RubricScore; before?: number; tips: number; suggestions?: ReactNode }) {
+  const [open, setOpen] = useState(tips === 0);
   const name = criterionName(part.criterion);
   return (
-    <li className="py-3">
+    <li data-improve={suggestions && tips === 0 ? "" : undefined} className="scroll-mt-28 py-3">
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 sm:gap-x-4">
         <span className="w-22 font-medium sm:w-24">{name}</span>
-        <span className="flex w-14 gap-1 self-center sm:w-24" aria-hidden>
+        <span className="mt-2.25 flex w-14 gap-1 self-start sm:w-24" aria-hidden>
           {[1, 2, 3, 4, 5].map((n) => <span key={n} className={`h-1.5 flex-1 rounded-full ${n <= part.score ? "bg-accent" : "bg-line"}`} />)}
         </span>
         <span className="w-16 text-sm tabular-nums">{part.score} / 5<Change by={part.score - (before ?? part.score)} /></span>
         <span className="order-last w-full text-sm text-muted sm:order-none sm:w-auto sm:flex-1 sm:basis-0">{part.comment}</span>
-        {suggestions && (
-          <button type="button" aria-expanded={open} aria-label={`Improve this: ${name}`} onClick={() => setOpen((o) => !o)}
-            className="ml-auto text-sm font-medium text-accent hover:underline">
-            {open ? "Hide" : "Improve"}
-          </button>
-        )}
+        {suggestions && <Toggle name={name} tips={tips} open={open} onToggle={() => setOpen((o) => !o)} />}
       </div>
       {open && suggestions}
     </li>
+  );
+}
+
+function Toggle({ name, tips, open, onToggle }: { name: string; tips: number; open: boolean; onToggle: () => void }) {
+  const place = tips === 0 ? "ml-auto" : "order-last sm:order-none sm:ml-auto";
+  const closed = tips === 0 ? "Improve" : `See ${tips} optional ${tips === 1 ? "tip" : "tips"}`;
+  return (
+    <button type="button" aria-expanded={open} aria-label={tips === 0 ? `Improve this: ${name}` : undefined} onClick={onToggle}
+      className={`text-sm font-medium text-accent hover:underline ${place}`}>
+      {open ? "Hide" : closed}
+    </button>
   );
 }
 

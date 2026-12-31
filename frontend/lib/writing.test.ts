@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { advisedParts, afterCorrections, countWriting, gapSentence, highlightParts, historyLabel, historyScore, ladderText, quoteNow, revisionStart, scoreBand, scoreBreakdown, scoreChanges, tipsFor, unchanged } from "./writing";
+import { advisedParts, afterCorrections, countWriting, gapSentence, highlightParts, historyLabel, ladderText, quoteNow, revisionStart, scoreBand, scoreBreakdown, scoreChanges, suggestionCount, tipsFor, unchanged } from "./writing";
 import type { RubricScore } from "./types";
 
 describe("countWriting (mirrors the server's WritingRules.count)", () => {
@@ -74,6 +74,21 @@ describe("historyLabel", () => {
     expect(historyLabel({ ...base, kind: "free", status: "ungraded" })).toBe(`Free · ${date} · Not graded yet`);
     expect(historyLabel({ ...base, kind: "free", status: "draft" })).toBe(`Free · ${date} · Draft`);
     expect(historyLabel({ ...base, kind: "topic", level: "A2", review: true })).toBe(`Review · A2 · ${date}`);
+  });
+});
+
+describe("suggestionCount", () => {
+  const grade = { score: 1, level: null, summary: "", corrections: [], rubric: [5, 4, 3].map((score, i) => ({ criterion: (["task", "grammar", "vocabulary"] as const)[i], score, comment: "" })) };
+  const advice = (n: number) => Array.from({ length: n }, () => ({ advice: "Do this." }));
+
+  it("counts the suggestions for parts below 5", () => {
+    expect(suggestionCount({ grade, improve: { suggestions: { task: advice(4), grammar: advice(2), vocabulary: advice(1) } } })).toBe(3);
+  });
+
+  it("is zero while some are still loading, and when nothing can be improved", () => {
+    expect(suggestionCount({ grade, improve: { suggestions: { grammar: advice(2) } } })).toBe(0);
+    expect(suggestionCount({ grade })).toBe(0);
+    expect(suggestionCount({ grade, improve: { suggestions: { grammar: [], vocabulary: [] } } })).toBe(0);
   });
 });
 
@@ -165,29 +180,6 @@ describe("advisedParts", () => {
     const rubric = [["task", 5], ["grammar", 4], ["vocabulary", 3], ["coherence", 5]].map(([criterion, score]) => ({ criterion, score, comment: "" })) as RubricScore[];
     const grade = { score: 60, level: null, corrections: [], summary: "", rubric, tips: [{ original: "a", better: "b", explanation: "", part: "coherence" }] };
     expect(advisedParts(grade, ["vocabulary"]).map((r) => r.criterion)).toEqual(["vocabulary", "grammar", "coherence"]);
-  });
-});
-
-describe("historyScore", () => {
-  const rubric = (...scores: number[]) => scores.map((score) => ({ criterion: "task" as const, score, comment: "" }));
-  const revised = (scores: number[] | null) => ({
-    suggestions: {},
-    revision: { content: "x", wordCount: 1, at: "", grade: scores ? { score: 0, level: null, rubric: rubric(...scores), corrections: [], summary: "" } : undefined },
-  });
-
-  it("is the latest revision's score, higher or lower", () => {
-    expect(historyScore({ points: 15, outOf: 20, improve: revised([5, 5, 5, 5]) })).toBe("20/20");
-    expect(historyScore({ points: 15, outOf: 20, improve: revised([4, 3, 4, 3]) })).toBe("14/20");
-  });
-
-  it("is the first score until a revision is marked", () => {
-    expect(historyScore({ points: 15, outOf: 20, improve: revised(null) })).toBe("15/20");
-    expect(historyScore({ points: 12, outOf: 15, improve: { suggestions: {} } })).toBe("12/15");
-    expect(historyScore({ points: 12, outOf: 15 })).toBe("12/15");
-  });
-
-  it("is a dash when nothing was marked", () => {
-    expect(historyScore({})).toBe("–");
   });
 });
 

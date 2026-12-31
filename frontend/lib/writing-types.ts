@@ -70,6 +70,7 @@ export interface WritingPiece {
   language: LanguageCode;
   level?: CefrLevel;
   prompt?: string;
+  topic?: string;
   skill?: string;
   review?: boolean;
   minWords: number;
@@ -107,6 +108,20 @@ export interface WritingLadder {
   top: boolean;
   skills: WritingSkillProgress[];
   revisit: { level: CefrLevel; key: string; name: string }[];
+  next?: { level: CefrLevel; name: string; about: string; review: boolean };
+}
+
+export interface WritingCard extends Pick<WritingPiece,
+  "id" | "kind" | "language" | "level" | "topic" | "skill" | "review" | "startedAt" | "status" | "points" | "outOf" | "passed"> {
+  begins?: string;
+  latestPoints?: number;
+  revised?: boolean;
+  readsLike?: CefrLevel | null;
+}
+
+export interface WritingHistory {
+  skills: { level: CefrLevel; name: string }[];
+  pieces: WritingCard[];
 }
 
 export interface WritingTopicView {

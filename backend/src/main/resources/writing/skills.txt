@@ -1,42 +1,42 @@
-# Writing skill areas: "<level>|<key>|<name shown to the learner>|<what the grader checks for the task score>|<structure the writer must use, if any>".
+# Writing skill areas: "<level>|<key>|<name shown to the learner>|<what it practises, for the learner>|<what the grader checks for the task score>|<structure the writer must use, if any>".
 # Levels and skills are in teaching order; the CEFR writing descriptors for each level are their source.
-A1|introduce|Introduce yourself|gives basic personal information (name, age, origin, home, work or studies, a hobby) in simple sentences
-A1|person|Describe a person|describes what someone looks like and is like with simple adjectives and agreement
-A1|place|Describe a place|describes a place or room, what is in it and where, using there is / there are and simple prepositions|there is / there are and prepositions of place
-A1|routine|Talk about your routine|describes habits and a typical day in the present tense with times and frequency words|the present tense with times and frequency words
-A1|likes|Say what you like|expresses likes, dislikes and preferences and gives a simple reason
-A1|messages|Write a short message|writes a short practical note or message that tells, asks and thanks
-A1|ask|Ask for information|asks clear simple questions to get practical information
-A1|plans|Say what you're going to do|describes near-future plans with simple future forms and time expressions|a near-future form
-A2|past|Tell what happened|narrates a sequence of past events in order with past tenses and linking words (first, then, after)|past tenses with sequence words
-A2|experience|Describe an experience|describes a past experience with details and says how it was
-A2|plans|Make plans|proposes and arranges plans (time, place, what to bring) with future forms
-A2|invite|Invite, accept or decline|invites, accepts or declines politely and gives a reason or alternative
-A2|compare|Compare things|compares people, places or things with comparatives and superlatives and gives a preference|comparatives and superlatives
-A2|directions|Give directions and instructions|gives clear step-by-step directions or instructions using imperatives and sequence words|imperatives
-A2|request|Make a simple formal request|writes a short polite formal message with a greeting, clear requests and a closing
-A2|then-now|Then and now|contrasts how things used to be with how they are now (habitual past versus present)|a habitual past form (such as "used to" or the imperfect)
-B1|story|Tell a story with feelings|tells a story or experience with background, events, feelings and an ending, using past tenses correctly
-B1|opinion|Give and justify an opinion|states an opinion clearly and supports it with reasons and examples
-B1|formal|Write a formal letter|writes a structured formal letter or email requesting information or action with appropriate register
-B1|problem|Explain a problem|explains a problem, its consequences and proposes or asks for a solution
-B1|advice|Give advice|gives practical advice and recommendations and explains why they would help
-B1|hopes|Hopes and plans with reasons|describes hopes, ambitions and plans and gives reasons and conditions|conditional sentences
-B1|review|Write a short review|reviews a film, book, place or product with positives, negatives and a recommendation
-B1|reported|Report what someone said|reports what someone said, asked or felt using reported speech and tense changes|reported speech with its tense changes
-B2|argue|Argue for and against|discusses both sides of an issue with developed arguments and reaches a reasoned view
-B2|complaint|Write a formal complaint|complains formally with facts, consequences, why the response was inadequate and a clear demand
-B2|critique|Write a critical review|evaluates strengths and weaknesses in detail and gives a justified verdict
-B2|hypothetical|Imagine what would happen|explores hypothetical situations with conditional structures, present and past|present and past conditionals
-B2|causes|Explain causes and effects|explains causes and consequences of a trend or event with clear logical connectors
-B2|persuade|Persuade a reader|persuades a specific reader, anticipates an objection and answers it
-B2|narrative|Tell a complex story|tells a story with background, sequence and earlier events using the full range of past tenses|a past-before-the-past form (such as the pluperfect)
-B2|register|Switch register|writes the same content for a formal and an informal reader, adapting tone, vocabulary and structures
-C1|essay|Write a structured essay|writes a well-organised essay with a thesis, developed arguments, counter-arguments and a nuanced conclusion
-C1|proposal|Write a proposal|proposes a course of action with benefits, likely objections, responses and practical next steps
-C1|report|Write a report|writes a clear report with headings or sections, findings and concrete recommendations
-C1|compare|Weigh complex options|compares complex options with nuance, weighing advantages and limits for different situations
-C1|diplomatic|Handle a delicate letter|handles a delicate formal situation firmly but tactfully, with precise and diplomatic language
-C1|reflect|Reflect on experience|reflects on an experience or change in thinking with insight, abstraction and examples
-C1|evaluate|Summarise and evaluate|summarises positions fairly and evaluates them with a reasoned judgement
-C1|oped|Write to persuade the public|writes a persuasive public piece (opinion column, open letter) aimed at readers who disagree
+A1|introduce|Introduce yourself|Give your name, where you're from and a few facts about yourself in simple sentences.|gives basic personal information (name, age, origin, home, work or studies, a hobby) in simple sentences
+A1|person|Describe a person|Say what someone looks like and what they are like.|describes what someone looks like and is like with simple adjectives and agreement
+A1|place|Describe a place|Say what there is in a place and where things are.|describes a place or room, what is in it and where, using there is / there are and simple prepositions|there is / there are and prepositions of place
+A1|routine|Talk about your routine|Say what you do on a typical day, when and how often.|describes habits and a typical day in the present tense with times and frequency words|the present tense with times and frequency words
+A1|likes|Say what you like|Say what you like, what you don't, and give a simple reason.|expresses likes, dislikes and preferences and gives a simple reason
+A1|messages|Write a short message|Write a quick note that tells someone something, asks for something or says thank you.|writes a short practical note or message that tells, asks and thanks
+A1|ask|Ask for information|Ask clear, simple questions about prices, times and places.|asks clear simple questions to get practical information
+A1|plans|Say what you're going to do|Say what you are going to do soon, and when.|describes near-future plans with simple future forms and time expressions|a near-future form
+A2|past|Tell what happened|Say what you did, in order, using past tenses and words like first, then and after.|narrates a sequence of past events in order with past tenses and linking words (first, then, after)|past tenses with sequence words
+A2|experience|Describe an experience|Describe something you did or a place you went, and say how it was.|describes a past experience with details and says how it was
+A2|plans|Make plans|Suggest a plan and agree the time, the place and what to bring.|proposes and arranges plans (time, place, what to bring) with future forms
+A2|invite|Invite, accept or decline|Invite someone, or answer an invitation politely with a reason or another idea.|invites, accepts or declines politely and gives a reason or alternative
+A2|compare|Compare things|Say how two people, places or things differ, and which you prefer.|compares people, places or things with comparatives and superlatives and gives a preference|comparatives and superlatives
+A2|directions|Give directions and instructions|Explain a route or a task step by step so that someone can follow it.|gives clear step-by-step directions or instructions using imperatives and sequence words|imperatives
+A2|request|Make a simple formal request|Write a short, polite message that greets, asks clearly and signs off.|writes a short polite formal message with a greeting, clear requests and a closing
+A2|then-now|Then and now|Say how things used to be and how they are different today.|contrasts how things used to be with how they are now (habitual past versus present)|a habitual past form (such as "used to" or the imperfect)
+B1|story|Tell a story with feelings|Tell a story with a beginning, a middle and an end, and say how you felt.|tells a story or experience with background, events, feelings and an ending, using past tenses correctly
+B1|opinion|Give and justify an opinion|Say what you think and back it up with reasons and examples.|states an opinion clearly and supports it with reasons and examples
+B1|formal|Write a formal letter|Ask for information or action in a clear, polite letter or email.|writes a structured formal letter or email requesting information or action with appropriate register
+B1|problem|Explain a problem|Explain what is wrong, what it leads to, and what should be done.|explains a problem, its consequences and proposes or asks for a solution
+B1|advice|Give advice|Suggest practical things to do and explain why each one would help.|gives practical advice and recommendations and explains why they would help
+B1|hopes|Hopes and plans with reasons|Write about what you want to do, why, and what it depends on.|describes hopes, ambitions and plans and gives reasons and conditions|conditional sentences
+B1|review|Write a short review|Say what was good and bad about something, and whether you recommend it.|reviews a film, book, place or product with positives, negatives and a recommendation
+B1|reported|Report what someone said|Pass on what someone said, asked or felt, in your own sentences.|reports what someone said, asked or felt using reported speech and tense changes|reported speech with its tense changes
+B2|argue|Argue for and against|Look fairly at both sides of a question, then say where you stand and why.|discusses both sides of an issue with developed arguments and reaches a reasoned view
+B2|complaint|Write a formal complaint|Set out the facts and the consequences, and say firmly what you expect.|complains formally with facts, consequences, why the response was inadequate and a clear demand
+B2|critique|Write a critical review|Weigh strengths and weaknesses in detail and reach a verdict you can justify.|evaluates strengths and weaknesses in detail and gives a justified verdict
+B2|hypothetical|Imagine what would happen|Explore how things would be, or would have been, if something were different.|explores hypothetical situations with conditional structures, present and past|present and past conditionals
+B2|causes|Explain causes and effects|Explain why something is happening and what it leads to.|explains causes and consequences of a trend or event with clear logical connectors
+B2|persuade|Persuade a reader|Win over a particular reader, and answer the objection they are likely to raise.|persuades a specific reader, anticipates an objection and answers it
+B2|narrative|Tell a complex story|Tell a story that moves back and forth in time, with what had happened before.|tells a story with background, sequence and earlier events using the full range of past tenses|a past-before-the-past form (such as the pluperfect)
+B2|register|Switch register|Say the same thing twice, once formally and once to someone you know well.|writes the same content for a formal and an informal reader, adapting tone, vocabulary and structures
+C1|essay|Write a structured essay|Build a structured argument with a clear line, counter-arguments and a nuanced conclusion.|writes a well-organised essay with a thesis, developed arguments, counter-arguments and a nuanced conclusion
+C1|proposal|Write a proposal|Put forward a plan with its benefits, likely objections and practical next steps.|proposes a course of action with benefits, likely objections, responses and practical next steps
+C1|report|Write a report|Present findings in clear sections and turn them into concrete recommendations.|writes a clear report with headings or sections, findings and concrete recommendations
+C1|compare|Weigh complex options|Weigh options with no easy answer and show which suits which situation.|compares complex options with nuance, weighing advantages and limits for different situations
+C1|diplomatic|Handle a delicate letter|Handle an awkward subject firmly but tactfully, and keep the relationship.|handles a delicate formal situation firmly but tactfully, with precise and diplomatic language
+C1|reflect|Reflect on experience|Look back on an experience and draw out what it changed in how you think.|reflects on an experience or change in thinking with insight, abstraction and examples
+C1|evaluate|Summarise and evaluate|Sum up each side fairly, then judge which is stronger and why.|summarises positions fairly and evaluates them with a reasoned judgement
+C1|oped|Write to persuade the public|Write a public piece that could change the mind of readers who disagree.|writes a persuasive public piece (opinion column, open letter) aimed at readers who disagree

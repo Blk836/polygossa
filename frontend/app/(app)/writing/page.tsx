@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useEffectEvent, useLayoutEffect, useState } from "react";
 import { useMe } from "@/components/me-context";
 import { WritingSkeleton } from "@/components/skeletons/pages";
 import { ErrorNote, PageHeader } from "@/components/ui";
@@ -9,12 +9,15 @@ import { CorrectionStep } from "@/components/writing/corrections";
 import { GradeView } from "@/components/writing/grade-view";
 import { RetryStep } from "@/components/writing/retry-step";
 import { StrengthenStep } from "@/components/writing/strengthen";
-import { StartPanel, WritingHistory } from "@/components/writing/start-panel";
+import { PastWriting, type Place } from "@/components/writing/past-writing";
+import { StartPanel } from "@/components/writing/start-panel";
 import { WritingEditor } from "@/components/writing/writing-editor";
-import { api, errorMessage } from "@/lib/api";
+import { useWriting } from "@/components/writing/use-writing";
+import { api } from "@/lib/api";
 import { LEARNING_LANGUAGE, languageName } from "@/lib/languages";
 import { unfinishedTopic } from "@/lib/writing";
-import type { WritingLadder, WritingPiece } from "@/lib/writing-types";
+import { mergeCards } from "@/lib/writing-history";
+import type { WritingCard, WritingPiece } from "@/lib/writing-types";
 
 export default function WritingPage() {
   const { me } = useMe();
@@ -34,12 +37,16 @@ type View =
   | { kind: "strengthen"; piece: WritingPiece }
   | { kind: "result"; piece: WritingPiece };
 
-function OpenPiece({ view, onChanged, onBack }: {
+function OpenPiece({ view, onChanged, onBack, onNew }: {
   view: Exclude<View, { kind: "start" }>;
   onChanged: (t: WritingPiece) => void;
   onBack: () => void;
+  onNew: () => void;
 }) {
   const { kind, piece } = view;
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0);
+  }, [piece.id]);
   return (
     <>
       <button type="button" onClick={onBack} className="mb-4 inline-block text-sm text-muted hover:text-ink">← Writing</button>
@@ -47,7 +54,7 @@ function OpenPiece({ view, onChanged, onBack }: {
       {kind === "correct" && <CorrectionStep key={piece.id} piece={piece} onChanged={onChanged} />}
       {kind === "retry" && <RetryStep key={piece.id} piece={piece} onChanged={onChanged} />}
       {kind === "strengthen" && <StrengthenStep key={piece.id} piece={piece} onChanged={onChanged} />}
-      {kind === "result" && <GradeView key={piece.id} piece={piece} onChanged={onChanged} onNew={onBack} />}
+      {kind === "result" && <GradeView key={piece.id} piece={piece} onChanged={onChanged} onNew={onNew} />}
     </>
   );
 }
@@ -59,73 +66,83 @@ function viewFor(piece: WritingPiece): View {
   return { kind: "result", piece };
 }
 
-function withNewer(pieces: WritingPiece[], newer: WritingPiece[]): WritingPiece[] {
-  return [...newer, ...pieces.filter((p) => !newer.some((n) => n.id === p.id))];
+const openPiece = (view: View | null) => (view && view.kind !== "start" ? view : null);
+
+type Arrival = { pending?: WritingPiece; wanted: string | null };
+
+const NOTHING: Arrival = { wanted: null };
+
+function onArrival(pieces: WritingPiece[], requested: string | null): Arrival {
+  const pending = pieces.find(unfinishedTopic);
+  return { pending, wanted: pending ? null : requested };
 }
 
-function Writing({ language }: { language: string }) {
-  const [history, setHistory] = useState<WritingPiece[] | null>(null);
-  const [ladder, setLadder] = useState<WritingLadder | null>(null);
-  const [view, setView] = useState<View>({ kind: "start" });
-  const [error, setError] = useState<string | null>(null);
-  const [settled, setSettled] = useState(false);
-  const [round, setRound] = useState(0);
-  const sinceAsked = useRef<WritingPiece[]>([]);
-  const requested = useSearchParams().get("piece");
-
+function useRequested(wanted: string | null, onLoaded: (view: View) => void) {
+  const loaded = useEffectEvent(onLoaded);
   useEffect(() => {
+    if (!wanted) return;
     let cancelled = false;
-    sinceAsked.current = [];
-    api<WritingPiece[]>(`writing/tests?language=${language}`)
-      .then((answer) => {
-        if (cancelled) return;
-        const list = withNewer(answer, sinceAsked.current);
-        setHistory(list);
-        const pending = list.find(unfinishedTopic);
-        if (round > 0) return;
-        if (pending) setView(viewFor(pending));
-        if (pending || !requested) return setSettled(true);
-        void api<WritingPiece>(`writing/tests/${requested}`).then((t) => !cancelled && setView(viewFor(t))).catch(() => {})
-          .finally(() => !cancelled && setSettled(true));
-      })
-      .catch((e) => !cancelled && setError(errorMessage(e)));
-    api<WritingLadder>(`writing/ladder?language=${language}`)
-      .then((l) => !cancelled && setLadder(l))
-      .catch(() => {});
+    api<WritingPiece>(`writing/tests/${wanted}`).then(viewFor, (): View => ({ kind: "start" })).then((v) => !cancelled && loaded(v));
     return () => {
       cancelled = true;
     };
-  }, [language, round, requested]);
+  }, [wanted]);
+}
 
-  const record = (t: WritingPiece) => {
-    sinceAsked.current = withNewer(sinceAsked.current, [t]);
-    setHistory((h) => withNewer(h ?? [], [t]));
-  };
-  const show = (t: WritingPiece) => {
+function Writing({ language }: { language: string }) {
+  const writing = useWriting(language);
+  const { pieces, record } = writing;
+  const [view, setView] = useState<View | null>(null);
+  const [place, setPlace] = useState<Place | null>(null);
+  const requested = useSearchParams().get("piece");
+  const { pending, wanted } = view || !pieces ? NOTHING : onArrival(pieces, requested);
+  if (pending) setView(viewFor(pending));
+  useRequested(wanted, setView);
+
+  const open = (t: WritingPiece, from: Place | null) => {
+    setPlace(from);
     record(t);
     setView(viewFor(t));
   };
+  const openCard = async (card: WritingCard, from: Place) =>
+    open(pieces?.find((p) => p.id === card.id) ?? await api<WritingPiece>(`writing/tests/${card.id}`), from);
   const update = (t: WritingPiece) => {
     record(t);
-    setView((v) => (v.kind !== "start" && v.piece.id === t.id ? viewFor(t) : v));
+    setView((v) => (openPiece(v)?.piece.id === t.id ? viewFor(t) : v));
   };
-  const backToStart = () => {
+  const toStart = (at: Place | null) => {
+    if (!at) window.scrollTo(0, 0);
+    setPlace(at);
     setView({ kind: "start" });
-    setRound((r) => r + 1);
+    writing.reload();
   };
 
-  if (!settled && !error) return <WritingSkeleton />;
+  const shown = openPiece(view);
+  if (!view && (wanted || !writing.settled)) return <WritingSkeleton />;
   return (
     <div className="mx-auto max-w-3xl">
       <PageHeader title="Writing" subtitle={`Write in ${languageName(language)}. AI marks it, and you fix every mistake.`} />
-      <ErrorNote message={error} />
-      {view.kind !== "start" && <OpenPiece view={view} onChanged={update} onBack={backToStart} />}
-      {view.kind === "start" && (
-        <>
-          <StartPanel language={language} history={history ?? []} ladder={ladder} onStarted={show} />
-          {history && <WritingHistory pieces={history} onOpen={show} />}
-        </>
-      )}
+      <ErrorNote message={writing.error} />
+      {shown ? <OpenPiece view={shown} onChanged={update} onBack={() => toStart(place)} onNew={() => toStart(null)} />
+        : <Start language={language} writing={writing} place={place} onStarted={(t) => open(t, null)} onOpen={openCard} />}
     </div>
+  );
+}
+
+function Start({ language, writing: { pieces, past, ladder }, place, onStarted, onOpen }: {
+  language: string;
+  writing: ReturnType<typeof useWriting>;
+  place: Place | null;
+  onStarted: (t: WritingPiece) => void;
+  onOpen: (card: WritingCard, from: Place) => Promise<void>;
+}) {
+  return (
+    <>
+      <StartPanel language={language} history={pieces ?? []} ladder={ladder} onStarted={onStarted} />
+      {pieces && (
+        <PastWriting pieces={mergeCards(past?.pieces ?? [], pieces)} skills={past?.skills ?? []} level={ladder?.level ?? null}
+          place={place} partial={!past} onOpen={onOpen} />
+      )}
+    </>
   );
 }

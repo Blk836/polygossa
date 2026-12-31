@@ -42,5 +42,9 @@
   {
     "test": "reader-turn-while-playing.spec.ts › with marking pages known off › turning the page while paused, then pressing Play, plays the page shown",
     "note": "apiRequestContext.get: read ECONNRESET while cleaning up its words. Seen 2026-12-30, PR #137 (writing advice); passed 3 of 3 alone."
+  },
+  {
+    "test": "shelf-gutter.spec.ts › on a phone every shelf starts at the 16 px gutter",
+    "note": "A shelf measured 0 px instead of 16. Seen 2026-12-31, PR #139 (writing by skill); passed 3 of 3 alone."
   }
 ]

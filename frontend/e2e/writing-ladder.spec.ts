@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import type { WritingLadder, WritingPiece } from "../lib/writing-types";
-import { writingLearner, startPiece, startTopic } from "./writing-helpers";
+import { showSkills, writingLearner, startPiece, startTopic } from "./writing-helpers";
 
 const B1 = ["Tell a story with feelings", "Give and justify an opinion", "Write a formal letter", "Explain a problem",
   "Give advice", "Hopes and plans with reasons", "Write a short review", "Report what someone said"];
@@ -24,6 +24,7 @@ test.describe("the skill ladder", () => {
     await routeLadder(page, ladder([2, 2, 2, 2, 2, 1, 0, 0]));
     await page.goto("/writing");
     await expect(page.getByText("B1 · 5 of 8 skills", { exact: true })).toBeVisible();
+    await showSkills(page);
     await expect(progress(page).getByRole("listitem")).toHaveCount(8);
     await expect(progress(page).getByRole("listitem").nth(1)).toHaveText("Give and justify an opinion · 2 of 2");
     await expect(progress(page).getByRole("listitem").nth(5)).toHaveText("Hopes and plans with reasons · 1 of 2");
@@ -34,6 +35,7 @@ test.describe("the skill ladder", () => {
     const { context, page } = await writingLearner(browser);
     await routeLadder(page, ladder([0, 0, 0, 0, 0, 0, 0, 0], { revisit: [{ level: "A2", key: "compare", name: "Compare things" }] }));
     await page.goto("/writing");
+    await showSkills(page);
     await expect(page.getByRole("list", { name: "To revisit" }).getByRole("listitem")).toHaveText(["Compare things · A2"]);
     await context.close();
   });

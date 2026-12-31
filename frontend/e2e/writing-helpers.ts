@@ -86,6 +86,7 @@ export const resultsOutline = (page: Page) => page.getByRole("status", { name: "
 export const results = (page: Page) => page.getByRole("button", { name: "Write another" });
 export const startFree = (page: Page) => page.getByRole("button", { name: /free writing/i });
 export const startTopic = (page: Page) => page.getByRole("button", { name: /topic/i });
+export const showSkills = (page: Page) => page.getByRole("button", { name: "Show skills" }).click();
 export const subTab = (page: Page, name: string) => page.getByRole("navigation", { name: "Section" }).getByRole("link", { name, exact: true });
 
 export async function top(locator: Locator) {

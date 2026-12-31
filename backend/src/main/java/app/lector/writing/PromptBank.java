@@ -15,9 +15,9 @@ public final class PromptBank {
 
     public static final List<String> LEVELS = List.of("A1", "A2", "B1", "B2", "C1");
 
-    public record Prompt(String id, String level, String skill, String situation) {}
+    public record Prompt(String id, String level, String skill, String name, String situation) {}
 
-    public record Skill(String level, String key, String name, String check, String structure) {}
+    public record Skill(String level, String key, String name, String about, String check, String structure) {}
 
     private final List<Skill> skills;
     private final Map<String, Prompt> prompts;
@@ -29,13 +29,13 @@ public final class PromptBank {
 
     public static PromptBank load() {
         List<Skill> skills = new ArrayList<>();
-        for (String[] f : rows("writing/skills.txt", 5)) {
-            skills.add(new Skill(f[0], f[1], f[2], f[3], f.length > 4 ? f[4] : null));
+        for (String[] f : rows("writing/skills.txt", 6)) {
+            skills.add(new Skill(f[0], f[1], f[2], f[3], f[4], f.length > 5 ? f[5] : null));
         }
         Map<String, Prompt> prompts = new LinkedHashMap<>();
         for (String level : LEVELS) {
-            for (String[] f : rows("writing/topics-" + level.toLowerCase() + ".txt", 4)) {
-                prompts.put(f[2], new Prompt(f[2], f[0], f[1], f[3]));
+            for (String[] f : rows("writing/topics-" + level.toLowerCase() + ".txt", 5)) {
+                prompts.put(f[2], new Prompt(f[2], f[0], f[1], f[3], f[4]));
             }
         }
         return new PromptBank(skills, prompts);
