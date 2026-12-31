@@ -8,6 +8,7 @@ import app.lector.ai.WritingGrader.RubricScore;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -298,6 +299,108 @@ class WritingPracticeApiTest extends WritingApiBase {
         JsonNode unreadable = submit(user, start(user, "fr", "free", 201).get("id").asLong(), words(30), 200);
         assertThat(unreadable.get("gradeError").asString()).isEqualTo("The AI service returned an unreadable answer");
         assertThat(unreadable.has("grade")).isFalse();
+    }
+
+    @Test
+    void theLadderSaysWhichSkillComesNextAndWhatItPractises() throws Exception {
+        JsonNode next = ladder(user, "fr").get("next");
+        assertThat(next.get("level").asString()).isEqualTo("A1");
+        assertThat(next.get("name").asString()).isEqualTo("Introduce yourself");
+        assertThat(next.get("about").asString()).startsWith("Give your name");
+        assertThat(next.get("review").asBoolean()).isFalse();
+
+        graded(user, "topic", clean(16));
+        next = ladder(user, "fr").get("next");
+        assertThat(next.get("name").asString()).isEqualTo("Describe a person");
+        assertThat(start(user, "fr", "topic", 201).get("skill").asString()).isEqualTo("Describe a person");
+        assertThat(ladder(user, "fr").get("next")).isEqualTo(next);
+    }
+
+    @Test
+    void theLadderSaysWhenTheNextTopicIsAReview() throws Exception {
+        for (int i = 0; i < 20; i++) {
+            CLOCK.advance(Duration.ofSeconds(1));
+            graded(user, "topic", clean(20));
+        }
+        JsonNode next = ladder(user, "fr").get("next");
+        assertThat(next.get("review").asBoolean()).isTrue();
+        assertThat(next.get("level").asString()).isEqualTo("A1");
+        JsonNode review = start(user, "fr", "topic", 201);
+        assertThat(review.get("skill").asString()).isEqualTo(next.get("name").asString());
+        assertThat(ladder(user, "fr").get("next")).isEqualTo(next);
+    }
+
+    @Test
+    void everyPieceIHandedInIsListedInShortNewestFirst() throws Exception {
+        for (int i = 0; i < 25; i++) {
+            CLOCK.advance(Duration.ofSeconds(1));
+            graded(user, "free", clean(16));
+        }
+        CLOCK.advance(Duration.ofSeconds(1));
+        long topic = graded(user, "topic", clean(16));
+        start(user, "fr", "topic", 201);
+        start(user, "fr", "free", 201);
+        start(user, "es", "free", 201);
+        graded(api.signup(), "free", clean(16));
+
+        JsonNode pieces = history(user).get("pieces");
+        assertThat(pieces).hasSize(26);
+        JsonNode first = pieces.get(0);
+        assertThat(first.get("id").asLong()).isEqualTo(topic);
+        assertThat(first.get("topic").asString()).isEqualTo("Meeting a new classmate");
+        assertThat(first.get("skill").asString()).isEqualTo("Introduce yourself");
+        assertThat(first.get("level").asString()).isEqualTo("A1");
+        assertThat(first.get("status").asString()).isEqualTo("finished");
+        assertThat(first.get("points").asInt()).isEqualTo(16);
+        assertThat(first.get("latestPoints").asInt()).isEqualTo(16);
+        assertThat(first.get("outOf").asInt()).isEqualTo(20);
+        assertThat(first.get("passed").asBoolean()).isTrue();
+        assertThat(first.has("grade")).isFalse();
+        assertThat(first.has("content")).isFalse();
+
+        JsonNode free = pieces.get(1);
+        assertThat(free.get("begins").asString()).startsWith("mot mot").hasSizeLessThanOrEqualTo(120);
+        assertThat(free.get("readsLike").asString()).isEqualTo("A1");
+        assertThat(free.has("level")).isFalse();
+        assertThat(free.get("outOf").asInt()).isEqualTo(15);
+    }
+
+    @Test
+    void aRevisedPieceIsListedWithItsFirstAndLatestScores() throws Exception {
+        long id = start(user, "fr", "topic", 201).get("id").asLong();
+        AI.reply(clean(12));
+        submit(user, id, words(300), 200);
+        assertThat(history(user).get("pieces").get(0).get("status").asString()).isEqualTo("strengthening");
+        AI.reply(clean(17));
+        api.post(user, "/api/writing/tests/" + id + "/revision",
+                json.writeValueAsString(Map.of("content", words(301))), 200);
+        JsonNode piece = history(user).get("pieces").get(0);
+        assertThat(piece.get("points").asInt()).isEqualTo(12);
+        assertThat(piece.get("latestPoints").asInt()).isEqualTo(17);
+        assertThat(piece.get("revised").asBoolean()).isTrue();
+        assertThat(piece.get("passed").asBoolean()).isTrue();
+    }
+
+    @Test
+    void theHistoryCarriesEverySkillInTeachingOrderAndOldTimedTests() throws Exception {
+        long old = oldTest(null);
+        JsonNode history = history(user);
+        assertThat(history.get("skills")).hasSize(40);
+        assertThat(history.get("skills").get(0).get("level").asString()).isEqualTo("A1");
+        assertThat(history.get("skills").get(0).get("name").asString()).isEqualTo("Introduce yourself");
+        assertThat(history.get("pieces").get(0).get("id").asLong()).isEqualTo(old);
+        assertThat(history.get("pieces").get(0).get("kind").asString()).isEqualTo("test");
+        assertThat(history.get("pieces").get(0).get("level").asString()).isEqualTo("B1");
+    }
+
+    @Test
+    void aPieceCarriesItsTopicsShortName() throws Exception {
+        assertThat(start(user, "fr", "topic", 201).get("topic").asString()).isEqualTo("Meeting a new classmate");
+        assertThat(start(user, "fr", "free", 201).has("topic")).isFalse();
+    }
+
+    private JsonNode history(String token) throws Exception {
+        return api.get(token, "/api/writing/history?language=fr", 200);
     }
 
     private long oldTest(String gradeJson) {
