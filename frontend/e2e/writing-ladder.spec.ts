@@ -73,4 +73,17 @@ test.describe("the skill ladder", () => {
     await expect(page.getByText("Review · A2 · Compare things", { exact: true })).toBeVisible();
     await context.close();
   });
+
+  test("a picked topic from a finished level is shown as practice, not as my next skill", async ({ browser }) => {
+    const { context, page } = await writingLearner(browser);
+    await routeLadder(page, ladder([0, 0, 0, 0, 0, 0, 0, 0], {
+      next: { level: "A1", name: "Introduce yourself", about: "Give your name.", review: false },
+    }));
+    await page.goto("/writing");
+    const today = page.getByRole("region", { name: "Today's topic" });
+    await expect(today.getByText("Practice · A1", { exact: true })).toBeVisible();
+    await expect(today.getByText("Your next skill", { exact: true })).toHaveCount(0);
+    await context.close();
+  });
 });
+

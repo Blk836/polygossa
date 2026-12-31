@@ -27,7 +27,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/writing/tests")
 public class WritingTestController {
 
-    public record StartRequest(@NotNull Language language, @NotBlank String kind) {}
+    public record StartRequest(@NotNull Language language, @NotBlank String kind, @Size(max = 16) String promptId) {}
 
     public record SubmitRequest(@Size(max = 8000) String content) {}
 
@@ -58,6 +58,12 @@ public class WritingTestController {
             case "topic" -> WritingKind.TOPIC;
             default -> throw ApiException.badRequest("kind must be free or topic");
         };
+        if (req.promptId() != null) {
+            if (kind != WritingKind.TOPIC) {
+                throw ApiException.badRequest("Only topics can be picked");
+            }
+            return service.pick(currentUser.load(principal), req.language(), req.promptId());
+        }
         return service.start(currentUser.load(principal), req.language(), kind);
     }
 

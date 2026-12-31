@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import type { WritingTopicMap } from "../lib/writing-types";
-import { finished, writingLearner, startPiece } from "./writing-helpers";
+import { finished, writingBox, writingLearner, startPiece } from "./writing-helpers";
 
 const LEVELS = ["A1", "A2", "B1", "B2", "C1"] as const;
 
@@ -56,7 +56,7 @@ test.describe("the topic map", () => {
     await expect(opinions.getByRole("listitem").nth(1)).toContainText("12/20");
     await expect(opinions.getByRole("listitem").nth(2)).toContainText("Not tried");
     await expect(opinions.getByRole("link")).toHaveCount(2);
-    await expect(page.getByRole("button", { name: /start|write|get/i })).toHaveCount(0);
+    await expect(opinions.getByRole("button", { name: /Write/ })).toHaveCount(8);
 
     await levelTab(page, "A2").click();
     await expect(panel(page).getByRole("region", { name: "A2 opinions · 2 of 2" }).getByRole("listitem").nth(0)).toContainText("Review");
@@ -83,6 +83,8 @@ test.describe("the topic map", () => {
     await levelTab(page, "C1").click();
     await expect(levelTab(page, "C1")).toHaveAttribute("aria-selected", "true");
     await expect(panel(page).getByText("Not tried")).toHaveCount(80);
+    await expect(panel(page).getByRole("button")).toHaveCount(0);
+    await expect(panel(page).getByText("Write", { exact: true })).toHaveCount(0);
     await context.close();
   });
 
@@ -94,6 +96,36 @@ test.describe("the topic map", () => {
     await expect(levelTab(page, "A1")).toHaveAttribute("aria-selected", "true");
     await expect(levelTab(page, "A1")).toContainText("Current · 0 of 8 skills");
     await expect(panel(page).getByRole("heading", { name: "Introduce yourself · 0 of 2" })).toBeVisible();
+    await context.close();
+  });
+
+  test("clicking an untried topic at my level opens it to write", async ({ browser }) => {
+    const { context, page } = await writingLearner(browser);
+    await page.goto("/writing/topics");
+    const place = panel(page).getByRole("region", { name: /^Describe a place/ });
+    const kitchen = place.getByRole("button", { name: /Describe your kitchen/ });
+    await kitchen.scrollIntoViewIfNeeded();
+    await kitchen.click();
+    await expect(page).toHaveURL(/\/writing\?piece=\d+$/);
+    await expect(page.getByText(/kitchen/i).first()).toBeVisible();
+    await expect(writingBox(page)).toBeVisible();
+    await context.close();
+  });
+
+  test("writing already started is never thrown away", async ({ browser }) => {
+    const { context, page } = await writingLearner(browser);
+    const today = await startPiece(page, "topic");
+    expect((await page.request.put(`/api/writing/tests/${today.id}/draft`, { data: { content: "Me llamo Léa." } })).ok()).toBe(true);
+    await page.goto("/writing/topics");
+    const likes = panel(page).getByRole("region", { name: /^Say what you like/ });
+    const sports = likes.getByRole("button", { name: /Write about sports/ });
+    await sports.scrollIntoViewIfNeeded();
+    await sports.click();
+    const note = likes.getByRole("alert");
+    await expect(note).toContainText("Hand in or clear your current topic first");
+    await note.getByRole("link", { name: /Open it/ }).click();
+    await expect(page).toHaveURL(new RegExp(`/writing\\?piece=${today.id}$`));
+    await expect(writingBox(page)).toHaveValue("Me llamo Léa.");
     await context.close();
   });
 });
