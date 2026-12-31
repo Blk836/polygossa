@@ -48,8 +48,8 @@ function frenchText(person: Person): Promise<Created> {
   return createTextWith(person.page, (w) => `${w(1)} ${w(2)} ${w(3)}.`);
 }
 
-test.describe("the honey jar counts base words", () => {
-  test("the jar shows base words, and Settings has no choice to make", async ({ browser }) => {
+test.describe("the known count counts base words", () => {
+  test("the count shows base words, and Settings has no choice to make", async ({ browser }) => {
     const person = await learner(browser);
     await knowWords(person, SIX_FORMS_TWO_BASES);
     const { page } = person;
