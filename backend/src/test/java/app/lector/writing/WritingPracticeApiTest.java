@@ -64,7 +64,7 @@ class WritingPracticeApiTest extends WritingApiBase {
         assertThat(ladder.get("skills").get(0).get("name").asString()).isEqualTo("Introduce yourself");
         assertThat(ladder.get("skills").get(0).get("passed").asInt()).isZero();
         assertThat(ladder.get("skills").get(0).get("needed").asInt()).isEqualTo(2);
-        assertThat(ladder.get("revisit")).isEmpty();
+        assertThat(ladder.has("revisit")).isFalse();
     }
 
     @Test
@@ -177,21 +177,20 @@ class WritingPracticeApiTest extends WritingApiBase {
     }
 
     @Test
-    void everyFifthTopicAtALevelIsAReviewThatDoesNotCountForIt() throws Exception {
+    void topicsAfterALevelStayAtTheNewLevelWithNoReviews() throws Exception {
         for (int i = 0; i < 16; i++) {
             graded(user, "topic", clean(16));
         }
-        for (int i = 0; i < 4; i++) {
-            assertThat(start(user, "fr", "topic", 201).get("review").asBoolean()).isFalse();
+        for (int i = 0; i < 8; i++) {
+            JsonNode topic = start(user, "fr", "topic", 201);
+            assertThat(topic.get("review").asBoolean()).isFalse();
+            assertThat(topic.get("level").asString()).isEqualTo("A2");
             graded(user, "topic", clean(10));
         }
-        JsonNode review = start(user, "fr", "topic", 201);
-        assertThat(review.get("review").asBoolean()).isTrue();
-        assertThat(review.get("level").asString()).isEqualTo("A1");
-        submit(user, review.get("id").asLong(), words(300), 200);
         JsonNode ladder = ladder(user, "fr");
         assertThat(ladder.get("level").asString()).isEqualTo("A2");
-        assertThat(ladder.get("revisit").get(0).get("name").asString()).isEqualTo(review.get("skill").asString());
+        assertThat(ladder.get("next").get("review").asBoolean()).isFalse();
+        assertThat(ladder.has("revisit")).isFalse();
     }
 
     @Test
@@ -317,17 +316,27 @@ class WritingPracticeApiTest extends WritingApiBase {
     }
 
     @Test
-    void theLadderSaysWhenTheNextTopicIsAReview() throws Exception {
-        for (int i = 0; i < 20; i++) {
+    void anUnfinishedReviewFromBeforeIsStillOfferedAndSaysItIsAReview() throws Exception {
+        for (int i = 0; i < 16; i++) {
             CLOCK.advance(Duration.ofSeconds(1));
-            graded(user, "topic", clean(20));
+            graded(user, "topic", clean(16));
         }
+        Long userId = jdbc.queryForObject("select max(id) from users", Long.class);
+        long old = jdbc.queryForObject("""
+                insert into writing_tests (user_id, language, kind, level, prompt_id, situation, minimum, started_at,
+                    word_count, content, review)
+                values (?, 'FR', 'TOPIC', 'A1', 'A1-03', ?, 50, ?, 0, 'Dans ma ville', true) returning id
+                """, Long.class, userId, situation("A1-03"), java.sql.Timestamp.from(CLOCK.instant()));
         JsonNode next = ladder(user, "fr").get("next");
         assertThat(next.get("review").asBoolean()).isTrue();
         assertThat(next.get("level").asString()).isEqualTo("A1");
-        JsonNode review = start(user, "fr", "topic", 201);
-        assertThat(review.get("skill").asString()).isEqualTo(next.get("name").asString());
-        assertThat(ladder(user, "fr").get("next")).isEqualTo(next);
+        JsonNode draft = start(user, "fr", "topic", 201);
+        assertThat(draft.get("id").asLong()).isEqualTo(old);
+        assertThat(draft.get("review").asBoolean()).isTrue();
+        assertThat(draft.get("content").asString()).isEqualTo("Dans ma ville");
+        submit(user, old, words(60), 200);
+        assertThat(ladder(user, "fr").get("next").get("review").asBoolean()).isFalse();
+        assertThat(ladder(user, "fr").get("skills")).allSatisfy(skill -> assertThat(skill.get("passed").asInt()).isZero());
     }
 
     @Test

@@ -10,7 +10,6 @@ function ladder(passes: number[], extra: Partial<WritingLadder> = {}): WritingLa
     level: "B1",
     top: false,
     skills: B1.map((name, i) => ({ key: `s${i}`, name, passed: passes[i], needed: 2 })),
-    revisit: [],
     ...extra,
   };
 }
@@ -31,12 +30,17 @@ test.describe("the skill ladder", () => {
     await context.close();
   });
 
-  test("skills to revisit are listed", async ({ browser }) => {
+  test("there is no To revisit list", async ({ browser }) => {
     const { context, page } = await writingLearner(browser);
-    await routeLadder(page, ladder([0, 0, 0, 0, 0, 0, 0, 0], { revisit: [{ level: "A2", key: "compare", name: "Compare things" }] }));
+    await page.route("**/api/writing/ladder?language=es", async (route) => {
+      const real = await (await route.fetch()).json();
+      await route.fulfill({ json: { ...real, revisit: [{ level: "A2", key: "compare", name: "Compare things" }] } });
+    });
     await page.goto("/writing");
     await showSkills(page);
-    await expect(page.getByRole("list", { name: "To revisit" }).getByRole("listitem")).toHaveText(["Compare things · A2"]);
+    await expect(progress(page).getByRole("listitem")).toHaveCount(8);
+    await expect(page.getByText("To revisit")).toHaveCount(0);
+    await expect(page.getByText("Compare things")).toHaveCount(0);
     await context.close();
   });
 

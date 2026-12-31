@@ -107,7 +107,6 @@ export interface WritingLadder {
   level: CefrLevel;
   top: boolean;
   skills: WritingSkillProgress[];
-  revisit: { level: CefrLevel; key: string; name: string }[];
   next?: { level: CefrLevel; name: string; about: string; review: boolean };
 }
 
