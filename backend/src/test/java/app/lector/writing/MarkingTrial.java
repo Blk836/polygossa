@@ -132,7 +132,7 @@ final class MarkingTrial {
 
     private static WritingTest piece(Way way) {
         return way != Way.A1_TOPIC ? WritingTest.free(null, Language.FR, 3, Instant.EPOCH)
-                : WritingTest.topic(null, Language.FR, new PromptBank.Prompt("trial", "A1", null,
+                : WritingTest.topic(null, Language.FR, new PromptBank.Prompt("trial", "A1", null, "Something that matters",
                         "Write about something that matters to you."), 40, Instant.EPOCH);
     }
 
