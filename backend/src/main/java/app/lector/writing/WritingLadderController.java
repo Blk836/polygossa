@@ -26,8 +26,13 @@ public class WritingLadderController {
         return service.topicMap(currentUser.load(principal), language);
     }
 
+    @GetMapping("/history")
+    public WritingHistory history(@AuthenticationPrincipal AuthUser principal, @RequestParam Language language) {
+        return service.everyPiece(currentUser.load(principal), language);
+    }
+
     @GetMapping("/ladder")
-    public WritingLadder.Position ladder(@AuthenticationPrincipal AuthUser principal, @RequestParam Language language) {
+    public WritingLadder.View ladder(@AuthenticationPrincipal AuthUser principal, @RequestParam Language language) {
         return service.ladder(currentUser.load(principal), language);
     }
 }

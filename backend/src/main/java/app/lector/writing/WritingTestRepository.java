@@ -36,6 +36,8 @@ public interface WritingTestRepository extends JpaRepository<WritingTest, Long> 
     List<WritingTest> findByUserIdAndLanguageAndKindOrderByStartedAtAscIdAsc(Long userId, Language language,
                                                                             WritingKind kind);
 
+    List<WritingTest> findByUserIdAndLanguageOrderByStartedAtDescIdDesc(Long userId, Language language);
+
     List<WritingTest> findTop20ByUserIdAndLanguageOrderByStartedAtDescIdDesc(Long userId, Language language);
 
     List<WritingTest> findTop20ByUserIdAndLanguageAndKindNotAndGradeJsonIsNotNullOrderBySubmittedAtDesc(
