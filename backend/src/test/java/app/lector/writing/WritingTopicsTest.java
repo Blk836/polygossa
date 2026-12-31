@@ -91,4 +91,20 @@ class WritingTopicsTest {
                 "C1-06", "evaluate");
         skills.forEach((id, skill) -> assertThat(bank.prompt(id).orElseThrow().skill()).as(id).isEqualTo(skill));
     }
+
+    @Test
+    void everyTopicHasItsOwnShortName() {
+        assertThat(all()).hasSize(400).allSatisfy(t ->
+                assertThat(t.name()).as(t.id()).isNotBlank().hasSizeLessThanOrEqualTo(40).doesNotEndWith("."));
+        assertThat(all().stream().map(t -> t.name().toLowerCase()).toList()).doesNotHaveDuplicates();
+        assertThat(bank.prompt("A1-person-02").orElseThrow().name()).isEqualTo("Your best friend");
+    }
+
+    @Test
+    void everySkillSaysWhatItPractisesInOnePlainSentence() {
+        List<PromptBank.Skill> skills = PromptBank.LEVELS.stream().flatMap(l -> bank.skills(l).stream()).toList();
+        assertThat(skills).hasSize(40).allSatisfy(s ->
+                assertThat(s.about()).as(s.level() + "|" + s.key()).matches("[A-Z][^.!?]*\\.").hasSizeBetween(30, 130));
+        assertThat(skills.stream().map(PromptBank.Skill::about).toList()).doesNotHaveDuplicates();
+    }
 }
