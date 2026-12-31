@@ -129,7 +129,7 @@ export function highlightParts(content: string, originals: string[]): TextPart[]
   return parts;
 }
 
-const STATUS: Record<WritingPiece["status"], string> = {
+export const STATUS: Record<WritingPiece["status"], string> = {
   draft: "Draft",
   expired: "Not handed in",
   ungraded: "Not graded yet",
@@ -143,12 +143,6 @@ const KIND: Record<WritingPiece["kind"], string> = { free: "Free", topic: "Topic
 export const unfinishedTopic = ({ kind, status }: Pick<WritingPiece, "kind" | "status">) =>
   kind === "topic" && (status === "correcting" || status === "strengthening");
 
-export function historyScore({ points, outOf, improve }: Pick<WritingPiece, "points" | "outOf" | "improve">): string {
-  const latest = improve?.revision?.grade?.rubric;
-  if (latest) return `${latest.reduce((sum, r) => sum + r.score, 0)}/${latest.length * 5}`;
-  return points === undefined ? "–" : `${points}/${outOf}`;
-}
-
 export function historyLabel(piece: Pick<WritingPiece, "kind" | "level" | "startedAt" | "status" | "review" | "revisedPoints">): string {
   const parts = [piece.review ? "Review" : KIND[piece.kind]];
   if (piece.kind !== "free" && piece.level) parts.push(piece.level);
@@ -156,6 +150,15 @@ export function historyLabel(piece: Pick<WritingPiece, "kind" | "level" | "start
   if (STATUS[piece.status]) parts.push(STATUS[piece.status]);
   if (piece.revisedPoints !== undefined) parts.push("Passed after revision");
   return parts.join(" · ");
+}
+
+export const RULE = "Score 16/20, with at least 4 in every part, twice in every skill to move up. A piece that misses can still pass with a revision.";
+
+export function suggestionCount({ grade, improve }: Pick<WritingPiece, "grade" | "improve">): number {
+  const latest = improve?.revision?.grade ?? grade;
+  const parts = latest?.rubric.filter((r) => r.score < 5) ?? [];
+  if (!improve || parts.some((r) => !improve.suggestions[r.criterion])) return 0;
+  return parts.reduce((sum, r) => sum + improve.suggestions[r.criterion].length, 0);
 }
 
 export function ladderText(ladder: WritingLadder): string {
