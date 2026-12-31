@@ -46,5 +46,9 @@
   {
     "test": "shelf-gutter.spec.ts › on a phone every shelf starts at the 16 px gutter",
     "note": "A shelf measured 0 px instead of 16. Seen 2026-12-31, PR #139 (writing by skill); passed 3 of 3 alone."
+  },
+  {
+    "test": "explore-recommendations.spec.ts › Not interested removes the card from every shelf at once",
+    "note": "The Stretch shelf's Not interested button wasn't found within the 30 s test timeout, then passed on retry. Seen 2026-12-31, PR #140 (writing reviews removed); passed 3 of 3 alone."
   }
 ]
