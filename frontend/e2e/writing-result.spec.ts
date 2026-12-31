@@ -21,7 +21,7 @@ test.describe("passing with a revision", () => {
     await handIn(page).click();
     await expect(page.getByTestId("writing-pass")).toHaveText("Passed after revision: 15 → 17, counts towards “Introduce yourself”");
     await results(page).click();
-    await expect(page.getByRole("region", { name: "Past writing" })).toContainText("Passed after revision");
+    await expect(page.getByRole("region", { name: "Past writing" })).toContainText(/first try 15.*Passed.*17\/20/);
     await context.close();
   });
 
@@ -94,7 +94,10 @@ test("the result shows one version: the latest text once, its mistakes in place,
   await expect(page.getByTestId("writing-score")).toHaveCount(1);
   await expect(page.getByText("Tengo la perro.")).toHaveCount(1);
   await expect(page.getByText(answerFor(t))).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Revise again" })).toBeInViewport();
+  const list = (await page.getByRole("list", { name: "Scores" }).boundingBox())!;
+  const again = (await page.getByRole("button", { name: "Revise again" }).boundingBox())!;
+  expect(again.y - (list.y + list.height)).toBeGreaterThan(0);
+  expect(again.y - (list.y + list.height)).toBeLessThan(40);
 
   const fix = page.getByTestId("fix");
   await expect(fix).toHaveCount(0);

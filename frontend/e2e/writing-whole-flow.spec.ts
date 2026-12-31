@@ -76,6 +76,7 @@ test("a part with full marks shows only its tip", async ({ browser }) => {
   const base = marked(t, [5, 5, 5, 5], {});
   await open(page, { ...base, grade: { ...base.grade!, tips: [TIP] } });
   await page.goto(`/writing?piece=${t.id}`);
+  await page.getByRole("button", { name: "See 1 optional tip" }).click();
   await expect(scores(page).nth(3)).toContainText("buenísimo");
   await expect(page.getByRole("group", { name: /^Suggestions for/ })).toHaveCount(1);
   await expect(page.getByText("No suggestions for this part.")).toHaveCount(0);
