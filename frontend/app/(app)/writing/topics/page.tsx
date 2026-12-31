@@ -32,7 +32,7 @@ function Topics({ language }: { language: string }) {
   if (!map && !error) return <TopicMapSkeleton />;
   return (
     <div className="mx-auto max-w-3xl">
-      <PageHeader title="All topics" subtitle="Every writing skill and topic by level, and how you did. Pick any untried topic at your level to write it, or let Today's topic choose for you." />
+      <PageHeader title="All topics" subtitle="Every skill and topic by level, and how you did. Pick an untried one to write it." />
       <Link href="/writing" className="mb-4 inline-block text-sm text-muted hover:text-ink">← Writing</Link>
       <ErrorNote message={error} />
       {map && <TopicMap map={map} language={language} />}
