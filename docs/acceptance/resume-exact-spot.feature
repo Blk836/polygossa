@@ -42,7 +42,8 @@ Feature: Coming back to the exact word and second I left
     Given I had watched up to 8:00 and then jumped back to 2:00 to hear a part again, and left there
     When I open the lesson again
     Then it is ready at 2:00
-    And the words I read up to 8:00 still count as read, and are not counted again when I pass them
+    And the words I read up to 8:00 still count as read, and going back takes none away
+    And hearing a part again counts its words again, as re-reading a page always has
 
   Scenario: A lesson I finished starts again from the beginning
     Given I watched a video lesson to its end

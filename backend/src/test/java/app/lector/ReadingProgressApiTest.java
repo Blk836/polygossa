@@ -98,6 +98,37 @@ class ReadingProgressApiTest {
     }
 
     @Test
+    void theSecondReachedInTheLessonsMediaIsKeptWithThePosition() throws Exception {
+        JsonNode saved = save(token, text, "{\"position\":8,\"mediaMs\":277000}", 200);
+        assertThat(saved.get("position").asInt()).isEqualTo(8);
+        assertThat(saved.get("mediaMs").asInt()).isEqualTo(277000);
+        assertThat(detail(token).get("progress").get("mediaMs").asInt()).isEqualTo(277000);
+    }
+
+    @Test
+    void aPositionSavedWithoutASecondForgetsTheOldSecond() throws Exception {
+        save(token, text, "{\"position\":8,\"mediaMs\":277000}", 200);
+        JsonNode turned = at(12);
+        assertThat(turned.has("mediaMs")).isFalse();
+        assertThat(detail(token).get("progress").has("mediaMs")).isFalse();
+    }
+
+    @Test
+    void movingBackInTheMediaMovesTheSecondBack() throws Exception {
+        save(token, text, "{\"position\":14,\"mediaMs\":480000}", 200);
+        JsonNode back = save(token, text, "{\"position\":4,\"mediaMs\":120000}", 200);
+        assertThat(back.get("mediaMs").asInt()).isEqualTo(120000);
+        assertThat(back.get("position").asInt()).isEqualTo(4);
+        assertThat(back.get("percent").asInt()).isEqualTo(70);
+    }
+
+    @Test
+    void rejectsANegativeSecond() throws Exception {
+        save(token, text, "{\"position\":2,\"mediaMs\":-1}", 400);
+        assertThat(mine(token).has("progress")).isFalse();
+    }
+
+    @Test
     void percentRoundsDown() throws Exception {
         String content = "a b c d e f.";
         long six = api.createText(token, "es", content, false);
