@@ -21,6 +21,8 @@ interface Props {
   onSpoken: (spoken: Spoken) => void;
   onJumpToToken: (tokenIndex: number) => void;
   cueToken: number | null;
+  cueAt: number | null;
+  onSpot: (token: number, ms: number) => void;
   pauseEach?: boolean;
   maxHeight: number | null;
   layout: VideoLayout;
@@ -145,7 +147,7 @@ function LayoutButton({ layout, onLayout }: { layout: VideoLayout; onLayout: (la
   );
 }
 
-const VideoPlayer = forwardRef<MediaHandle, Props>(function VideoPlayer({ video, tokens, onSpoken, onJumpToToken, cueToken, pauseEach, maxHeight, layout, onLayout, tucked, onTucked }, ref) {
+const VideoPlayer = forwardRef<MediaHandle, Props>(function VideoPlayer({ video, tokens, onSpoken, onJumpToToken, cueToken, cueAt, onSpot, pauseEach, maxHeight, layout, onLayout, tucked, onTucked }, ref) {
   const host = useRef<HTMLDivElement>(null);
   const yt = useRef<YTPlayer | null>(null);
   const [smooth] = useState(createMediaClock);
@@ -190,7 +192,7 @@ const VideoPlayer = forwardRef<MediaHandle, Props>(function VideoPlayer({ video,
     const given = [...video.timings].sort((a, b) => a.s - b.s);
     return given.length ? given : estimateTimings(tokens, duration);
   }, [video.timings, tokens, duration]);
-  const player = useMediaPlayer({ media, timings, tokens, duration, playing, onSpoken, onJumpToToken, cueToken, pauseEach });
+  const player = useMediaPlayer({ media, timings, tokens, duration, playing, onSpoken, onJumpToToken, cueToken, cueAt, onSpot, pauseEach });
 
   useImperativeHandle(ref, () => ({
     playFromToken: player.playFromToken,

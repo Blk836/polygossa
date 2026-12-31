@@ -42,8 +42,12 @@ public class ProgressService {
         this.clock = clock;
     }
 
-    @Transactional
     public ProgressDto record(User user, Long textId, int position) {
+        return record(user, textId, position, null);
+    }
+
+    @Transactional
+    public ProgressDto record(User user, Long textId, int position, Integer mediaMs) {
         Text text = texts.loadReadable(user, textId);
         fillCounts(user);
         List<Token> tokens = texts.tokens(text);
@@ -51,6 +55,7 @@ public class ProgressService {
         ReadingProgress p = loadOrNew(user, text);
         credit(user, text, tokens, p.getPosition(), pos);
         p.setPosition(pos);
+        p.setMediaMs(mediaMs);
         p.setPercent(Math.max(p.getPercent(), percentBefore(tokens, pos)));
         return save(p);
     }
@@ -154,6 +159,6 @@ public class ProgressService {
     }
 
     private static ProgressDto dto(ReadingProgress p) {
-        return new ProgressDto(p.getPosition(), p.getPercent(), p.isCompleted());
+        return new ProgressDto(p.getPosition(), p.getPercent(), p.isCompleted(), p.getMediaMs());
     }
 }

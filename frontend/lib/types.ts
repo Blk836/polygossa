@@ -63,6 +63,7 @@ export interface ReadingProgress {
   position: number;
   percent: number;
   completed: boolean;
+  mediaMs?: number | null;
 }
 
 export type Category =

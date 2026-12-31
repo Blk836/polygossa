@@ -43,6 +43,8 @@ public class ReadingProgress {
     @Column(nullable = false)
     private Instant updatedAt;
 
+    private Integer mediaMs;
+
     protected ReadingProgress() {}
 
     public ReadingProgress(User user, Text text) {
@@ -72,6 +74,14 @@ public class ReadingProgress {
 
     public void setPosition(int position) {
         this.position = position;
+    }
+
+    public Integer getMediaMs() {
+        return mediaMs;
+    }
+
+    public void setMediaMs(Integer mediaMs) {
+        this.mediaMs = mediaMs;
     }
 
     public int getPercent() {

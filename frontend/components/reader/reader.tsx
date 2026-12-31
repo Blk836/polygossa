@@ -31,6 +31,7 @@ import { useLessonActions } from "./use-lesson-actions";
 import { usePageTurns } from "./use-page-turns";
 import { useMediaShortcuts, useReaderInput } from "./use-reader-input";
 import { useReaderPages } from "./use-reader-pages";
+import { resumeSpot, useResumeSpot } from "./use-resume-spot";
 import { useNearPrefetch } from "./use-near-prefetch";
 import { useKeepPopupPlaced, usePopupOpeners, usePopupState } from "./use-reader-popup";
 import { useReaderSettings } from "./use-reader-settings";
@@ -55,7 +56,6 @@ export function Reader({ initial, initialSettings, playlist }: {
   const [audio, setAudio] = useState(initial.audio);
   const [showAudio, setShowAudio] = useState(!!initial.audio);
   const [spoken, setSpoken] = useState<Spoken>(NOTHING_SPOKEN);
-  const active = spoken.token;
   const { settings, update: updateSettings } = useReaderSettings(initialSettings);
 
   const articleRef = useRef<HTMLDivElement>(null);
@@ -87,8 +87,10 @@ export function Reader({ initial, initialSettings, playlist }: {
   const bySentence = useMemo(() => sentencePages(paragraphs), [paragraphs]);
   const canListen = listenFor(settings.view, audio, video);
   const mode = sentenceMode(settings, bySentence, fitted, canListen.listen);
-  const paging = useReaderPages(text.id, tokens, paragraphs, mode.pages, text.progress?.position ?? null);
+  const resume = useMemo(() => resumeSpot(text.progress, audio, video), [text.progress, audio, video]);
+  const paging = useReaderPages(text.id, tokens, paragraphs, mode.pages, resume.token);
   const { page, pages, goTo, goToToken } = paging;
+  const { cueAt, onSpot, active } = useResumeSpot({ paging, resume, target, spoken });
   const listen = useListen({ on: mode.listen, page, pages, mediaRef });
   const { reach } = mode;
   const budgets = useMemo(() => slideBudgets(audio?.timings ?? video?.timings ?? []), [audio, video]);
@@ -186,7 +188,7 @@ export function Reader({ initial, initialSettings, playlist }: {
         <ReaderHeader text={text} playlist={playlist} stats={stats} settings={settings} onSettings={updateSettings} audio={audioButton} media={media.shortcuts} listenBlocked={canListen.blocked} />
       </div>
       <VideoPanel
-        ref={mediaRef} video={video} tokens={tokens} onSpoken={setSpoken} onJumpToToken={jumpToToken} cueToken={cueToken} pauseEach={pauseEach} maxHeight={videoMax}
+        ref={mediaRef} video={video} tokens={tokens} onSpoken={setSpoken} onJumpToToken={jumpToToken} cueToken={cueToken} cueAt={cueAt} onSpot={onSpot} pauseEach={pauseEach} maxHeight={videoMax}
         layout={settings.video} onLayout={(layout) => updateSettings({ video: layout })}
         tucked={settings.tucked} onTucked={(tucked) => updateSettings({ tucked })}
       />
@@ -256,6 +258,8 @@ export function Reader({ initial, initialSettings, playlist }: {
           onJumpToToken={jumpToToken}
           onAudioChanged={setAudio}
           cueToken={cueToken}
+          cueAt={cueAt}
+          onSpot={onSpot}
           pauseEach={pauseEach}
           onClose={() => {
             setShowAudio(false);
