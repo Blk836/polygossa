@@ -37,7 +37,9 @@ export function LinkButton({
 export function Logo({ className = "" }: { className?: string }) {
   return (
     <span className={`font-display font-semibold tracking-tight ${className}`}>
-      <LetterTiles className="mr-[0.25em] size-[1.2em] align-[-0.22em]" />{BRAND}<span className="text-rubric">.</span>
+      <span className="inline-flex items-center">
+        <LetterTiles className="mr-[0.25em] size-[1.3em] shrink-0" />{BRAND}<span className="text-rubric">.</span>
+      </span>
     </span>
   );
 }
