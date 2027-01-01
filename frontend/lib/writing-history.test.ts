@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cardOf, historyTabs, latestTab, mergeCards, pieceMeta, skillGroups, writingTime } from "./writing-history";
+import { cardOf, historyTabs, latestTab, mergeCards, pieceMeta, skillGroups, writingTime, writingTotal } from "./writing-history";
 import type { WritingCard, WritingGrade, WritingPiece } from "./writing-types";
 
 let id = 0;
@@ -138,6 +138,13 @@ describe("writingTime", () => {
   it("is in past writing's details after the date, and left out when missing", () => {
     expect(pieceMeta(card({ writingSeconds: 14 * 60 })).slice(1)).toEqual(["14 min"]);
     expect(pieceMeta(card({})).slice(1)).toEqual([]);
+  });
+
+  it("reads the same on Progress as on the piece, with 0 min for none", () => {
+    expect(writingTotal(0)).toBe("0 min");
+    expect(writingTotal(95)).toBe(writingTime(95));
+    expect(writingTotal(95)).toBe("2 min");
+    expect(writingTotal(65 * 60)).toBe("1 h 5 min");
   });
 
   it("carries over from the piece to its card", () => {

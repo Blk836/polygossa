@@ -120,12 +120,19 @@ test.describe("writing on Progress", () => {
     await expect(week.getByText("Writing", { exact: true })).toBeVisible();
     await expect(week.getByTestId("writing")).toHaveText("20 min");
     await expect(week.getByTestId("writing").locator("..")).toContainText("↑");
-    await expect(page.getByTestId("all-time")).toContainText("1h 5m writing");
+    await expect(page.getByTestId("all-time")).toContainText("1 h 5 min writing");
+  });
+
+  test("the tile and the all-time line round like the piece does", async ({ page }) => {
+    await withWriting(page, 95, 0, 95);
+    await expect(page.getByRole("region", { name: "Last week", exact: true }).getByTestId("writing")).toHaveText("2 min");
+    await expect(page.getByTestId("all-time")).toContainText("2 min writing");
   });
 
   test("the Writing tile shows 0 min before any writing, and today's minutes on Today", async ({ page }) => {
     await withWriting(page, 0, 0, 0);
     await expect(page.getByRole("region", { name: "Last week", exact: true }).getByTestId("writing")).toHaveText("0 min");
+    await expect(page.getByTestId("all-time")).toContainText("0 min writing");
     await page.getByRole("combobox", { name: "Period" }).selectOption("today");
     await expect(page.getByRole("region", { name: "Today", exact: true }).getByTestId("writing")).toHaveText("0 min");
   });

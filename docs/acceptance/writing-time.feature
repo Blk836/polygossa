@@ -72,7 +72,11 @@ Feature: Time spent writing is tracked and shown
       Then the Writing tile shows "0 min"
 
     Scenario: All time
-      Then the all-time line at the bottom includes my total writing time, such as "1h 5m writing"
+      Then the all-time line at the bottom includes my total writing time, such as "1 h 5 min writing"
+
+    Scenario: The same time reads the same everywhere
+      Given I wrote for 95 seconds in all
+      Then the result, past writing, the Writing tile and the all-time line all say "2 min"
 
     Scenario: Writing minutes don't change the goal or the streak
       Given I wrote for 10 minutes today and did nothing else
