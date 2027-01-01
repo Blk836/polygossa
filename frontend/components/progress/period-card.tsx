@@ -1,5 +1,6 @@
 import { listeningLabel, periodChange, periodLabel, type WeekChange } from "@/lib/progress";
 import type { PeriodStats } from "@/lib/types";
+import { writingTotal } from "@/lib/writing-history";
 
 const minutes = (seconds: number) => Math.round(seconds / 60);
 
@@ -63,7 +64,7 @@ export function PeriodCard({ stats }: { stats: PeriodStats }) {
         <Tile
           label="Writing"
           testId="writing"
-          value={listeningLabel(current.writingSeconds)}
+          value={writingTotal(current.writingSeconds)}
           change={periodChange(minutes(current.writingSeconds), previous ? minutes(previous.writingSeconds) : null, period, (n) => `${n} min`)}
         />
         {!oneDay && <DaysTile stats={stats} />}

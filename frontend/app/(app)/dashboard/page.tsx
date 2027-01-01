@@ -17,6 +17,7 @@ import { Empty, ErrorNote, PageHeader, formatDuration } from "@/components/ui";
 import { languageName } from "@/lib/languages";
 import { listeningLabel, periodLabel, type StatsPeriodKey } from "@/lib/progress";
 import type { Dashboard, LanguageCode } from "@/lib/types";
+import { writingTotal } from "@/lib/writing-history";
 
 function languageFigures(data: Dashboard, picked: LanguageCode | null) {
   const language = picked ?? data.languages[0]?.language ?? null;
@@ -88,7 +89,7 @@ export default function DashboardPage() {
       <p className="mt-6 text-center text-sm text-muted" data-testid="all-time">
         All time: {formatDuration(data.totalReadingSeconds)} reading · {data.totalWordsRead.toLocaleString("en-US")} words read ·{" "}
         {listeningLabel(data.totalListenedSeconds)} listening ·{" "}
-        {formatDuration(data.totalWritingSeconds)} writing · {knownEverywhere.toLocaleString()} known words
+        {writingTotal(data.totalWritingSeconds)} writing · {knownEverywhere.toLocaleString()} known words
         {data.languages.length > 1 && ` across ${data.languages.length} languages`}
       </p>
     </div>

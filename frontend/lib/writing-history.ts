@@ -67,6 +67,8 @@ export function writingTime(seconds: number | undefined): string | null {
   return minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
 }
 
+export const writingTotal = (seconds: number) => (seconds > 0 ? writingTime(seconds)! : "0 min");
+
 export function pieceMeta(card: WritingCard): string[] {
   const date = new Date(card.startedAt).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
   return [
