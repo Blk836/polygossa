@@ -13,6 +13,7 @@ import { PastWriting, type Place } from "@/components/writing/past-writing";
 import { StartPanel } from "@/components/writing/start-panel";
 import { WritingEditor } from "@/components/writing/writing-editor";
 import { useWriting } from "@/components/writing/use-writing";
+import { useWritingTime } from "@/components/writing/use-writing-time";
 import { api } from "@/lib/api";
 import { LEARNING_LANGUAGE, languageName } from "@/lib/languages";
 import { unfinishedTopic } from "@/lib/writing";
@@ -37,13 +38,15 @@ type View =
   | { kind: "strengthen"; piece: WritingPiece }
   | { kind: "result"; piece: WritingPiece };
 
-function OpenPiece({ view, onChanged, onBack, onNew }: {
+function OpenPiece({ view, onChanged, onTimed, onBack, onNew }: {
   view: Exclude<View, { kind: "start" }>;
   onChanged: (t: WritingPiece) => void;
+  onTimed: (id: number, writingSeconds: number) => void;
   onBack: () => void;
   onNew: () => void;
 }) {
   const { kind, piece } = view;
+  useWritingTime(piece.id, kind, (seconds) => onTimed(piece.id, seconds));
   useLayoutEffect(() => {
     window.scrollTo(0, 0);
   }, [piece.id]);
@@ -110,6 +113,15 @@ function Writing({ language }: { language: string }) {
     record(t);
     setView((v) => (openPiece(v)?.piece.id === t.id ? viewFor(t) : v));
   };
+  const timed = (id: number, writingSeconds: number) => {
+    const withTime = (t: WritingPiece) => ({ ...t, writingSeconds: Math.max(writingSeconds, t.writingSeconds ?? 0) });
+    const known = pieces?.find((p) => p.id === id);
+    if (known) record(withTime(known));
+    setView((v) => {
+      const shown = openPiece(v);
+      return shown && shown.piece.id === id ? { ...shown, piece: withTime(shown.piece) } : v;
+    });
+  };
   const toStart = (at: Place | null) => {
     if (!at) window.scrollTo(0, 0);
     setPlace(at);
@@ -123,7 +135,7 @@ function Writing({ language }: { language: string }) {
     <div className="mx-auto max-w-3xl">
       <PageHeader title="Writing" subtitle={`Write in ${languageName(language)}. AI marks it, and you fix every mistake.`} />
       <ErrorNote message={writing.error} />
-      {shown ? <OpenPiece view={shown} onChanged={update} onBack={() => toStart(place)} onNew={() => toStart(null)} />
+      {shown ? <OpenPiece view={shown} onChanged={update} onTimed={timed} onBack={() => toStart(place)} onNew={() => toStart(null)} />
         : <Start language={language} writing={writing} place={place} onStarted={(t) => open(t, null)} onOpen={openCard} />}
     </div>
   );

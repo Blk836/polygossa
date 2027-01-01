@@ -87,7 +87,8 @@ export default function DashboardPage() {
 
       <p className="mt-6 text-center text-sm text-muted" data-testid="all-time">
         All time: {formatDuration(data.totalReadingSeconds)} reading · {data.totalWordsRead.toLocaleString("en-US")} words read ·{" "}
-        {listeningLabel(data.totalListenedSeconds)} listening · {knownEverywhere.toLocaleString()} known words
+        {listeningLabel(data.totalListenedSeconds)} listening ·{" "}
+        {formatDuration(data.totalWritingSeconds)} writing · {knownEverywhere.toLocaleString()} known words
         {data.languages.length > 1 && ` across ${data.languages.length} languages`}
       </p>
     </div>

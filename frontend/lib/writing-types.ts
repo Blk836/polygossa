@@ -94,6 +94,7 @@ export interface WritingPiece {
   improve?: WritingImprove;
   revisedPoints?: number;
   retry?: number[];
+  writingSeconds?: number;
 }
 
 export interface WritingSkillProgress {
@@ -111,7 +112,8 @@ export interface WritingLadder {
 }
 
 export interface WritingCard extends Pick<WritingPiece,
-  "id" | "kind" | "language" | "level" | "topic" | "skill" | "review" | "startedAt" | "status" | "points" | "outOf" | "passed"> {
+  "id" | "kind" | "language" | "level" | "topic" | "skill" | "review" | "startedAt" | "status" | "points" | "outOf" | "passed"
+  | "writingSeconds"> {
   begins?: string;
   latestPoints?: number;
   revised?: boolean;

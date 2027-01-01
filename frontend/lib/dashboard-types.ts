@@ -16,6 +16,7 @@ export interface Dashboard {
   totalReadingSeconds: number;
   totalWordsRead: number;
   totalListenedSeconds: number;
+  totalWritingSeconds: number;
   textsImported: number;
   growth: { language: LanguageCode; known: { day: string; value: number }[] }[];
   readingMinutesByDay: { day: string; value: number }[];
@@ -67,6 +68,7 @@ export interface ActivityPeriod {
   reviews: number;
   wordsRead: number;
   listenedSeconds: number;
+  writingSeconds: number;
   activeDays: number;
 }
 

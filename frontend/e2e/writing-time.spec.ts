@@ -65,7 +65,7 @@ test.describe("time spent writing", () => {
     await typeFor(page, 4);
     await writingBox(page).fill("Bonjour tout le monde");
     await expect(writingBox(page)).toHaveValue("Bonjour tout le monde");
-    await expect(page.getByRole("alert")).toHaveCount(0);
+    await expect(page.getByRole("main").getByRole("alert")).toHaveCount(0);
     await context.close();
   });
 

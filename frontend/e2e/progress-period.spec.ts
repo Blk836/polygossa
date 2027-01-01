@@ -57,7 +57,7 @@ test("all time compares against nothing and counts days since joining", async ({
   const all = stats(page, "All time");
   const days = (await (await page.request.get("/api/dashboard?period=all")).json()).period.days;
   await expect(all.getByTestId("days-practised")).toHaveText(new RegExp(`^\\d+ of ${days.toLocaleString("en-US")}$`));
-  await expect(all.getByText("Since you joined")).toHaveCount(5);
+  await expect(all.getByText("Since you joined")).toHaveCount(6);
   await expect(page.getByRole("heading", { name: /words — all time$/ })).toBeVisible();
 });
 
@@ -118,13 +118,14 @@ test("today is compared with yesterday", async ({ page }) => {
 
 test("nothing done today or yesterday says start today on every tile", async ({ page }) => {
   await openProgress(page);
-  const zero = { wordsKnown: 0, readingSeconds: 0, wordsRead: 0, listenedSeconds: 0 };
+  const zero = { wordsKnown: 0, readingSeconds: 0, wordsRead: 0, listenedSeconds: 0, writingSeconds: 0 };
   await stubToday(page, zero, zero);
   await picker(page).selectOption("today");
   const today = stats(page, "Today");
   for (const id of ["words-learned", "minutes-read", "words-read"]) await expect(today.getByTestId(id)).toHaveText("0");
   await expect(today.getByTestId("listening")).toHaveText("0 min");
-  await expect(today.getByText("Nothing yet — start today")).toHaveCount(4);
+  await expect(today.getByTestId("writing")).toHaveText("0 min");
+  await expect(today.getByText("Nothing yet — start today")).toHaveCount(5);
 });
 
 test("today keeps the last week's growth curve, streak, goal and all-time line", async ({ browser }) => {

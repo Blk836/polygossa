@@ -39,13 +39,14 @@ export function skillGroups(pieces: WritingCard[], level: CefrLevel, skills: Wri
 }
 
 export function cardOf(piece: WritingPiece): WritingCard {
-  const { id, kind, language, level, topic, prompt, skill, review, startedAt, status, content, points, outOf, passed } = piece;
+  const { id, kind, language, level, topic, prompt, skill, review, startedAt, status, content, points, outOf, passed, writingSeconds } = piece;
   const revision = piece.improve?.revision?.grade;
   return {
     id, kind, language, level, topic: topic ?? prompt, skill, review, startedAt, status, begins: content, points, outOf, passed,
     latestPoints: revision ? revision.rubric.reduce((sum, r) => sum + r.score, 0) : points,
     revised: revision ? true : undefined,
     readsLike: (revision ?? piece.grade)?.level,
+    writingSeconds,
   };
 }
 
@@ -59,10 +60,18 @@ export function mergeCards(cards: WritingCard[], known: WritingPiece[]): Writing
 const highButMissed = ({ status, passed, latestPoints = 0, outOf = 0 }: WritingCard) =>
   status === "finished" && passed === false && latestPoints >= outOf * 0.8;
 
+export function writingTime(seconds: number | undefined): string | null {
+  if (seconds === undefined) return null;
+  if (seconds < 60) return "under 1 min";
+  const minutes = Math.round(seconds / 60);
+  return minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
+}
+
 export function pieceMeta(card: WritingCard): string[] {
   const date = new Date(card.startedAt).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
   return [
     date,
+    writingTime(card.writingSeconds),
     card.revised && `first try ${card.points}`,
     card.kind === "free" && card.readsLike && `reads like ${card.readsLike}`,
     highButMissed(card) && "not a pass yet",
