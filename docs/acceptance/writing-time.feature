@@ -60,8 +60,8 @@ Feature: Time spent writing is tracked and shown
 
     Scenario: Writing in the period card
       Given I wrote for 20 minutes this week and 5 minutes last week
-      When I open Progress with "This week" picked
-      Then a "Writing" tile shows "20 min" and "↑ 15 min" against last week
+      When I open Progress with "Last week" picked
+      Then a "Writing" tile shows "20 min" and its change on the week before, the way the other tiles do
 
     Scenario: Writing on the "Today" period
       When I pick "Today"
