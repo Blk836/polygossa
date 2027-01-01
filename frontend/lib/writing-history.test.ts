@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cardOf, historyTabs, latestTab, mergeCards, pieceMeta, skillGroups } from "./writing-history";
+import { cardOf, historyTabs, latestTab, mergeCards, pieceMeta, skillGroups, writingTime, writingTotal } from "./writing-history";
 import type { WritingCard, WritingGrade, WritingPiece } from "./writing-types";
 
 let id = 0;
@@ -121,5 +121,33 @@ describe("pieceMeta", () => {
   it("gives the level a free piece reads like", () => {
     expect(pieceMeta(free({ readsLike: "A2" })).slice(1)).toEqual(["reads like A2"]);
     expect(meta({ readsLike: "A2" })).toEqual([]);
+  });
+});
+
+describe("writingTime", () => {
+  it("is missing for pieces written before time was tracked", () => {
+    expect(writingTime(undefined)).toBeNull();
+  });
+
+  it("says under a minute, then whole minutes, then hours", () => {
+    expect(writingTime(40)).toBe("under 1 min");
+    expect(writingTime(14 * 60 + 20)).toBe("14 min");
+    expect(writingTime(65 * 60)).toBe("1 h 5 min");
+  });
+
+  it("is in past writing's details after the date, and left out when missing", () => {
+    expect(pieceMeta(card({ writingSeconds: 14 * 60 })).slice(1)).toEqual(["14 min"]);
+    expect(pieceMeta(card({})).slice(1)).toEqual([]);
+  });
+
+  it("reads the same on Progress as on the piece, with 0 min for none", () => {
+    expect(writingTotal(0)).toBe("0 min");
+    expect(writingTotal(95)).toBe(writingTime(95));
+    expect(writingTotal(95)).toBe("2 min");
+    expect(writingTotal(65 * 60)).toBe("1 h 5 min");
+  });
+
+  it("carries over from the piece to its card", () => {
+    expect(cardOf({ ...card({}), minWords: 50, unit: "words", writingSeconds: 300 } as WritingPiece).writingSeconds).toBe(300);
   });
 });

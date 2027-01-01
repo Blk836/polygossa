@@ -17,7 +17,8 @@ public record WritingHistory(List<SkillName> skills, List<Card> pieces) {
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record Card(Long id, String kind, Language language, String level, String topic, String skill, Boolean review,
                        Instant startedAt, String status, String begins, Integer points, Integer latestPoints,
-                       Integer outOf, Boolean revised, Boolean passed, String readsLike) {}
+                       Integer outOf, Boolean revised, Boolean passed, String readsLike,
+                       Long writingSeconds) {}
 
     static WritingHistory of(PromptBank bank, WritingViews views, List<WritingTest> pieces) {
         return new WritingHistory(PromptBank.LEVELS.stream().flatMap(l -> bank.skills(l).stream())
@@ -49,7 +50,8 @@ public record WritingHistory(List<SkillName> skills, List<Card> pieces) {
         return new Card(t.getId(), t.getKind().name().toLowerCase(Locale.ROOT), t.getLanguage(), t.getLevel(),
                 topic ? views.topicName(t) : t.getSituation(), topic ? views.skillName(t) : null,
                 topic ? t.isReview() : null, t.getStartedAt(), WritingViews.status(t), beginning(t.getContent()),
-                marks.first(), marks.latest(), marks.outOf(), marks.revised(), marks.passed(), marks.level());
+                marks.first(), marks.latest(), marks.outOf(), marks.revised(), marks.passed(), marks.level(),
+                t.getWritingSeconds());
     }
 
     private static String beginning(String content) {

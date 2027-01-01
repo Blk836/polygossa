@@ -77,6 +77,8 @@ public class WritingTest {
     @Column(columnDefinition = "text")
     private String audioJson;
 
+    private Long writingSeconds;
+
     private boolean review;
 
     private boolean strengthening;
@@ -127,6 +129,7 @@ public class WritingTest {
     public String getSituation() { return situation; }
     public int getMinimum() { return minimum; }
     public Instant getStartedAt() { return startedAt; }
+    public Long getWritingSeconds() { return writingSeconds; }
     public Instant getDeadline() { return deadline; }
     public String getContent() { return content; }
     public int getWordCount() { return wordCount; }
@@ -138,6 +141,12 @@ public class WritingTest {
 
     public void audio(String audioJson) {
         this.audioJson = audioJson;
+    }
+
+    void addWritingTime(long seconds) {
+        if (seconds > 0) {
+            writingSeconds = (writingSeconds == null ? 0 : writingSeconds) + seconds;
+        }
     }
 
     public void saveDraft(String content) {

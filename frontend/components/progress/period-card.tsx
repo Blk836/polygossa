@@ -1,5 +1,6 @@
 import { listeningLabel, periodChange, periodLabel, type WeekChange } from "@/lib/progress";
 import type { PeriodStats } from "@/lib/types";
+import { writingTotal } from "@/lib/writing-history";
 
 const minutes = (seconds: number) => Math.round(seconds / 60);
 
@@ -35,7 +36,7 @@ export function PeriodCard({ stats }: { stats: PeriodStats }) {
   return (
     <section aria-label={label} className="rounded-xl border border-line bg-card p-5">
       <h2 className="font-display text-lg font-semibold">{label}</h2>
-      <div className={`mt-3 grid gap-3 ${oneDay ? "sm:grid-cols-2 lg:grid-cols-4" : "sm:grid-cols-3 lg:grid-cols-5"}`}>
+      <div className={`mt-3 grid gap-3 ${oneDay ? "sm:grid-cols-3 lg:grid-cols-5" : "sm:grid-cols-3 lg:grid-cols-6"}`}>
         <Tile
           label="Words learned"
           testId="words-learned"
@@ -59,6 +60,12 @@ export function PeriodCard({ stats }: { stats: PeriodStats }) {
           testId="listening"
           value={listeningLabel(current.listenedSeconds)}
           change={periodChange(minutes(current.listenedSeconds), previous ? minutes(previous.listenedSeconds) : null, period, (n) => `${n} min`)}
+        />
+        <Tile
+          label="Writing"
+          testId="writing"
+          value={writingTotal(current.writingSeconds)}
+          change={periodChange(minutes(current.writingSeconds), previous ? minutes(previous.writingSeconds) : null, period, (n) => `${n} min`)}
         />
         {!oneDay && <DaysTile stats={stats} />}
       </div>

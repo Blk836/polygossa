@@ -31,12 +31,12 @@ public class WritingViews {
                            List<String> passReasons, String gradeError,
                            String gradeModel,
                            String gradePromptVersion, List<FixDto> fixes, Integer correctionsLeft, String checkError,
-                           ImproveDto improve, Integer revisedPoints, List<Integer> retry) {
+                           ImproveDto improve, Integer revisedPoints, List<Integer> retry, Long writingSeconds) {
 
         PieceDto withCheckError(String error) {
             return new PieceDto(id, kind, language, level, prompt, topic, skill, review, minWords, unit, startedAt, status, content,
                     wordCount, submittedAt, grade, points, outOf, passed, passReasons, gradeError, gradeModel, gradePromptVersion, fixes,
-                    correctionsLeft, error, improve, revisedPoints, retry);
+                    correctionsLeft, error, improve, revisedPoints, retry, writingSeconds);
         }
     }
 
@@ -174,7 +174,7 @@ public class WritingViews {
                 pass(t, standing).map(WritingPass.Result::reasons).orElse(null), grade == null ? t.getGradeError() : null,
                 t.getGradeModel(), t.getGradePromptVersion(), fixes.isEmpty() ? null : views(fixes, grade, correcting),
                 correctionsLeft(t, grade, fixes), null, improve(t, grade, status),
-                revised ? WritingGrader.points(standing) : null, retry);
+                revised ? WritingGrader.points(standing) : null, retry, t.getWritingSeconds());
     }
 
     private static Optional<WritingPass.Result> pass(WritingTest t, Grade grade) {

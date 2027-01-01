@@ -54,5 +54,13 @@
   {
     "test": "card-layout.spec.ts › Explore shelves, desktop › in list, a shelf stacks its rows three high in columns that scroll sideways",
     "note": "Timed out at 30 s in a full run. Seen 2026-12-31, PR #142 (letter tiles, doesn't touch Explore); passed 3 of 3 in a local full run."
+  },
+  {
+    "test": "reader-pages.spec.ts › arrow keys move from the last word of a page to the first word of the next",
+    "note": "Strict mode found two Close buttons / the popup was still open after turning the page. Seen 2027-01-01, PR #143 (writing time, no reader changes); alone it failed 2 of 6 on the branch and 1 of 6 on main."
+  },
+  {
+    "test": "reader-pages.spec.ts › turning the page closes the popup and clears the selection",
+    "note": "Strict mode found two Close buttons / the popup was still open after turning the page. Seen 2027-01-01, PR #143 (writing time, no reader changes); alone it failed 2 of 6 on the branch and 1 of 6 on main."
   }
 ]

@@ -10,6 +10,7 @@ import { TextBlock } from "@/components/writing/text-block";
 import { ApiError, api } from "@/lib/api";
 import type { WritingGrade, WritingPiece } from "@/lib/writing-types";
 import { fullPassLine, scoreBand, scoreBreakdown } from "@/lib/writing";
+import { writingTime } from "@/lib/writing-history";
 
 const PARTS = { free: 3, topic: 4, test: 4 };
 
@@ -21,6 +22,7 @@ export function GradeView({ piece, onChanged, onNew }: {
   return (
     <div className="space-y-5">
       <Situation piece={piece} />
+      <TimeSpent piece={piece} />
       {piece.grade ? <Result piece={piece} first={piece.grade} onChanged={onChanged} onNew={onNew} /> : (
         <>
           <Ungraded test={piece} onChanged={onChanged} />
@@ -28,6 +30,16 @@ export function GradeView({ piece, onChanged, onNew }: {
         </>
       )}
     </div>
+  );
+}
+
+function TimeSpent({ piece }: { piece: WritingPiece }) {
+  const time = writingTime(piece.writingSeconds);
+  if (!time || piece.wordCount === undefined) return null;
+  return (
+    <p data-testid="writing-time" className="text-sm text-muted">
+      {piece.wordCount.toLocaleString()} {piece.unit} in {time}
+    </p>
   );
 }
 

@@ -21,7 +21,7 @@ final class ActivityTally {
     public record Streak(int current, int best, boolean activeToday) {}
 
     public record Period(long readingSeconds, long wordsSaved, long wordsKnown, long reviews, long wordsRead,
-                         long listenedSeconds, int activeDays) {}
+                         long listenedSeconds, long writingSeconds, int activeDays) {}
 
     public record Activity(Streak streak, List<Day> days, Period thisWeek, Period lastWeek) {}
 
@@ -33,7 +33,8 @@ final class ActivityTally {
     private static final int WORDS_READ = 5;
     private static final int LISTENED = 6;
     private static final int LEARNED = 7;
-    private static final int COLUMNS = 8;
+    private static final int WRITING_TIME = 8;
+    private static final int COLUMNS = 9;
 
     private final ZoneId zone;
     private final DailyGoal goal;
@@ -77,6 +78,10 @@ final class ActivityTally {
 
     void reviews(LocalDate day, long count) {
         add(day, REVIEWS, count);
+    }
+
+    void writingTime(Instant at, long seconds) {
+        add(LocalDate.ofInstant(at, zone), WRITING_TIME, seconds);
     }
 
     void writing(Instant at) {
@@ -155,6 +160,6 @@ final class ActivityTally {
             activeDays += isActive(d, c) ? 1 : 0;
         }
         return new Period(sum[READING], sum[SAVED], sum[LEARNED], sum[REVIEWS], sum[WORDS_READ], sum[LISTENED],
-                activeDays);
+                sum[WRITING_TIME], activeDays);
     }
 }

@@ -8,6 +8,7 @@ import app.lector.user.GoalKind;
 import app.lector.user.User;
 import app.lector.vocab.VocabularyRepository;
 import app.lector.vocabmap.KnownBaseWords;
+import app.lector.writing.WritingSittingRepository;
 import app.lector.writing.WritingTestRepository;
 import java.time.Clock;
 import java.time.Duration;
@@ -28,13 +29,15 @@ public class ActivityService {
     private final VocabularyRepository vocabulary;
     private final ReviewLogRepository reviews;
     private final WritingTestRepository writing;
+    private final WritingSittingRepository sittings;
     private final WordsReadRepository wordsRead;
     private final KnownBaseWords baseWords;
     private final Clock clock;
 
     public ActivityService(ReadingSessionRepository sessions, VocabularyRepository vocabulary,
-                           ReviewLogRepository reviews, WritingTestRepository writing, WordsReadRepository wordsRead,
-                           KnownBaseWords baseWords, Clock clock) {
+                           ReviewLogRepository reviews, WritingTestRepository writing, WritingSittingRepository sittings,
+                           WordsReadRepository wordsRead, KnownBaseWords baseWords, Clock clock) {
+        this.sittings = sittings;
         this.baseWords = baseWords;
         this.sessions = sessions;
         this.wordsRead = wordsRead;
@@ -73,7 +76,13 @@ public class ActivityService {
         }
         reviews.countPerDaySince(id, first).forEach(r -> tally.reviews(r.getDay(), r.getCount()));
         writing.findSubmittedSince(id, since).forEach(tally::writing);
+        sittings.findSince(id, since).forEach(w -> tally.writingTime(w.startedAt(), w.seconds()));
         return tally;
+    }
+
+    @Transactional(readOnly = true)
+    public long totalWritingSeconds(User user) {
+        return sittings.totalSeconds(user.getId());
     }
 
     public record PeriodStats(StatsPeriod period, int days, ActivityTally.Period current, ActivityTally.Period previous) {}
